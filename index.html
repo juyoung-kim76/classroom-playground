@@ -26,36 +26,197 @@
 .videoDirectCard .videoDirectButton{display:block;text-align:center;background:#22669d;color:white;font-weight:800;font-size:clamp(20px,2.5vw,28px);border-radius:16px;padding:17px 32px;text-decoration:none;min-width:260px}
 .videoDirectCard .videoDirectButton:hover,.videoDirectCard .videoDirectButton:focus-visible{background:#144b7a}
 .videoDirectCard .videoDirectHint{font-size:14px;color:#698099}
+.library-filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 22px; }
+.library-filters label, .classification-field { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: 750; }
+.classification-field input { max-width: 100%; }
+.library-type { margin: 0 0 26px; padding: 18px; border: 1px solid #d4e2ea; border-radius: 18px; background: #fff; }
+.library-type h2 { margin: 0 0 14px; color: #244c70; font-size: 23px; }
+.library-unit + .library-unit { margin-top: 18px; padding-top: 14px; border-top: 1px solid #dce7ef; }
+.library-unit h3 { margin: 0 0 9px; font-size: 17px; color: #365d77; }
+.library-unit .card h3 { color: inherit; font-size: inherit; }
+dialog { max-width: min(440px, calc(100% - 24px)); border: 1px solid #b9cedd; border-radius: 16px; padding: 20px; color: #203b50; }
+dialog::backdrop { background: #13334780; }
+dialog h2 { margin-top: 0; }
 </style></head><body>
 <div id="home" class="wrap">
-<header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="3" y="3" width="21" height="21" rx="5" fill="#FFCF70"/><circle cx="39" cy="14" r="11" fill="#9be2d5"/><path d="M15 29L3 50H27Z" fill="#f4a9a0"/><rect x="30" y="30" width="19" height="20" rx="5" fill="#d7cafa"/></svg></div><div><h1>우리 반 학습 놀이터</h1><p>우리 교실의 모든 수업자료를 한곳에 · 자료실 업데이트 2.4</p></div></div><div><div style="text-align:right;font-size:12px;color:#698094;font-weight:700;margin-bottom:6px">자료실 2.4 · 한글 파일 이름 수정</div><div class="status" id="status" role="status">활동 준비 중</div></div></header>
+<header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="3" y="3" width="21" height="21" rx="5" fill="#FFCF70"/><circle cx="39" cy="14" r="11" fill="#9be2d5"/><path d="M15 29L3 50H27Z" fill="#f4a9a0"/><rect x="30" y="30" width="19" height="20" rx="5" fill="#d7cafa"/></svg></div><div><h1>우리 반 학습 놀이터</h1><p>우리 교실의 수업 자료</p></div></div><div><div style="text-align:right;font-size:12px;color:#698094;font-weight:700;margin-bottom:6px">자료실 2.4 · 한글 파일 이름 수정</div><div class="status" id="status" role="status">활동 준비 중</div></div></header>
 <nav class="tabs" role="tablist" aria-label="교과 및 자료실"><button class="tab active" data-tab="math" role="tab" aria-selected="true">🔢 수학</button><button class="tab" data-tab="joy" role="tab" aria-selected="false">🌳 즐생</button><button class="tab" data-tab="my" role="tab" aria-selected="false">📁 내 자료</button></nav>
 <section id="subjectPage">
-  <div class="toolbar"><div><strong id="subjectTitle" style="font-size:22px">수학 활동</strong><div class="message">게임을 누르면 전자칠판에서 크게 열립니다.</div></div><button class="btn" type="button" id="syncBtn">↻ 공통 자료 새로고침</button></div>
-  <section class="group"><div class="group-head"><h2>🎲 기존 학습 게임</h2><span class="hint" id="baseCount"></span></div><div id="baseCards" class="cards"></div></section>
-  <section class="group"><div class="group-head"><h2>☁️ 교무실 공통 자료</h2><span class="hint" id="sharedCount"></span></div><div id="sharedCards" class="cards"></div></section>
-  <section class="group"><div class="group-head"><h2>📌 이 컴퓨터의 자료</h2><button class="btn" type="button" id="quickAdd">＋ 이 컴퓨터에 파일 추가</button></div><div id="localCards" class="cards"></div></section>
+  <div class="toolbar">
+    <strong id="subjectTitle" style="font-size:22px">수학 자료</strong>
+    <div class="formrow">
+      <button class="btn" type="button" id="syncBtn">↻ 공통 자료 새로고침</button>
+      <button class="btn primary" type="button" id="quickAdd">＋ 자료 추가</button>
+    </div>
+  </div>
+  <div class="library-filters">
+    <label>유형 <select class="select" id="kindFilter"></select></label>
+    <label>단원 <select class="select" id="unitFilter"></select></label>
+  </div>
+  <div id="library"></div>
 </section>
 <section id="myPage" class="hide">
   <div class="panel"><h2>📁 이 컴퓨터에 자료 넣기</h2><p>사진, PDF, HTML 게임, 동영상 등을 선택하면 <b>이 컴퓨터에만</b> 보관됩니다. 다른 교실에는 전달되지 않아요.</p>
-    <div class="formrow"><label for="localSubject"><b>교과 선택</b></label><select id="localSubject" class="select"><option value="math">🔢 수학</option><option value="joy">🌳 즐생</option></select><button type="button" id="chooseFiles" class="btn primary">＋ 내 파일 추가</button><input type="file" id="fileInput" class="hide" multiple accept=".html,.htm,.pdf,.png,.jpg,.jpeg,.webp,.gif,.svg,.mp4,.webm,.mp3,.wav,.ogg,.txt,.ppt,.pptx,.doc,.docx,.xls,.xlsx"/></div>
+    <div class="formrow">
+      <label class="classification-field">교과 <select id="localSubject" class="select"><option value="math">수학</option><option value="joy">즐생</option></select></label>
+      <label class="classification-field">유형 <select id="localKind" class="select"></select></label>
+      <label class="classification-field">단원 <input id="localUnit" class="select" list="unitSuggestions" maxlength="50" placeholder="단원 선택 또는 입력"></label>
+      <button type="button" id="chooseFiles" class="btn primary">＋ 내 파일 추가</button>
+      <input type="file" id="fileInput" class="hide" multiple accept=".html,.htm,.pdf,.png,.jpg,.jpeg,.webp,.gif,.svg,.mp4,.webm,.mp3,.wav,.ogg,.txt,.ppt,.pptx,.doc,.docx,.xls,.xlsx">
+    </div>
     <div id="localMessage" class="message" role="status"></div>
   </div>
   <div class="panel"><h2>☁️ 모든 교실에 공통 자료 넣기</h2><p>공통 자료는 인터넷 보관함에 올립니다. 아래 교과를 골라 버튼을 누르면 <b>GitHub 업로드 폴더</b>가 열려요.</p>
     <div class="formrow"><label for="sharedSubject"><b>교과 선택</b></label><select id="sharedSubject" class="select"><option value="math">🔢 수학</option><option value="joy">🌳 즐생</option></select><button class="btn green" id="goUpload" type="button">☁️ 공통 자료 올리기</button></div>
-    <div class="message">GitHub에서 로그인 → <b>Add file → Upload files</b> → 파일 선택 → <b>Commit changes</b>를 누르세요. 등록이 완료되면 교실 앱에서 <b>공통 자료 새로고침</b>을 누르면 됩니다.</div>
+    <div class="message">GitHub에서 로그인 → <b>Add file → Upload files</b> → 파일 선택 → <b>Commit changes</b>를 누르세요. 배포가 끝나면 앱에서 <b>공통 자료 새로고침</b>을 누르세요. 공통 자료의 유형과 단원을 지정하려면 파일 이름을 <b>[영상][시간 경험하기] 낮과 밤 노래.mp4</b>처럼 붙여 올리세요. 유형에는 영상, 학습게임, 활동지를 쓸 수 있어요.</div>
   </div>
   <div class="notice"><b>꼭 기억하세요!</b> 공통 자료는 인터넷에 공개됩니다. 학생 이름·사진·학습기록 등 개인정보는 올리지 마세요. 이 컴퓨터에 추가한 자료도 브라우저의 저장 데이터를 지우면 사라질 수 있으니 원본 파일을 보관하세요.</div>
-  <section class="group" style="margin-top:20px"><div class="group-head"><h2>📌 내가 추가한 파일</h2><span class="hint" id="myCount"></span></div><div id="myCards" class="cards"></div></section>
+  <section class="group" style="margin-top:20px"><div class="group-head"><h2>📌 내가 추가한 파일</h2><span class="hint" id="myCount"></span></div><div id="myCards"></div></section>
 </section>
 </div>
+<datalist id="unitSuggestions"></datalist>
+<dialog id="classificationDialog" aria-labelledby="classificationTitle">
+  <h2 id="classificationTitle">자료 분류 수정</h2>
+  <div class="formrow">
+    <label class="classification-field">유형 <select id="editKind" class="select"></select></label>
+    <label class="classification-field">단원 <input id="editUnit" class="select" list="unitSuggestions" maxlength="50" placeholder="단원 선택 또는 입력"></label>
+  </div>
+  <div class="formrow">
+    <button class="btn primary" id="saveClassification" type="button">저장</button>
+    <button class="btn" id="cancelClassification" type="button">취소</button>
+  </div>
+</dialog>
 <section id="viewer" class="viewer hide" aria-label="수업자료 보기"><div class="viewerbar"><button id="back" type="button" class="btn primary">← 목록으로</button><strong id="viewTitle">자료 제목</strong><div class="formrow"><button id="fullBtn" type="button" class="btn">⛶ 전체 화면</button></div></div><div id="viewerArea" class="viewerarea"></div></section>
 <script>
 'use strict';
 // 우리 반 학습 놀이터 2026-10-30: 공통 자료 + 이 컴퓨터의 자료
 // GitHub 저장소는 공개 수업자료 전용입니다. 인증정보/비밀번호를 코드에 저장하지 않습니다.
 const SETTINGS={owner:'juyoung-kim76', repo:'classroom-playground', branch:'main', cache:'classroom-shared-v1'};
-const BUILTINS=[{"id": "patterns", "title": "규칙을 찾아요", "detail": "생활 물건·모양·색의 반복 규칙", "subject": "math", "icon": "patterns", "path": "activities/patterns.html"}, {"id": "compare", "title": "큰 수 고르기", "detail": "두 수의 크기 비교 · 터치", "subject": "math", "icon": "numbers", "path": "activities/compare.html", "tag": "새 게임"}, {"id": "daynight", "title": "낮과 밤", "detail": "실사 그림 분류하기", "subject": "math", "icon": "sun", "path": "activities/daynight_photo.html"}, {"id": "tangram-new", "title": "탱그램 · 새로운 모양", "detail": "조각을 직접 돌려 맞추기", "subject": "math", "icon": "puzzle", "path": "activities/tangram_new.html"}, {"id": "tangram", "title": "탱그램 · 기본", "detail": "기초 모양 구성하기", "subject": "math", "icon": "puzzle", "path": "activities/tangram_original.html"}, {"id": "half", "title": "반쪽 그림 찾기", "detail": "그림 완성하기", "subject": "math", "icon": "butterfly", "path": "activities/half_picture.html"}, {"id": "hourglass", "title": "모래시계", "detail": "시간의 흐름 · 초 소리", "subject": "math", "icon": "hourglass", "path": "activities/hourglass.html"}, {"id": "big-sheet", "title": "큰 수 찾기 활동지", "detail": "무작위 문제 · 인쇄", "subject": "math", "icon": "print", "path": "activities/big_number_sheet.html"}, {"id": "order-sheet", "title": "수의 순서 활동지", "detail": "순서 문제 만들기", "subject": "math", "icon": "order", "path": "activities/number_order_sheet.html"}, {"id": "daynight-alt", "title": "낮과 밤 · 다른 그림", "detail": "예전 그림 버전", "subject": "math", "icon": "moon", "path": "activities/daynight_illustrated.html"}, {"id": "leaf-boat", "title": "나뭇잎 배 놀이", "detail": "잎을 물에 띄워요", "subject": "joy", "icon": "leaf", "path": "activities/leaf_boat.html", "tag": "새 게임"}, {"id": "summer-forest", "title": "교실 속 여름 숲", "detail": "자연물로 숲 꾸미기", "subject": "joy", "icon": "tree", "path": "activities/summer_forest.html", "tag": "새 게임"}];
+const BUILTINS = [
+ {
+  "id": "patterns",
+  "title": "규칙을 찾아요",
+  "detail": "생활 물건·모양·색의 반복 규칙",
+  "subject": "math",
+  "icon": "patterns",
+  "path": "activities/patterns.html",
+  "unit": "규칙 따라 하기",
+  "kind": "game"
+ },
+ {
+  "id": "compare",
+  "title": "큰 수 고르기",
+  "detail": "두 수의 크기 비교 · 터치",
+  "subject": "math",
+  "icon": "numbers",
+  "path": "activities/compare.html",
+  "tag": "새 게임",
+  "unit": "비교하기(2)",
+  "kind": "game"
+ },
+ {
+  "id": "daynight",
+  "title": "낮과 밤",
+  "detail": "실사 그림 분류하기",
+  "subject": "math",
+  "icon": "sun",
+  "path": "activities/daynight_photo.html",
+  "unit": "시간 경험하기",
+  "kind": "game"
+ },
+ {
+  "id": "tangram-new",
+  "title": "탱그램 · 새로운 모양",
+  "detail": "조각을 직접 돌려 맞추기",
+  "subject": "math",
+  "icon": "puzzle",
+  "path": "activities/tangram_new.html",
+  "unit": "위치와 방향 알기",
+  "kind": "game"
+ },
+ {
+  "id": "tangram",
+  "title": "탱그램 · 기본",
+  "detail": "기초 모양 구성하기",
+  "subject": "math",
+  "icon": "puzzle",
+  "path": "activities/tangram_original.html",
+  "unit": "위치와 방향 알기",
+  "kind": "game"
+ },
+ {
+  "id": "half",
+  "title": "반쪽 그림 찾기",
+  "detail": "그림 완성하기",
+  "subject": "math",
+  "icon": "butterfly",
+  "path": "activities/half_picture.html",
+  "unit": "위치와 방향 알기",
+  "kind": "game"
+ },
+ {
+  "id": "hourglass",
+  "title": "모래시계",
+  "detail": "시간의 흐름 · 초 소리",
+  "subject": "math",
+  "icon": "hourglass",
+  "path": "activities/hourglass.html",
+  "unit": "시간 경험하기",
+  "kind": "material"
+ },
+ {
+  "id": "big-sheet",
+  "title": "큰 수 찾기 활동지",
+  "detail": "무작위 문제 · 인쇄",
+  "subject": "math",
+  "icon": "print",
+  "path": "activities/big_number_sheet.html",
+  "unit": "비교하기(2)",
+  "kind": "material"
+ },
+ {
+  "id": "order-sheet",
+  "title": "수의 순서 활동지",
+  "detail": "순서 문제 만들기",
+  "subject": "math",
+  "icon": "order",
+  "path": "activities/number_order_sheet.html",
+  "unit": "순서 짓기",
+  "kind": "material"
+ },
+ {
+  "id": "daynight-alt",
+  "title": "낮과 밤 · 다른 그림",
+  "detail": "예전 그림 버전",
+  "subject": "math",
+  "icon": "moon",
+  "path": "activities/daynight_illustrated.html",
+  "unit": "시간 경험하기",
+  "kind": "game"
+ },
+ {
+  "id": "leaf-boat",
+  "title": "나뭇잎 배 놀이",
+  "detail": "잎을 물에 띄워요",
+  "subject": "joy",
+  "icon": "leaf",
+  "path": "activities/leaf_boat.html",
+  "tag": "새 게임",
+  "unit": "여름과 자연",
+  "kind": "game"
+ },
+ {
+  "id": "summer-forest",
+  "title": "교실 속 여름 숲",
+  "detail": "자연물로 숲 꾸미기",
+  "subject": "joy",
+  "icon": "tree",
+  "path": "activities/summer_forest.html",
+  "tag": "새 게임",
+  "unit": "여름과 자연",
+  "kind": "game"
+ }
+];
 const $=id=>document.getElementById(id);
 const subjectName=s=>s==='math'?'수학':'즐생';
 const icons={patterns:'🔶',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','daynight-alt':'🌙','leaf-boat':'🍃','summer-forest':'🌳'};
@@ -76,10 +237,67 @@ function readableFileName(value){
  }
  return name.normalize('NFC');
 }
-const displayName=n=>readableFileName(n).replace(/\.[^.]+$/,'').replaceAll('_',' ');
+const kindNames = { video: '영상', game: '학습게임', material: '활동지·기타' };
+const kindPrefix = { '영상': 'video', '학습게임': 'game', '활동지': 'material' };
+const uncategorized = '단원 미지정';
+const mathUnits = [
+ '비교하기(2)', '짝 짓기', '순서 짓기', '다섯까지의 개수 세기',
+ '다섯까지 모으기와 가르기', '화폐 탐색하기', '위치와 방향 알기',
+ '시간 경험하기', '규칙 따라 하기'
+];
+const mathUnitNumbers = new Map(mathUnits.map((unit,index)=>[unit,index+1]));
+const previousMathUnits = new Map([
+ ['수의 크기','비교하기(2)'], ['수의 순서','순서 짓기'], ['수 세기','다섯까지의 개수 세기'],
+ ['낮과 밤','시간 경험하기'], ['일의 전후','시간 경험하기'], ['시간','시간 경험하기'],
+ ['모양과 도형','위치와 방향 알기'], ['규칙성','규칙 따라 하기']
+]);
+function unitLabel(unit, math) {
+ const number = math && mathUnitNumbers.get(unit);
+ return number ? `${number}단원 ${unit}` : unit;
+}
+function orderedUnits(entries, math = entries.some(entry=>entry.item.subject==='math'), includeEmpty = false) {
+ const units = [...new Set([...(includeEmpty && math ? mathUnits : []), ...entries.map(entry=>entry.unit)])];
+ const rank = unit => unit === uncategorized ? mathUnits.length + 2
+  : (math ? mathUnitNumbers.get(unit) : undefined) ?? mathUnits.length + 1;
+ return units.sort((a,b)=>rank(a)-rank(b));
+}
+const sharedFiles = {
+ math: [
+  ['낮과_밤의_노래.html','video','낮과 밤'], ['낮과_밤_노래.html','video','낮과 밤'],
+  ['%EC%88%98%EC%97%85%EC%9A%A9_%EC%9C%A0%ED%8A%9C%EB%B8%8C_%EC%98%81%EC%83%81.html','video'],
+  ['수업동영.html','video'], ['(공개)다섯까지세어요.mp4','video','수 세기'],
+  ['day_night_puzzle_light.html','game','낮과 밤'], ['전후게임.html','game','일의 전후'],
+  ['now-next-10sec.html','material','일의 전후'], ['모래시계.html','material','시간'],
+  ['이전수다음수익히기.html','material','수의 순서'], ['시험용.html','material']
+ ],
+ joy: []
+};
+function namedClassification(name) {
+ const match = readableFileName(name).match(/^\[(영상|학습게임|활동지)\]\[([^\]]+)\]\s*(.+)$/);
+ return match ? {kind:kindPrefix[match[1]], unit:match[2].trim(), name:match[3]} : null;
+}
+const displayName=n=>(namedClassification(n)?.name ?? readableFileName(n)).replace(/\.[^.]+$/,'').replaceAll('_',' ');
+function guessKind(name) {
+ if (['mp4','webm'].includes(extOf(name)) || /유튜브|youtube|동영/i.test(displayName(name))) return 'video';
+ return ['html','htm'].includes(extOf(name)) && !/활동지/.test(displayName(name)) ? 'game' : 'material';
+}
+function classify(item) {
+ const named = namedClassification(item.name);
+ const unit = item.unit?.trim() || named?.unit || uncategorized;
+ return {
+  kind: Object.hasOwn(kindNames, item.kind) ? item.kind : named?.kind ?? guessKind(item.name || ''),
+  unit: item.subject==='math' ? previousMathUnits.get(unit) ?? unit : unit
+ };
+}
+function setOptions(select, entries, selected) {
+ select.replaceChildren(...entries.map(([value,label])=>new Option(label,value)));
+ if (entries.some(([value])=>value===selected)) select.value=selected;
+}
+for (const id of ['localKind','editKind']) setOptions($(id),[['','자동 분류'], ...Object.entries(kindNames)]);
+setOptions($('kindFilter'),[['','모든 유형'], ...Object.entries(kindNames)]);
 let tab='math', base=BUILTINS, shared=[], personal=[], viewURL=null, syncBusy=false;
 function status(text,warning=false){$('status').textContent=text;$('status').classList.toggle('warning',warning)}
-function setTab(next){tab=next;document.querySelectorAll('.tab').forEach(b=>{const selected=b.dataset.tab===tab;b.classList.toggle('active',selected);b.setAttribute('aria-selected',String(selected))});$('subjectPage').classList.toggle('hide',tab==='my');$('myPage').classList.toggle('hide',tab!=='my');if(tab!=='my'){$('subjectTitle').textContent=subjectName(tab)+' 활동';$('localSubject').value=tab;$('sharedSubject').value=tab;}render()}
+function setTab(next){tab=next;document.querySelectorAll('.tab').forEach(b=>{const selected=b.dataset.tab===tab;b.classList.toggle('active',selected);b.setAttribute('aria-selected',String(selected))});$('subjectPage').classList.toggle('hide',tab==='my');$('myPage').classList.toggle('hide',tab!=='my');if(tab!=='my'){$('subjectTitle').textContent=subjectName(tab)+' 자료';$('localSubject').value=tab;$('sharedSubject').value=tab;$('kindFilter').value='';$('unitFilter').replaceChildren();}render()}
 function card(item,type){
  const e=document.createElement('article');e.className=`card ${item.subject||'math'} ${type==='local'?'local':''}`;
  const symbol=document.createElement('div');symbol.className='symbol';symbol.textContent=type==='builtin'?(icons[item.id]||'🎲'):(/유튜브|youtube/i.test(displayName(item.name))?'▶️':emojiFor(item.name));
@@ -92,6 +310,9 @@ function card(item,type){
  if(type!=='builtin'){
   const actions=document.createElement('div');actions.className='card-actions';
   if(type==='local'){
+   const edit=document.createElement('button');edit.type='button';edit.className='tiny';
+   edit.textContent='분류 수정';edit.setAttribute('aria-label',displayName(item.name)+' 분류 수정');
+   edit.addEventListener('click',()=>editClassification(item));actions.append(edit);
    const del=document.createElement('button');del.type='button';del.className='tiny';del.textContent='삭제';del.addEventListener('click',()=>deletePersonal(item));actions.append(del);
   }else{
    const save=document.createElement('button');save.type='button';save.className='tiny';save.textContent='↓ 오프라인 저장';save.title='이 자료를 이 컴퓨터에 저장';save.addEventListener('click',()=>saveShared(item,save));actions.append(save);
@@ -100,18 +321,77 @@ function card(item,type){
  }
  return e;
 }
-function fillCards(id,items,type,emptyMessage){let root=$(id);root.replaceChildren();if(!items.length){const t=document.createElement('div');t.className='empty';t.textContent=emptyMessage;root.append(t);return}items.forEach(item=>root.append(card(item,type)))}
-function render(){
- if(tab==='my'){$('myCount').textContent=personal.length+'개 파일';fillCards('myCards',personal,'local','이 컴퓨터에 넣은 파일이 아직 없어요. 위의 「내 파일 추가」를 눌러주세요.');return}
- const fixed=base.filter(x=>x.subject===tab),common=shared.filter(x=>x.subject===tab),mine=personal.filter(x=>x.subject===tab);
- $('baseCount').textContent=fixed.length+'개';$('sharedCount').textContent=common.length+'개';
- fillCards('baseCards',fixed,'builtin','기존 활동을 불러오지 못했어요.');
- fillCards('sharedCards',common,'shared','교무실에서 등록된 공통 자료가 아직 없어요. 「내 자료」 탭에서 등록할 수 있어요.');
- fillCards('localCards',mine,'local','이 교과에 저장된 개인 자료가 없어요. 「이 컴퓨터에 파일 추가」를 눌러주세요.');
+function groupLibrary(root, entries, emptyMessage) {
+ root.replaceChildren();
+ if (!entries.length) {
+  const message = document.createElement('p');
+  message.className = 'empty';
+  message.textContent = emptyMessage;
+  root.append(message);
+  return;
+ }
+ for (const [kind, label] of Object.entries(kindNames)) {
+  const matching = entries.filter(entry=>entry.kind===kind);
+  if (!matching.length) continue;
+  const section = document.createElement('section');
+  section.className = 'library-type';
+  const heading = document.createElement('h2');
+  heading.textContent = label;
+  section.append(heading);
+  const units = orderedUnits(matching);
+  for (const name of units) {
+   const group = document.createElement('section');
+   group.className = 'library-unit';
+   const title = document.createElement('h3');
+   const unitEntries = matching.filter(entry=>entry.unit===name);
+   title.textContent = unitLabel(name,unitEntries.some(entry=>entry.item.subject==='math'));
+   const cards = document.createElement('div');
+   cards.className = 'cards';
+   for (const entry of unitEntries) cards.append(card(entry.item,entry.source));
+   group.append(title,cards);
+   section.append(group);
+  }
+  root.append(section);
+ }
+}
+function libraryEntries(items,source) {
+ return items.map(item=>({item,source,...classify(item)}));
+}
+function render() {
+ const entries = [
+  ...libraryEntries(base,'builtin'), ...libraryEntries(shared,'shared'), ...libraryEntries(personal,'local')
+ ];
+ const suggested = orderedUnits(entries,true,true).filter(unit=>unit!==uncategorized);
+ $('unitSuggestions').replaceChildren(...suggested.map(unit=>new Option(unitLabel(unit,true),unit)));
+ if (tab==='my') {
+  $('myCount').textContent=personal.length+'개 파일';
+  groupLibrary($('myCards'),entries.filter(entry=>entry.source==='local'),'추가한 파일이 없어요.');
+  return;
+ }
+ const inSubject = entries.filter(entry=>entry.item.subject===tab);
+ const units = orderedUnits(inSubject,tab==='math',true);
+ const unit = $('unitFilter').value;
+ setOptions($('unitFilter'),[['','모든 단원'],...units.map(name=>[name,unitLabel(name,tab==='math')])],unit);
+ const kind = $('kindFilter').value;
+ const selectedUnit = $('unitFilter').value;
+ groupLibrary($('library'),inSubject.filter(entry=>(!kind||entry.kind===kind)&&(!selectedUnit||entry.unit===selectedUnit)),
+  '선택한 유형과 단원에 자료가 없어요.');
 }
 function repoApi(subject){return `https://api.github.com/repos/${SETTINGS.owner}/${SETTINGS.repo}/contents/shared/${subject}?ref=${SETTINGS.branch}`}
 function sharedUrl(subject,name){return new URL(`./shared/${subject}/${encodeURIComponent(name)}`,location.href).href}
-function loadSharedSnapshot(){try {const s=JSON.parse(localStorage.getItem('playground-shared-snapshot')||'[]');return Array.isArray(s)?s.filter(x=>x&&x.name&&x.url&&['math','joy'].includes(x.subject)):[]}catch(_){return []}}
+function sharedEntry(subject, name, size) {
+ const known = sharedFiles[subject].find(([filename])=>filename===name);
+ return {id:`shared:${subject}:${name}`,name,subject,url:sharedUrl(subject,name),size,kind:known?.[1],unit:known?.[2]};
+}
+function defaultShared() {
+ return Object.entries(sharedFiles).flatMap(([subject,files])=>files.map(([name])=>sharedEntry(subject,name)));
+}
+function loadSharedSnapshot(){
+ try {
+  const saved=JSON.parse(localStorage.getItem('playground-shared-snapshot'));
+  return Array.isArray(saved) ? saved.filter(item=>item?.name&&Object.hasOwn(sharedFiles,item.subject)) : null;
+ } catch(_) { return null; }
+}
 async function syncShared(manual=false){
  if(syncBusy)return;syncBusy=true;$('syncBtn').disabled=true;
  if(location.protocol==='file:'){status('로컬 시험판 · 공통 자료 연동은 온라인 앱에서',true);if(manual)alert('공통 자료 연동은 GitHub Pages 주소로 접속해야 작동합니다.');syncBusy=false;$('syncBtn').disabled=false;return}
@@ -122,12 +402,16 @@ async function syncShared(manual=false){
    const res=await fetch(repoApi(s),{cache:'no-store',headers:{'Accept':'application/vnd.github+json'}});
    if(!res.ok)throw new Error('공통 자료 목록을 불러올 수 없습니다 ('+res.status+')');
    const list=await res.json();if(!Array.isArray(list))throw new Error('목록 형식 오류');
-   return list.filter(f=>f.type==='file'&&allowedExt.has(extOf(f.name))&&!/^readme(?:\.[^.]+)?$/i.test(readableFileName(f.name))).map(f=>({id:`shared:${s}:${f.name}`,name:f.name,subject:s,url:sharedUrl(s,f.name),size:f.size}));
+   return list.filter(f=>f.type==='file'&&allowedExt.has(extOf(f.name))&&!/^readme(?:\.[^.]+)?$/i.test(readableFileName(f.name))).map(f=>sharedEntry(s,f.name,f.size));
   }));
   shared=results.flat();try{localStorage.setItem('playground-shared-snapshot',JSON.stringify(shared))}catch(_){ }
   status(`☁️ 공통 자료 최신 확인 (${shared.length}개)`);render();if(manual)alert('공통 자료를 새로 확인했어요!');
- }catch(err){shared=loadSharedSnapshot();render();status('☁️ 저장된 공통 목록 사용',true);if(manual)alert('공통 목록을 확인하지 못했어요. 인터넷 연결이나 GitHub 게시 상태를 확인해주세요.\n'+err.message)}
+ }catch(err){useSavedShared();render();status('☁️ 저장된 공통 목록 사용',true);if(manual)alert('공통 목록을 확인하지 못했어요. 인터넷 연결이나 GitHub 게시 상태를 확인해주세요.\n'+err.message)}
  finally{syncBusy=false;$('syncBtn').disabled=false}
+}
+function useSavedShared() {
+ const saved = loadSharedSnapshot();
+ shared = saved ? saved.map(entry=>sharedEntry(entry.subject,entry.name,entry.size)) : defaultShared();
 }
 function openViewer(title){$('home').classList.add('hide');$('viewer').classList.remove('hide');$('viewTitle').textContent=title;const v=$('viewerArea');v.replaceChildren();window.scrollTo(0,0)}
 function closeViewer(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('viewerArea').replaceChildren();$('viewer').classList.add('hide');$('home').classList.remove('hide');if(viewURL){URL.revokeObjectURL(viewURL);viewURL=null}}
@@ -220,22 +504,47 @@ async function saveShared(item,button){
 }
 let dbPromise;
 function openDB(){if(!('indexedDB' in window))return Promise.reject(new Error('이 브라우저에서는 개인 자료 저장이 지원되지 않아요.'));if(dbPromise)return dbPromise;dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open('classroom-playground-personal-v1',1);req.onupgradeneeded=()=>req.result.createObjectStore('files',{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});return dbPromise}
-async function dbRequest(mode,fn){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction('files',mode);const req=fn(tx.objectStore('files'));req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function dbRequest(mode,fn){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction('files',mode);const req=fn(tx.objectStore('files'));tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error ?? req.error)})}
 const getPersonal=id=>dbRequest('readonly',store=>store.get(id));
-async function loadPersonal(){try{const res=await dbRequest('readonly',store=>store.getAll());personal=res.map(x=>({id:x.id,name:x.name,subject:x.subject,added:x.added})).sort((a,b)=>b.added-a.added);render()}catch(err){$('localMessage').textContent='이 컴퓨터의 자료실을 읽을 수 없어요: '+err.message}}
-async function importFiles(files){if(!files?.length)return;const sub=$('localSubject').value;let count=0;
+async function loadPersonal(){try{const res=await dbRequest('readonly',store=>store.getAll());personal=res.map(x=>({id:x.id,name:x.name,subject:x.subject,added:x.added,kind:x.kind,unit:x.unit})).sort((a,b)=>b.added-a.added);render()}catch(err){$('localMessage').textContent='이 컴퓨터의 자료실을 읽을 수 없어요: '+err.message}}
+async function importFiles(files){if(!files?.length)return;const sub=$('localSubject').value, kind=$('localKind').value, unit=$('localUnit').value.trim();let count=0;
  for(const file of files){const ext=extOf(file.name);if(!allowedExt.has(ext)){alert('지원하지 않는 파일입니다: '+file.name);continue}
   if(file.size>100*1024*1024){alert(file.name+'은(는) 용량이 100MB보다 커서 추가하지 않았어요.');continue}
-  try{const id=Date.now()+'-'+Math.random().toString(36).slice(2);await dbRequest('readwrite',s=>s.put({id,name:file.name,subject:sub,added:Date.now(),blob:file}));count++}catch(e){alert('저장에 실패했어요. 저장 공간이 부족하거나 브라우저 저장이 차단됐을 수 있어요.\n'+e.message);break}
+  try{const id=Date.now()+'-'+Math.random().toString(36).slice(2);await dbRequest('readwrite',s=>s.put({id,name:file.name,subject:sub,added:Date.now(),blob:file,kind,unit}));count++}catch(e){alert('저장에 실패했어요. 저장 공간이 부족하거나 브라우저 저장이 차단됐을 수 있어요.\n'+e.message);break}
  }
  await loadPersonal();$('localMessage').textContent=count?'✓ '+count+'개 파일을 이 컴퓨터에 저장했어요.':'추가된 파일이 없습니다.'; if(count)alert(count+'개 파일을 저장했어요. '+subjectName(sub)+' 탭에서 사용할 수 있어요.');
 }
+let editingId;
+function editClassification(item) {
+ editingId=item.id;
+ $('editKind').value=item.kind || '';
+ const { unit } = classify(item);
+ $('editUnit').value=unit===uncategorized ? '' : unit;
+ $('classificationDialog').showModal();
+}
+$('cancelClassification').addEventListener('click',()=>$('classificationDialog').close());
+$('saveClassification').addEventListener('click',async()=>{
+ const button=$('saveClassification');
+ button.disabled=true;
+ try {
+  const id=editingId, kind=$('editKind').value, unit=$('editUnit').value.trim();
+  await dbRequest('readwrite',store=>{
+   const row=store.get(id);
+   row.onsuccess=()=>{if(row.result)store.put({...row.result,kind,unit});};
+   return row;
+  });
+  $('classificationDialog').close();
+  await loadPersonal();
+ }catch(e){alert('분류를 저장하지 못했어요. '+e.message)}
+ finally{button.disabled=false}
+});
 async function deletePersonal(item){if(!confirm('「'+item.name+'」 파일을 이 컴퓨터의 자료실에서 삭제할까요?\n원래 컴퓨터 폴더에 있는 원본 파일은 삭제되지 않습니다.'))return;try{await dbRequest('readwrite',s=>s.delete(item.id));await loadPersonal()}catch(e){alert('삭제하지 못했어요: '+e.message)}}
 function uploadPage(){const sub=$('sharedSubject').value;const url=`https://github.com/${SETTINGS.owner}/${SETTINGS.repo}/tree/${SETTINGS.branch}/shared/${sub}`;window.open(url,'_blank','noopener,noreferrer')}
 // 사용자 동작
 for(const b of document.querySelectorAll('.tab'))b.addEventListener('click',()=>setTab(b.dataset.tab));
 $('syncBtn').addEventListener('click',()=>syncShared(true));
-$('quickAdd').addEventListener('click',()=>{$('localSubject').value=tab;setTab('my');$('fileInput').click()});
+for (const id of ['kindFilter','unitFilter']) $(id).addEventListener('change',render);
+$('quickAdd').addEventListener('click',()=>{$('localSubject').value=tab;const unit=$('unitFilter').value;$('localUnit').value=unit===uncategorized?'':unit;$('localKind').value=$('kindFilter').value;setTab('my');$('localSubject').focus()});
 $('chooseFiles').addEventListener('click',()=>$('fileInput').click());
 $('fileInput').addEventListener('change',async e=>{await importFiles(e.target.files);e.target.value=''});
 $('goUpload').addEventListener('click',uploadPage);
@@ -243,7 +552,7 @@ $('back').addEventListener('click',closeViewer);
 $('fullBtn').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else $('viewer').requestFullscreen?.().catch(()=>{})});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement&&!$('viewer').classList.contains('hide'))closeViewer()});
 window.addEventListener('online',()=>syncShared(false));window.addEventListener('offline',()=>status('인터넷 없음 · 저장된 자료 사용',true));
-setTab('math');shared=loadSharedSnapshot();loadPersonal();
+useSavedShared();setTab('math');loadPersonal();
 fetch('./activities.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.activities))base=data.activities.filter(x=>['math','joy'].includes(x.subject)&&/^activities\/[A-Za-z0-9_-]+\.html$/.test(x.path));render()}).catch(()=>{});
 syncShared();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
