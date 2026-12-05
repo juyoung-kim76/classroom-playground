@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-05.1",
+  "version": "2026-12-05.3",
   "activities": [
     {
       "id": "patterns",
@@ -7,7 +7,9 @@
       "detail": "생활 물건·모양·색의 반복 규칙",
       "subject": "math",
       "icon": "patterns",
-      "path": "activities/patterns.html"
+      "path": "activities/patterns.html",
+      "unit": "규칙 따라 하기",
+      "kind": "game"
     },
     {
       "id": "compare",
@@ -16,7 +18,9 @@
       "subject": "math",
       "icon": "numbers",
       "path": "activities/compare.html",
-      "tag": "새 게임"
+      "tag": "새 게임",
+      "unit": "비교하기(2)",
+      "kind": "game"
     },
     {
       "id": "daynight",
@@ -24,7 +28,9 @@
       "detail": "실사 그림 분류하기",
       "subject": "math",
       "icon": "sun",
-      "path": "activities/daynight_photo.html"
+      "path": "activities/daynight_photo.html",
+      "unit": "시간 경험하기",
+      "kind": "game"
     },
     {
       "id": "tangram-new",
@@ -32,7 +38,9 @@
       "detail": "조각을 직접 돌려 맞추기",
       "subject": "math",
       "icon": "puzzle",
-      "path": "activities/tangram_new.html"
+      "path": "activities/tangram_new.html",
+      "unit": "위치와 방향 알기",
+      "kind": "game"
     },
     {
       "id": "tangram",
@@ -40,7 +48,9 @@
       "detail": "기초 모양 구성하기",
       "subject": "math",
       "icon": "puzzle",
-      "path": "activities/tangram_original.html"
+      "path": "activities/tangram_original.html",
+      "unit": "위치와 방향 알기",
+      "kind": "game"
     },
     {
       "id": "half",
@@ -48,7 +58,9 @@
       "detail": "그림 완성하기",
       "subject": "math",
       "icon": "butterfly",
-      "path": "activities/half_picture.html"
+      "path": "activities/half_picture.html",
+      "unit": "위치와 방향 알기",
+      "kind": "game"
     },
     {
       "id": "hourglass",
@@ -56,7 +68,9 @@
       "detail": "시간의 흐름 · 초 소리",
       "subject": "math",
       "icon": "hourglass",
-      "path": "activities/hourglass.html"
+      "path": "activities/hourglass.html",
+      "unit": "시간 경험하기",
+      "kind": "material"
     },
     {
       "id": "big-sheet",
@@ -64,7 +78,9 @@
       "detail": "무작위 문제 · 인쇄",
       "subject": "math",
       "icon": "print",
-      "path": "activities/big_number_sheet.html"
+      "path": "activities/big_number_sheet.html",
+      "unit": "비교하기(2)",
+      "kind": "material"
     },
     {
       "id": "order-sheet",
@@ -72,7 +88,9 @@
       "detail": "순서 문제 만들기",
       "subject": "math",
       "icon": "order",
-      "path": "activities/number_order_sheet.html"
+      "path": "activities/number_order_sheet.html",
+      "unit": "순서 짓기",
+      "kind": "material"
     },
     {
       "id": "daynight-alt",
@@ -80,7 +98,9 @@
       "detail": "예전 그림 버전",
       "subject": "math",
       "icon": "moon",
-      "path": "activities/daynight_illustrated.html"
+      "path": "activities/daynight_illustrated.html",
+      "unit": "시간 경험하기",
+      "kind": "game"
     },
     {
       "id": "leaf-boat",
@@ -89,7 +109,9 @@
       "subject": "joy",
       "icon": "leaf",
       "path": "activities/leaf_boat.html",
-      "tag": "새 게임"
+      "tag": "새 게임",
+      "unit": "여름과 자연",
+      "kind": "game"
     },
     {
       "id": "summer-forest",
@@ -98,7 +120,9 @@
       "subject": "joy",
       "icon": "tree",
       "path": "activities/summer_forest.html",
-      "tag": "새 게임"
+      "tag": "새 게임",
+      "unit": "여름과 자연",
+      "kind": "game"
     }
   ]
 }
