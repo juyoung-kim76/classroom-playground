@@ -17,7 +17,13 @@
   --light: #e9f0e4;
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
 button, select { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; }
@@ -41,7 +47,46 @@ header { background: #fffef8; border-bottom: 1px solid var(--line); }
 h1, h2, p { margin: 0; }
 h1 { font-size: clamp(1.25rem, 2.4vw, 1.65rem); letter-spacing: -.035em; }
 small { display: block; color: #51675b; font-weight: 650; }
-main { padding-block: 17px 22px; }
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 17px 14px;
+}
+.activity-space {
+  --activity-position: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.activity-space::before, .activity-space::after {
+  content: "";
+  flex-basis: 0;
+}
+.activity-space::before { flex-grow: var(--activity-position); }
+.activity-space::after { flex-grow: calc(1 - var(--activity-position)); }
+.activity { position: relative; flex-shrink: 0; }
+.height-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: fit-content;
+  min-height: 48px;
+  margin: 10px auto 0;
+  padding: 4px 14px;
+  border: 1px solid #aabdae;
+  border-radius: 24px;
+  background: #fffef8;
+  font-size: .88rem;
+  font-weight: 750;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.height-handle:active { cursor: grabbing; background: var(--light); }
+.height-handle:focus-visible { outline: 3px solid #a34316; outline-offset: 3px; }
 .settings, .actions, .modes, .options { display: flex; align-items: center; gap: 10px; }
 .settings { flex-wrap: wrap; }
 .settings label { display: flex; align-items: center; gap: 8px; font-weight: 700; }
@@ -78,6 +123,8 @@ h2 { font-size: clamp(1.35rem, 3.2vw, 2.15rem); letter-spacing: -.045em; }
   min-height: clamp(53px, 9vw, 103px);
   border-radius: 13px; border: 1px solid #dbe2d6; background: #f0f3e9;
 }
+.pattern-item { display: grid; min-width: 0; }
+.pattern-card { font: inherit; }
 .group {
   position: relative;
   grid-column: span var(--group-size);
@@ -85,16 +132,12 @@ h2 { font-size: clamp(1.35rem, 3.2vw, 2.15rem); letter-spacing: -.045em; }
   grid-template-columns: repeat(var(--group-size), minmax(0, 1fr));
   gap: var(--tile-gap);
 }
-.group.marked-unit { padding-bottom: 10px; }
-.group.marked-unit::after {
-  content: "";
-  position: absolute;
-  inset: auto 1px 1px;
-  height: 7px;
-  border: solid #326650;
-  border-width: 0 2px 2px;
-  border-radius: 0 0 6px 6px;
-  pointer-events: none;
+.group.marked-unit {
+  gap: clamp(2px, .45vw, 5px);
+  padding: clamp(3px, .6vw, 7px);
+  border-radius: 15px;
+  background: #e4efe6;
+  box-shadow: inset 0 0 0 3px #326650;
 }
 .tile.empty { border: 2px dashed #8a654c; background: #fff3e4; color: #804c2c; }
 .tile.answer { border: 2px solid #317754; background: #e4f3e5; }
@@ -104,7 +147,29 @@ h2 { font-size: clamp(1.35rem, 3.2vw, 2.15rem); letter-spacing: -.045em; }
   object-fit: contain; border-radius: 7px;
 }
 .choice .object-photo { width: clamp(37px, 5vw, 57px); max-width: 100%; }
-.symbol.shape { color: #275d54; }
+.symbol.shape {
+  color: #275d54;
+  font-size: clamp(1.45rem, 5.8vw, 3.6rem);
+  line-height: 1;
+}
+.symbol.circle {
+  width: min(78%, clamp(24px, 5.4vw, 58px));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #275d54;
+}
+body[data-card-view="pictures"] .tile:not(.empty) .label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+body[data-card-view="pictures"] .object-photo { width: min(100%, clamp(39px, 7vw, 84px)); }
+body[data-card-view="pictures"] .choice .object-photo { width: min(100%, 72px); }
+body[data-card-view="pictures"] .symbol.swatch { width: 76%; max-width: 67px; }
+body[data-card-view="pictures"] .symbol.circle { width: min(94%, clamp(27px, 6vw, 71px)); }
+body[data-card-view="pictures"] .symbol.shape { font-size: clamp(1.6rem, 6.4vw, 4.15rem); }
 .symbol.swatch { width: 53%; max-width: 50px; aspect-ratio: 1; border-radius: 25%; border: 2px solid rgba(24,60,53,.32); background: var(--swatch); }
 .symbol.swatch.marked { background: var(--mark), var(--swatch); }
 .label { font-size: clamp(.64rem, 1.4vw, 1rem); line-height: 1.25; font-weight: 750; overflow-wrap: anywhere; }
@@ -116,12 +181,57 @@ h2 { font-size: clamp(1.35rem, 3.2vw, 2.15rem); letter-spacing: -.045em; }
   padding: 6px; border-radius: 16px; border: 2px solid #b1c4b3;
   background: #f6f8f0;
 }
+.choice.drag-choice { touch-action: none; user-select: none; cursor: grab; }
+.choice.drag-choice:active { cursor: grabbing; }
+.drag-card {
+  position: fixed;
+  z-index: 10;
+  margin: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 5px 12px #183c3533;
+}
+.tile.drop-slot { border-color: var(--green); }
+.group.unit-drop {
+  display: grid;
+  grid-template-columns: 1fr;
+  place-items: center;
+  min-height: 53px;
+  padding: 5px;
+  border: 3px dashed var(--green);
+  border-radius: 15px;
+  background: #eef6ed;
+  font-weight: 750;
+}
+.group.unit-answer { box-shadow: inset 0 0 0 3px var(--green); border-radius: 15px; }
+.drop-slot.drop-hover { outline: 3px solid var(--green); background: #e4f3e5; }
 .choice .tile { min-height: 61px; min-width: 53px; border: 0; background: transparent; }
-.choice .symbol { font-size: clamp(1.65rem, 3.2vw, 2.7rem); }
+.choice .symbol:not(.shape) { font-size: clamp(1.65rem, 3.2vw, 2.7rem); }
 .choice[aria-disabled="true"] { cursor: default; }
+.choice.hint-choice, .tile.hint-slot {
+  outline: 3px dashed #96501d;
+  outline-offset: 2px;
+  border-color: #96501d;
+  background: #fff3dc;
+}
 .choice.correct { background: #dff0e1; border-color: #317754; }
+.pattern-card, .choice .tile {
+  transition: transform 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+.tile.pattern-card:active, .tile.is-noticed {
+  position: relative;
+  z-index: 1;
+  transform: scale(1.045);
+  background: #fff1ce;
+  border-color: #9b542b;
+  box-shadow: inset 0 0 0 2px #9b542b;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pattern-card, .choice .tile { transition: none; }
+  .tile.pattern-card:active, .tile.is-noticed { transform: none; }
+}
 @media (hover: hover) {
-  button:not(:disabled):not([aria-disabled="true"]):hover { box-shadow: inset 0 0 0 2px #aabdae; }
+  button:not(:disabled):not([aria-disabled="true"]):not(.pattern-card):hover { box-shadow: inset 0 0 0 2px #aabdae; }
 }
 .actions { justify-content: space-between; margin-top: 15px; }
 .actions button { min-height: 52px; }
@@ -139,11 +249,18 @@ dialog input { width: 22px; height: 22px; accent-color: var(--green); }
   .header-inner { padding-block: 6px; }
   main { padding-block: 8px; }
   .modes { margin-bottom: 8px; }
-  .board { padding-block: 12px; }
-  .sequence { margin-block: 8px; }
+  .board { padding-block: 8px; }
+  .sequence { margin-block: 5px; }
   .sequence .tile { min-height: 79px; }
   .sequence .object-photo { width: min(100%, 51px); }
-  .options, .actions { margin-top: 8px; }
+  body[data-card-view="pictures"] .sequence .object-photo { width: min(100%, 67px); }
+  .options, .actions { margin-top: 6px; }
+  .height-handle {
+    position: absolute;
+    inset: auto auto 10px 50%;
+    transform: translateX(-50%);
+    margin: 0;
+  }
 }
 @media (max-width: 720px) {
   .header-inner, main { width: calc(100% - 24px); }
@@ -175,35 +292,51 @@ dialog input { width: 22px; height: 22px; accent-color: var(--green); }
   </div>
 </header>
 <main>
-  <nav class="modes" aria-label="활동 선택">
-    <button type="button" class="mode" data-mode="model" aria-pressed="true">같이 살펴보기</button>
-    <button type="button" class="mode" data-mode="next" aria-pressed="false">다음에 올 것</button>
-    <button type="button" class="mode" data-mode="gap" aria-pressed="false">빈칸 채우기</button>
-    <button type="button" class="mode" data-mode="unit" aria-pressed="false">반복 묶음 찾기</button>
-    <button type="button" class="mode" data-mode="make" aria-pressed="false">내 규칙 만들기</button>
-  </nav>
-  <section class="board" aria-labelledby="prompt">
-    <h2 id="prompt" tabindex="-1"></h2>
-    <div id="sequence" class="sequence" role="list" aria-label="왼쪽부터 규칙 읽기"></div>
-    <p id="feedback" class="feedback" role="status" aria-atomic="true"></p>
-    <div id="options" class="options" role="group" aria-label="보기"></div>
-    <div class="actions">
-      <button class="plain" type="button" id="hint" aria-pressed="false">반복 묶음 보기</button>
-      <button class="plain" type="button" id="reset" hidden>다시 만들기</button>
-      <button class="primary" type="button" id="advance">다른 예 보기</button>
+  <div class="activity-space" id="activity-space">
+    <div class="activity">
+      <nav class="modes" aria-label="활동 선택">
+        <button type="button" class="mode" data-mode="model" aria-pressed="true">같이 살펴보기</button>
+        <button type="button" class="mode" data-mode="next" aria-pressed="false">다음에 올 것</button>
+        <button type="button" class="mode" data-mode="gap" aria-pressed="false">빈칸 채우기</button>
+        <button type="button" class="mode" data-mode="unit" aria-pressed="false">반복 묶음 찾기</button>
+        <button type="button" class="mode" data-mode="make" aria-pressed="false">내 규칙 만들기</button>
+      </nav>
+      <section class="board" aria-labelledby="prompt">
+        <h2 id="prompt" tabindex="-1"></h2>
+        <div id="sequence" class="sequence" role="list" aria-label="왼쪽부터 규칙 읽기"></div>
+        <p id="feedback" class="feedback" role="status" aria-atomic="true"></p>
+        <div id="options" class="options" role="group" aria-label="보기"></div>
+        <div class="actions">
+          <button class="plain" type="button" id="hint" aria-pressed="false">반복 묶음 보기</button>
+          <button class="plain" type="button" id="reset" hidden>다시 만들기</button>
+          <button class="primary" type="button" id="advance">다른 예 보기</button>
+        </div>
+      </section>
+      <div class="height-handle" id="height-handle" role="slider" tabindex="0"
+           aria-label="활동 높이" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"
+           aria-valuenow="0" aria-valuetext="맨 아래">
+        <span aria-hidden="true">↕</span> 활동 높이
+      </div>
     </div>
-  </section>
+  </div>
 </main>
 <dialog id="guide" aria-labelledby="guide-title">
   <h2 id="guide-title">수업 안내</h2>
   <ul>
     <li>컵과 숟가락 같은 실물을 번갈아 놓고, 화면에서도 왼쪽부터 하나씩 짚으며 읽어요.</li>
-    <li>‘같이 살펴보기’에서 반복 묶음을 확인한 뒤, 다음에 올 것과 빈칸을 찾아요. 말하기, 가리키기, 누르기로 참여할 수 있어요.</li>
+    <li>‘같이 살펴보기’에서 반복 묶음을 확인한 뒤, 다음에 올 것과 빈칸을 찾아요. 카드를 잡아 표시된 칸에 놓아요. 키보드로는 보기에 초점을 두고 Enter나 스페이스 키를 눌러요.</li>
     <li>기초 AB가 익숙해지면 AAB·ABB나 ABC로 바꾸거나, 같은 순서를 다른 소재로 보여 주세요.</li>
+    <li>활동 아래의 ‘↕ 활동 높이’ 손잡이를 위아래로 끌어 학생 손이 닿는 위치에 놓아요.</li>
     <li>힌트 없이 고른 경우와 힌트를 본 뒤 고른 경우를 살펴 지원 수준을 조절해요.</li>
   </ul>
+  <label>카드 보기
+    <select id="card-view">
+      <option value="labels">그림과 글씨</option>
+      <option value="pictures">큰 그림만</option>
+    </select>
+  </label>
   <label><input id="marks" type="checkbox"> 색 카드에 구분 무늬 추가</label>
-  <form method="dialog"><button class="primary" value="close">닫기</button></form>
+  <button class="primary" type="button" id="close-guide">닫기</button>
 </dialog>
 <script>
 const byId = id => document.getElementById(id);
@@ -236,12 +369,13 @@ const themes = {
 const rules = [[[0, 1]], [[0, 0, 1], [0, 1, 1]], [[0, 1, 2]]];
 const modes = {
   model: '왼쪽부터 차례대로 읽어요',
-  next: '다음에 올 것을 골라요',
-  gap: '빈칸에 들어갈 것을 골라요',
-  unit: '반복되는 묶음을 골라요',
+  next: '다음에 올 카드를 빈칸에 끌어 놓아요',
+  gap: '빈칸에 들어갈 카드를 끌어 놓아요',
+  unit: '반복되는 묶음을 끌어 놓아요',
   make: '첫 반복 묶음을 만들어요'
 };
-const state = { mode: 'model', example: 0, hint: false, solved: false, picks: [], message: '' };
+const totalUnits = 3;
+const state = { mode: 'model', example: 0, hint: false, solved: false, picks: [], placedUnits: 1, message: '' };
 const theme = byId('theme');
 const level = byId('level');
 const prompt = byId('prompt');
@@ -252,8 +386,12 @@ const hint = byId('hint');
 const advance = byId('advance');
 const reset = byId('reset');
 const marks = byId('marks');
+const cardView = byId('card-view');
 const modeButtons = document.querySelectorAll('[data-mode]');
 const guide = byId('guide');
+const activitySpace = byId('activity-space');
+const heightHandle = byId('height-handle');
+const heightStorageKey = 'playground-patterns-height';
 
 function lesson() {
   const catalog = themes[theme.value];
@@ -269,8 +407,9 @@ function describe(items) {
   return items.map(item => item.label).join(' · ');
 }
 
-function makeTile(item) {
-  const tile = document.createElement('span');
+function makeTile(item, interactive = false) {
+  const tile = document.createElement(interactive ? 'button' : 'span');
+  if (interactive) tile.type = 'button';
   tile.className = item ? 'tile' : 'tile empty';
   const symbol = document.createElement('span');
   symbol.className = 'symbol';
@@ -288,9 +427,12 @@ function makeTile(item) {
     photo.className = 'object-photo';
     photo.src = objectPhotos[item.photo];
     photo.alt = '';
+    photo.draggable = false;
     photo.width = 176;
     photo.height = 176;
     symbol.append(photo);
+  } else if (item?.symbol === '●') {
+    symbol.classList.add('circle');
   } else {
     symbol.classList.toggle('shape', theme.value === 'shapes');
     symbol.textContent = item?.symbol ?? '?';
@@ -300,11 +442,27 @@ function makeTile(item) {
 }
 
 function renderSequence(items, unitSize, missing) {
-  sequence.style.setProperty('--count', items.length);
+  // Reserve space for both copies so the original stays in the first position.
+  const columns = state.mode === 'make' ? unitSize * totalUnits : items.length;
+  sequence.style.setProperty('--count', columns);
   const tiles = items.map((item, index) => {
+    if (item) {
+      const entry = document.createElement('span');
+      entry.className = 'pattern-item';
+      entry.setAttribute('role', 'listitem');
+      const card = makeTile(item, true);
+      card.classList.add('pattern-card');
+      card.classList.toggle('answer', state.solved && index === missing && state.mode !== 'make');
+      entry.append(card);
+      return entry;
+    }
     const tile = makeTile(item);
     tile.setAttribute('role', 'listitem');
-    if (state.solved && index === missing) tile.classList.add('answer');
+    if (!item && index === missing) {
+      tile.classList.add('drop-slot');
+      tile.classList.toggle('hint-slot', state.mode === 'make' && state.hint);
+      tile.setAttribute('aria-label', `${index + 1}번째 빈칸`);
+    }
     return tile;
   });
   const groups = [];
@@ -314,14 +472,68 @@ function renderSequence(items, unitSize, missing) {
     group.setAttribute('role', 'presentation');
     group.className = 'group';
     group.style.setProperty('--group-size', members.length);
-    group.classList.toggle('marked-unit', state.hint && members.length === unitSize);
-    group.append(...members);
+    const finalUnit = state.mode === 'unit' && start === unitSize * 2;
+    if (finalUnit && !state.solved) {
+      group.classList.add('drop-slot', 'unit-drop');
+      group.setAttribute('role', 'listitem');
+      group.textContent = '세 번째 묶음';
+    } else {
+      group.classList.toggle('marked-unit', state.hint && members.length === unitSize);
+      group.classList.toggle('unit-answer', finalUnit);
+      group.append(...members);
+    }
     groups.push(group);
   }
   sequence.replaceChildren(...groups);
 }
 
-function showChoices(choices, correct, choose) {
+function enableCardDrag(button, target, drop) {
+  let start;
+  let preview;
+  let moved = false;
+  const isOverTarget = event => target.contains(document.elementFromPoint(event.clientX, event.clientY));
+
+  button.classList.add('drag-choice');
+  button.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    moved = false;
+    start = { id: event.pointerId, x: event.clientX, y: event.clientY, tile: event.target.closest('.tile') };
+    button.setPointerCapture(event.pointerId);
+  });
+  button.addEventListener('pointermove', event => {
+    if (event.pointerId !== start?.id) return;
+    if (!preview) {
+      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) < 8) return;
+      moved = true;
+      preview = button.cloneNode(true);
+      preview.classList.add('drag-card');
+      preview.setAttribute('aria-hidden', 'true');
+      preview.tabIndex = -1;
+      document.body.append(preview);
+    }
+    preview.style.left = event.clientX + 'px';
+    preview.style.top = event.clientY + 'px';
+    target.classList.toggle('drop-hover', isOverTarget(event));
+  });
+  function clearDrag() {
+    start = null;
+    preview?.remove();
+    preview = null;
+    target.classList.remove('drop-hover');
+  }
+  button.addEventListener('pointerup', event => {
+    if (event.pointerId !== start?.id) return;
+    const accepted = moved && isOverTarget(event);
+    const tapped = !moved && button.contains(document.elementFromPoint(event.clientX, event.clientY));
+    const tile = start.tile;
+    clearDrag();
+    if (accepted) drop();
+    else if (tapped && tile) noticeCard(tile);
+  });
+  button.addEventListener('lostpointercapture', clearDrag);
+}
+
+function showChoices(choices, correct, choose, dropTarget) {
   options.replaceChildren(...choices.map((items, index) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -330,9 +542,17 @@ function showChoices(choices, correct, choose) {
     button.setAttribute('aria-label', describe(items));
     button.setAttribute('aria-disabled', String(state.solved));
     button.classList.toggle('correct', state.solved && index === correct);
+    const highlighted = state.hint && !state.solved && index === correct;
+    button.classList.toggle('hint-choice', highlighted);
+    if (highlighted) button.setAttribute('aria-description', '힌트로 표시된 카드');
     for (const item of items) button.append(makeTile(item));
-    button.addEventListener('click', () => {
-      if (!state.solved) choose(index);
+    if (dropTarget) enableCardDrag(button, dropTarget, () => choose(index));
+    button.addEventListener('click', event => {
+      if (!state.solved && event.detail === 0) choose(index);
+      if (!dropTarget && event.detail !== 0) {
+        const tile = event.target.closest('.tile');
+        if (tile) noticeCard(tile);
+      }
     });
     return button;
   }));
@@ -349,6 +569,7 @@ function render() {
   const { catalog, pool, unit, template } = lesson();
   const creating = state.mode === 'make';
   const modeling = state.mode === 'model';
+  const unitDrop = state.mode === 'unit' && !state.solved;
   const nextPosition = state.example % unit.length;
   const gapPosition = Math.floor(state.example / 2) % unit.length;
   const missing = state.mode === 'next' ? unit.length * 2 + nextPosition
@@ -356,12 +577,17 @@ function render() {
 
   prompt.textContent = modes[state.mode];
   for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.mode === state.mode));
-  hint.hidden = creating;
+  const hasCreatedUnit = creating && state.picks.length === unit.length;
+  const showGroupControl = modeling || hasCreatedUnit;
+  hint.hidden = !creating && !modeling && state.solved;
   hint.setAttribute('aria-pressed', String(state.hint));
-  hint.textContent = state.hint ? '반복 묶음 숨기기' : '반복 묶음 보기';
+  hint.textContent = showGroupControl ? (state.hint ? '반복 묶음 숨기기' : '반복 묶음 보기')
+    : state.hint ? '힌트 숨기기' : '힌트 보기';
   reset.hidden = !creating;
-  advance.hidden = creating && !state.solved;
-  advance.textContent = creating ? '다른 규칙 만들기' : modeling ? '다른 예 보기'
+  const canRepeat = hasCreatedUnit && state.placedUnits < totalUnits;
+  advance.hidden = creating && !hasCreatedUnit;
+  advance.textContent = canRepeat ? '반복해서 놓기'
+    : creating ? '다른 규칙 만들기' : modeling ? '다른 예 보기'
     : state.solved ? '다음 문제' : '다른 문제 보기';
 
   if (creating) {
@@ -371,21 +597,28 @@ function render() {
     const repeatItem = state.picks[firstMatchingSlot];
     const choices = repeatItem ? [repeatItem] : catalog.filter(item => !state.picks.includes(item)).slice(0, 3);
     const slots = [...state.picks, ...Array(unit.length - position).fill(null)];
-    renderSequence(state.solved ? [...slots, ...slots, ...slots] : slots, unit.length, -1);
-    showChoices(state.solved ? [] : choices.map(item => [item]), -1, index => {
+    const activeSlot = hasCreatedUnit ? -1 : position;
+    const placedCards = Array.from({ length: state.placedUnits }, () => slots).flat();
+    renderSequence(placedCards, unit.length, activeSlot);
+    showChoices(hasCreatedUnit ? [] : choices.map(item => [item]), repeatItem ? 0 : -1, index => {
+      if (state.mode !== 'make' || state.picks.length !== position) return;
       state.picks.push(choices[index]);
-      state.solved = state.picks.length === unit.length;
+      state.hint = false;
       render();
-      (options.querySelector('button') ?? reset).focus();
-    });
+      (options.querySelector('button') ?? advance).focus();
+    }, sequence.querySelector('.drop-slot'));
     feedback.textContent = state.solved ? `${describe(state.picks)} 묶음을 세 번 놓았어요.`
-      : `${position + 1}번째 칸에 ${repeatItem ? '같은 카드를 다시 넣어요.' : '넣을 카드를 골라요.'}`;
+      : state.placedUnits === 2 ? '같은 묶음을 한 번 더 놓았어요. 왼쪽부터 읽어 봐요.'
+      : hasCreatedUnit ? `내가 만든 묶음은 ${describe(state.picks)}예요. 왼쪽부터 읽어 봐요.`
+      : state.hint ? (repeatItem ? '테두리가 표시된 카드를 빈칸에 넣어요.' : '테두리가 표시된 빈칸에 원하는 카드를 넣어요.')
+      : `${position + 1}번째 칸에 ${repeatItem ? '같은 카드를' : '카드를'} 끌어 놓아요.`;
     return;
   }
 
   const thirdRepeat = state.mode !== 'next';
   const items = thirdRepeat ? [...unit, ...unit, ...unit] : [...unit, ...unit];
   if (state.mode === 'next') items.push(...unit.slice(0, nextPosition + 1));
+  if (unitDrop) items.fill(null, unit.length * 2);
   const target = items[missing];
   if (missing >= 0 && !state.solved) items[missing] = null;
   renderSequence(items, unit.length, missing);
@@ -398,18 +631,25 @@ function render() {
   if (state.mode === 'unit') {
     const rotated = [...unit.slice(1), unit[0]];
     const choices = state.example % 2 ? [rotated, unit] : [unit, rotated];
-    showChoices(choices, choices.indexOf(unit), index => answer(index, choices.indexOf(unit), unit));
+    const correct = choices.indexOf(unit);
+    showChoices(choices, correct, index => answer(index, correct, unit), sequence.querySelector('.unit-drop'));
   } else {
     const correct = state.example % pool.length;
     const turn = (pool.indexOf(target) - correct + pool.length) % pool.length;
     const choices = [...pool.slice(turn), ...pool.slice(0, turn)].map(item => [item]);
-    showChoices(choices, correct, index => answer(index, correct, unit));
+    showChoices(choices, correct, index => answer(index, correct, unit), sequence.querySelector('.drop-slot'));
   }
-  feedback.textContent = state.message || (state.hint ? '아래쪽 괄호로 이어진 칸을 한 묶음씩 살펴봐요.' : '아래 보기에서 하나 골라요.');
+  if (unitDrop) {
+    feedback.textContent = state.hint ? '테두리가 표시된 묶음을 세 번째 칸에 놓아요.'
+      : state.message ? '한 번 더 살펴보고 세 번째 칸에 놓아요.' : '아래 보기에서 묶음을 골라 세 번째 칸에 끌어 놓아요.';
+  } else {
+    feedback.textContent = state.hint && !state.solved ? '테두리가 표시된 카드를 빈칸에 놓아요.'
+      : state.message || (state.mode === 'next' ? '앞의 카드를 하나씩 짚고, 다음 카드를 끌어 놓아요.' : '아래에서 카드를 끌어 놓아요.');
+  }
 }
 
 function restart(example = 0) {
-  Object.assign(state, { example, hint: false, solved: false, picks: [], message: '' });
+  Object.assign(state, { example, hint: false, solved: false, picks: [], placedUnits: 1, message: '' });
   render();
 }
 
@@ -419,6 +659,22 @@ for (const button of modeButtons) {
     restart();
   });
 }
+let noticeTimer;
+let noticedCard;
+function noticeCard(card) {
+  clearTimeout(noticeTimer);
+  noticedCard?.classList.remove('is-noticed');
+  noticedCard = card;
+  card.classList.add('is-noticed');
+  noticeTimer = setTimeout(() => {
+    card.classList.remove('is-noticed');
+    noticedCard = null;
+  }, 650);
+}
+sequence.addEventListener('click', event => {
+  const card = event.target.closest('.pattern-card');
+  if (card) noticeCard(card);
+});
 theme.addEventListener('change', () => restart());
 level.addEventListener('change', () => restart());
 hint.addEventListener('click', () => {
@@ -426,6 +682,12 @@ hint.addEventListener('click', () => {
   render();
 });
 advance.addEventListener('click', () => {
+  if (state.mode === 'make' && !state.solved) {
+    state.placedUnits += 1;
+    state.solved = state.placedUnits === totalUnits;
+    render();
+    return;
+  }
   restart(state.example + 1);
   prompt.focus();
 });
@@ -434,7 +696,67 @@ reset.addEventListener('click', () => {
   options.querySelector('button').focus();
 });
 byId('teacher').addEventListener('click', () => guide.showModal());
+byId('close-guide').addEventListener('click', () => guide.close());
 marks.addEventListener('change', render);
+cardView.addEventListener('change', () => {
+  document.body.dataset.cardView = cardView.value;
+});
+
+let activityPosition = 1;
+let heightDrag = null;
+
+function setActivityPosition(position) {
+  activityPosition = Math.max(0, Math.min(1, position));
+  activitySpace.style.setProperty('--activity-position', activityPosition);
+  const height = Math.round((1 - activityPosition) * 100);
+  heightHandle.setAttribute('aria-valuenow', height);
+  heightHandle.setAttribute('aria-valuetext', height === 0 ? '맨 아래'
+    : height === 100 ? '맨 위' : '아래에서 ' + height + '%');
+}
+
+function saveActivityPosition() {
+  try {
+    localStorage.setItem(heightStorageKey, String(activityPosition));
+  } catch (_) {
+    // The current layout is still usable without storage.
+  }
+}
+
+try {
+  const saved = localStorage.getItem(heightStorageKey);
+  const previousPositions = { upper: 0, middle: 0.5, lower: 1 };
+  const position = Object.hasOwn(previousPositions, saved) ? previousPositions[saved] : Number(saved);
+  if (saved !== null && Number.isFinite(position)) setActivityPosition(position);
+} catch (_) {
+  // Start with the activity at the bottom if storage is unavailable.
+}
+
+heightHandle.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || heightDrag) return;
+  const travel = activitySpace.clientHeight - heightHandle.closest('.activity').offsetHeight;
+  if (travel <= 0) return;
+  heightDrag = { id: event.pointerId, y: event.clientY, position: activityPosition, travel };
+  heightHandle.setPointerCapture(event.pointerId);
+});
+heightHandle.addEventListener('pointermove', event => {
+  if (heightDrag?.id !== event.pointerId) return;
+  setActivityPosition(heightDrag.position + (event.clientY - heightDrag.y) / heightDrag.travel);
+});
+heightHandle.addEventListener('lostpointercapture', event => {
+  if (heightDrag?.id !== event.pointerId) return;
+  heightDrag = null;
+  saveActivityPosition();
+});
+heightHandle.addEventListener('keydown', event => {
+  const positions = {
+    ArrowUp: activityPosition - 0.05, ArrowDown: activityPosition + 0.05,
+    Home: 1, End: 0
+  };
+  if (!Object.hasOwn(positions, event.key)) return;
+  event.preventDefault();
+  setActivityPosition(positions[event.key]);
+  saveActivityPosition();
+});
 render();
 </script>
 </body>
