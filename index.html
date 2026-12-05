@@ -264,11 +264,11 @@ function orderedUnits(entries, math = entries.some(entry=>entry.item.subject==='
 const sharedFiles = {
  math: [
   ['낮과_밤의_노래.html','video','낮과 밤'], ['낮과_밤_노래.html','video','낮과 밤'],
-  ['%EC%88%98%EC%97%85%EC%9A%A9_%EC%9C%A0%ED%8A%9C%EB%B8%8C_%EC%98%81%EC%83%81.html','video'],
-  ['수업동영.html','video'], ['(공개)다섯까지세어요.mp4','video','수 세기'],
+  ['%EC%88%98%EC%97%85%EC%9A%A9_%EC%9C%A0%ED%8A%9C%EB%B8%8C_%EC%98%81%EC%83%81.html','video','시간 경험하기','그림자 놀이극'],
+  ['수업동영.html','video','시간 경험하기'], ['(공개)다섯까지세어요.mp4','video','수 세기'],
   ['day_night_puzzle_light.html','game','낮과 밤'], ['전후게임.html','game','일의 전후'],
   ['now-next-10sec.html','material','일의 전후'], ['모래시계.html','material','시간'],
-  ['이전수다음수익히기.html','material','수의 순서'], ['시험용.html','material']
+  ['이전수다음수익히기.html','material','수의 순서'], ['시험용.html','material','비교하기(2)']
  ],
  joy: []
 };
@@ -300,13 +300,15 @@ function status(text,warning=false){$('status').textContent=text;$('status').cla
 function setTab(next){tab=next;document.querySelectorAll('.tab').forEach(b=>{const selected=b.dataset.tab===tab;b.classList.toggle('active',selected);b.setAttribute('aria-selected',String(selected))});$('subjectPage').classList.toggle('hide',tab==='my');$('myPage').classList.toggle('hide',tab!=='my');if(tab!=='my'){$('subjectTitle').textContent=subjectName(tab)+' 자료';$('localSubject').value=tab;$('sharedSubject').value=tab;$('kindFilter').value='';$('unitFilter').replaceChildren();}render()}
 function card(item,type){
  const e=document.createElement('article');e.className=`card ${item.subject||'math'} ${type==='local'?'local':''}`;
- const symbol=document.createElement('div');symbol.className='symbol';symbol.textContent=type==='builtin'?(icons[item.id]||'🎲'):(/유튜브|youtube/i.test(displayName(item.name))?'▶️':emojiFor(item.name));
+ const title = item.title || displayName(item.name);
+ const symbol=document.createElement('div');symbol.className='symbol';
+ symbol.textContent=type==='builtin'?(icons[item.id]||'🎲'):classify(item).kind==='video'?'▶️':emojiFor(item.name);
  const txt=document.createElement('div');txt.style.minWidth='0';
- const head=document.createElement('h3');head.textContent=type==='builtin'?item.title:displayName(item.name);
+ const head=document.createElement('h3');head.textContent=title;
  const desc=document.createElement('p');desc.textContent=type==='builtin'?item.detail:(type==='shared'?'모든 교실에서 사용':'이 컴퓨터에 저장됨');
  const badge=document.createElement('span');badge.className='badge'+(type==='local'?' local':type==='shared'?' shared':'');badge.textContent=type==='builtin'?'기존 활동':type==='shared'?'☁️ 공통 자료':'📌 개인 자료';
  txt.append(head,desc,badge);e.append(symbol,txt);
- const open=document.createElement('button');open.type='button';open.className='openbtn';open.setAttribute('aria-label',(type==='builtin'?item.title:displayName(item.name))+' 열기');open.addEventListener('click',()=>openItem(item,type));e.append(open);
+ const open=document.createElement('button');open.type='button';open.className='openbtn';open.setAttribute('aria-label',title+' 열기');open.addEventListener('click',()=>openItem(item,type));e.append(open);
  if(type!=='builtin'){
   const actions=document.createElement('div');actions.className='card-actions';
   if(type==='local'){
@@ -381,7 +383,7 @@ function repoApi(subject){return `https://api.github.com/repos/${SETTINGS.owner}
 function sharedUrl(subject,name){return new URL(`./shared/${subject}/${encodeURIComponent(name)}`,location.href).href}
 function sharedEntry(subject, name, size) {
  const known = sharedFiles[subject].find(([filename])=>filename===name);
- return {id:`shared:${subject}:${name}`,name,subject,url:sharedUrl(subject,name),size,kind:known?.[1],unit:known?.[2]};
+ return {id:`shared:${subject}:${name}`,name,subject,url:sharedUrl(subject,name),size,kind:known?.[1],unit:known?.[2],title:known?.[3]};
 }
 function defaultShared() {
  return Object.entries(sharedFiles).flatMap(([subject,files])=>files.map(([name])=>sharedEntry(subject,name)));
@@ -430,11 +432,11 @@ function youTubeId(href){
 }
 // 유튜브 영상은 앱 내부 iframe 재생 실패를 피하기 위해 직접 YouTube에서 엽니다.
 // 수업 중에 검은 화면이나 팝업 차단이 발생하지 않게 바깥 앱 화면에 링크를 만듭니다.
-function showYouTubeDirect(id,name){
+function showYouTubeDirect(id,title){
  const area=$('viewerArea');
  const card=document.createElement('section');card.className='videoDirectCard';
  const glyph=document.createElement('div');glyph.className='videoDirectGlyph';glyph.textContent='▶';
- const heading=document.createElement('h2');heading.textContent=displayName(name);
+ const heading=document.createElement('h2');heading.textContent=title;
  const summary=document.createElement('p');summary.textContent='영상은 유튜브에서 재생됩니다. 수업이 끝나면 이 창으로 돌아오세요.';
  const link=document.createElement('a');link.className='videoDirectButton';
  link.href='https://www.youtube.com/watch?v='+id;
@@ -444,11 +446,11 @@ function showYouTubeDirect(id,name){
  hint.textContent='새 브라우저 창에서 영상이 열립니다. 학습 놀이터는 그대로 유지돼요.';
  card.append(glyph,heading,summary,link,hint);area.append(card);
 }
-async function showYouTubeWrapper(url,name){
+async function showYouTubeWrapper(url,name,title){
  // 사용자가 올린 영상 연결 파일을 확실하게 인식하는 보완 처리
  const normalized=readableFileName(name);
  if(/낮과[_ ]?밤[_ ]?노래|낮과밤노래|미과[_ ]?밤[_ ]?노래/i.test(normalized)){
-   showYouTubeDirect('2BDSt5P0mhw',name);return true;
+   showYouTubeDirect('2BDSt5P0mhw',title);return true;
  }
  try{
   const response=await fetch(url,{cache:'no-store'});
@@ -460,37 +462,38 @@ async function showYouTubeWrapper(url,name){
     id=youTubeId(el.getAttribute('src')||el.getAttribute('href'));if(id)break;
   }
   if(!id)return false;
-  showYouTubeDirect(id,name);return true;
+  showYouTubeDirect(id,title);return true;
  }catch(_){return false}
 }
-async function asFileURL(url,name,type){
+async function asFileURL(url,name,type,title){
  const ext=extOf(name),area=$('viewerArea');
- if(type==='shared'&&['html','htm'].includes(ext)&&await showYouTubeWrapper(url,name))return;
+ if(type==='shared'&&['html','htm'].includes(ext)&&await showYouTubeWrapper(url,name,title))return;
  if(['html','htm','pdf','txt'].includes(ext)){
-  const frame=document.createElement('iframe');frame.title=name;frame.src=url;
+  const frame=document.createElement('iframe');frame.title=title;frame.src=url;
   if(['html','htm'].includes(ext)&&type!=='builtin')frame.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-popups allow-popups-to-escape-sandbox');
   area.append(frame);
  }else if(['png','jpg','jpeg','webp','gif','svg'].includes(ext)){
-  const im=document.createElement('img');im.src=url;im.alt=name;area.append(im);
+  const im=document.createElement('img');im.src=url;im.alt=title;area.append(im);
  }else if(['mp4','webm'].includes(ext)){
   const v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=url;area.append(v);
  }else if(['mp3','wav','ogg'].includes(ext)){
   const a=document.createElement('audio');a.controls=true;a.src=url;area.append(a);
  }else{
   const div=document.createElement('div');div.className='fallback';
-  const h=document.createElement('h2');h.textContent='📂 '+name;
+  const h=document.createElement('h2');h.textContent='📂 '+title;
   const p=document.createElement('p');p.textContent='이 파일은 앱에서 바로 보여주기 어려워요. 파일을 저장한 후 파워포인트 또는 해당 프로그램에서 열어주세요.';
   const link=document.createElement('a');link.className='btn primary vieweraction';link.style.display='inline-block';link.href=url;link.download=name;link.textContent='⬇️ 파일 저장하기';
   div.append(h,p,link);area.append(div);
  }
 }
 async function openItem(item,type){
- const name=type==='builtin'?item.title:item.name;
+ const name=type==='builtin'?item.path:item.name;
+ const title=item.title || displayName(name);
  let url;
  if(type==='local'){
   try{const row=await getPersonal(item.id);if(!row){alert('보관된 자료를 찾지 못했어요.');return}const e=extOf(row.name);const blob=['html','htm'].includes(e)?new Blob([row.blob],{type:'text/html'}):row.blob;url=URL.createObjectURL(blob);viewURL=url}catch(_){alert('이 컴퓨터에 저장된 파일을 읽지 못했어요.');return}
  }else{url=type==='builtin'?new URL(item.path,location.href).href:item.url}
- openViewer(type==='builtin'?name:displayName(name));await asFileURL(url,type==='builtin'?item.path:name,type);
+ openViewer(title);await asFileURL(url,name,type,title);
 }
 async function saveShared(item,button){
  button.disabled=true;button.textContent='저장 중…';
