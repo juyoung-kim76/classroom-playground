@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>규칙 따라 하기 활동지 · 우리 반 학습 놀이터</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #183b34; background: #edf3ee; font: 1rem system-ui, sans-serif; }
+  h1, h2, p { margin: 0; }
+  .controls { max-width: 1080px; margin: auto; padding: 16px; display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+  .controls label { display: grid; gap: 4px; font-weight: 750; }
+  button, select { min-height: 44px; border: 1px solid #8baa9d; border-radius: 10px; background: white; color: inherit; font: inherit; padding: 6px 12px; }
+  button { background: #245b4d; color: white; font-weight: 750; cursor: pointer; }
+  :focus-visible { outline: 3px solid #a04719; outline-offset: 3px; }
+  .controls p { width: 100%; }
+  .preview { padding: 0 16px 20px; overflow-x: auto; }
+  .sheet { width: max-content; min-width: 258mm; max-width: 273mm; margin: auto; padding: 8mm; background: white; border: 1px solid #bbcec2; border-radius: 14px; color: #16241f; }
+  .sheet-header { display: flex; justify-content: space-between; align-items: end; gap: 8mm; padding-bottom: 4mm; border-bottom: 2px solid #274f43; }
+  h1 { font-size: 23pt; }
+  .sheet-header p { margin-top: 2mm; font-size: 11pt; }
+  .student { display: flex; align-items: end; gap: 2mm; font-size: 12pt; white-space: nowrap; }
+  .student span { width: 34mm; height: 7mm; border-bottom: 1px solid; }
+  section { margin-top: 5mm; break-inside: avoid; }
+  h2 { margin-bottom: 2mm; font-size: 15pt; }
+  .pattern { display: flex; align-items: stretch; gap: 3mm; }
+  .group { display: flex; gap: 1mm; padding: 1mm; border: 1px solid #859c92; border-radius: 3mm; }
+  .cell { width: 24mm; min-height: 25mm; display: grid; place-items: center; align-content: center; gap: 1mm;
+    border: 1px solid #9eaca7; border-radius: 2mm; font-size: 10pt; text-align: center; }
+  .cell.blank { border: 1px dashed #697d75; }
+  .cell.example-slot { position: relative; }
+  .example-slot span { position: absolute; top: 1mm; left: 2mm; color: #49645b; font-size: 9pt; font-weight: 750; }
+  .cell svg { width: 13mm; height: 13mm; display: block; }
+  .hint { margin-top: 1mm; font-size: 11pt; }
+  @page { size: A4 landscape; margin: 10mm; }
+  @media print {
+    body { background: white; }
+    .controls { display: none; }
+    .preview { padding: 0; overflow: visible; }
+    .sheet { width: auto; min-width: 0; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; }
+    .cell svg { print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<header class="controls" aria-label="인쇄할 활동지 선택">
+  <label>활동
+    <select id="activity">
+      <option value="stamps">색도장 찍기</option>
+      <option value="blocks">패턴블록 놓기</option>
+    </select>
+  </label>
+  <label>반복 규칙
+    <select id="rule">
+      <option>AB</option><option>AAB</option><option>ABB</option><option>ABC</option>
+    </select>
+  </label>
+  <button type="button" id="print">A4 가로 인쇄</button>
+  <p>활동과 규칙을 고르면 아래 미리보기가 바뀌어요. 큰 블록은 칸 위에 걸쳐 놓아도 돼요.</p>
+</header>
+<main class="preview" aria-label="활동지 미리보기">
+  <article class="sheet" id="sheet"></article>
+</main>
+<script>
+const activity = document.getElementById('activity');
+const rule = document.getElementById('rule');
+const sheet = document.getElementById('sheet');
+const materials = {
+  stamps: {
+    title: '규칙에 맞게 색도장을 찍어요',
+    continueText: '같은 순서로 색도장을 찍어요.',
+    blankText: '빠진 색의 도장을 찍어요.',
+    createText: '같은 글자에는 같은 색, 다른 글자에는 다른 색을 골라요. 첫 묶음을 만들고 두 번 더 찍어요.',
+    pieces: [
+      { name: '빨강', fill: '#e65958', shape: 'circle' },
+      { name: '파랑', fill: '#3c86c6', shape: 'circle' },
+      { name: '노랑', fill: '#f3c544', shape: 'circle' }
+    ]
+  },
+  blocks: {
+    title: '규칙에 맞게 패턴블록을 놓아요',
+    continueText: '같은 순서로 블록을 놓아요.',
+    blankText: '빠진 모양의 블록을 놓아요.',
+    createText: '같은 글자에는 같은 모양, 다른 글자에는 다른 모양을 골라요. 첫 묶음을 만들고 두 번 더 놓아요.',
+    pieces: [
+      { name: '세모', fill: '#77b775', points: '20,5 37,34 3,34' },
+      { name: '마름모', fill: '#65a5df', points: '20,5 37,20 20,35 3,20' },
+      { name: '육각형', fill: '#f3c544', points: '10,4 30,4 39,20 30,36 10,36 1,20' }
+    ]
+  }
+};
+function patternRow(letters, pieces, task) {
+  return Array.from({ length: 3 }, (_, group) => {
+    const cells = letters.map((letter, index) => {
+      const blank = task === 'create' || (task === 'continue' && group === 2)
+        || (task === 'fill' && group === 1 && index === letters.length - 1);
+      if (task === 'create' && group === 0) {
+        return `<span class="cell blank example-slot" role="listitem" aria-label="${letter} 빈칸"><span>${letter}</span></span>`;
+      }
+      if (blank) return '<span class="cell blank" role="listitem" aria-label="빈칸"></span>';
+      const piece = pieces['ABC'.indexOf(letter)];
+      const mark = piece.shape === 'circle' ? '<circle cx="20" cy="20" r="15"/>'
+        : `<polygon points="${piece.points}"/>`;
+      return `<span class="cell" role="listitem"><svg viewBox="0 0 40 40" aria-hidden="true" fill="${piece.fill}" stroke="#344b40" stroke-width="1.5">${mark}</svg>${piece.name}</span>`;
+    }).join('');
+    return `<div class="group" role="list" aria-label="${group + 1}번째 묶음">${cells}</div>`;
+  }).join('');
+}
+function render() {
+  const material = materials[activity.value];
+  const letters = [...rule.value];
+  const tasks = [
+    ['이어서 만들어요', material.continueText, 'continue'],
+    ['빈칸을 채워요', material.blankText, 'fill'],
+    ['내 규칙을 만들어요', material.createText, 'create']
+  ];
+  sheet.innerHTML = `
+    <header class="sheet-header">
+      <div><h1>${material.title}</h1><p><strong>${rule.value} 규칙</strong> · 테두리 하나가 반복 묶음 하나예요.</p></div>
+      <div class="student">이름 <span></span></div>
+    </header>
+    ${tasks.map(([title, instruction, task]) => `
+      <section><h2>${title}</h2>
+        <div class="pattern">${patternRow(letters, material.pieces, task)}</div>
+        <p class="hint">${instruction}</p>
+      </section>`).join('')}`;
+}
+activity.addEventListener('change', render);
+rule.addEventListener('change', render);
+document.getElementById('print').addEventListener('click', () => window.print());
+render();
+</script>
+</body>
+</html>

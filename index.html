@@ -144,6 +144,16 @@ const BUILTINS = [
   "kind": "game"
  },
  {
+  "id": "pattern-worksheet",
+  "title": "규칙 따라 하기 활동지",
+  "detail": "색도장 찍기와 패턴블록 놓기 · A4 인쇄",
+  "subject": "math",
+  "icon": "pattern-worksheet",
+  "path": "activities/pattern_worksheet.html",
+  "unit": "규칙 따라 하기",
+  "kind": "material"
+ },
+ {
   "id": "compare",
   "title": "큰 수 고르기",
   "detail": "두 수의 크기 비교 · 터치",
@@ -259,7 +269,7 @@ const BUILTINS = [
 ];
 const $=id=>document.getElementById(id);
 const subjectName=s=>s==='math'?'수학':'즐생';
-const icons={patterns:'🔶','sound-patterns':'🎵','pattern-song':'▶️','pattern-train':'🚂',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','daynight-alt':'🌙','leaf-boat':'🍃','summer-forest':'🌳'};
+const icons={patterns:'🔶','sound-patterns':'🎵','pattern-song':'▶️','pattern-train':'🚂','pattern-worksheet':'🖨️',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','daynight-alt':'🌙','leaf-boat':'🍃','summer-forest':'🌳'};
 const allowedExt=new Set(['html','htm','pdf','png','jpg','jpeg','webp','gif','svg','mp4','webm','mp3','wav','ogg','txt','ppt','pptx','doc','docx','xls','xlsx']);
 const extOf=name=>name.split('.').pop().toLowerCase();
 const emojiFor = name => ({pdf:'📄',html:'🎮',htm:'🎮',png:'🖼️',jpg:'🖼️',jpeg:'🖼️',webp:'🖼️',gif:'🖼️',svg:'🖼️',mp4:'🎬',webm:'🎬',mp3:'🎵',wav:'🎵',ogg:'🎵',ppt:'📊',pptx:'📊',doc:'📝',docx:'📝',xls:'📊',xlsx:'📊',txt:'📃'})[extOf(name)]||'📁';

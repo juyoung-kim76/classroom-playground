@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-06.4",
+  "version": "2026-12-06.5",
   "activities": [
     {
       "id": "patterns",
@@ -50,6 +50,16 @@
       "path": "activities/patterns.html?theme=train",
       "unit": "규칙 따라 하기",
       "kind": "game"
+    },
+    {
+      "id": "pattern-worksheet",
+      "title": "규칙 따라 하기 활동지",
+      "detail": "색도장 찍기와 패턴블록 놓기 · A4 인쇄",
+      "subject": "math",
+      "icon": "pattern-worksheet",
+      "path": "activities/pattern_worksheet.html",
+      "unit": "규칙 따라 하기",
+      "kind": "material"
     },
     {
       "id": "compare",
