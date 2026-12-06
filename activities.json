@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-05.3",
+  "version": "2026-12-06.1",
   "activities": [
     {
       "id": "patterns",
@@ -8,6 +8,16 @@
       "subject": "math",
       "icon": "patterns",
       "path": "activities/patterns.html",
+      "unit": "규칙 따라 하기",
+      "kind": "game"
+    },
+    {
+      "id": "sound-patterns",
+      "title": "소리로 규칙을 찾아요",
+      "detail": "손뼉·발구르기·악기로 듣고 연주하는 반복 규칙",
+      "subject": "math",
+      "icon": "sound-patterns",
+      "path": "activities/sound_patterns.html",
       "unit": "규칙 따라 하기",
       "kind": "game"
     },

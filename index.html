@@ -104,6 +104,16 @@ const BUILTINS = [
   "kind": "game"
  },
  {
+  "id": "sound-patterns",
+  "title": "소리로 규칙을 찾아요",
+  "detail": "손뼉·발구르기·악기로 듣고 연주하는 반복 규칙",
+  "subject": "math",
+  "icon": "sound-patterns",
+  "path": "activities/sound_patterns.html",
+  "unit": "규칙 따라 하기",
+  "kind": "game"
+ },
+ {
   "id": "compare",
   "title": "큰 수 고르기",
   "detail": "두 수의 크기 비교 · 터치",
@@ -219,7 +229,7 @@ const BUILTINS = [
 ];
 const $=id=>document.getElementById(id);
 const subjectName=s=>s==='math'?'수학':'즐생';
-const icons={patterns:'🔶',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','daynight-alt':'🌙','leaf-boat':'🍃','summer-forest':'🌳'};
+const icons={patterns:'🔶','sound-patterns':'🎵',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','daynight-alt':'🌙','leaf-boat':'🍃','summer-forest':'🌳'};
 const allowedExt=new Set(['html','htm','pdf','png','jpg','jpeg','webp','gif','svg','mp4','webm','mp3','wav','ogg','txt','ppt','pptx','doc','docx','xls','xlsx']);
 const extOf=name=>name.split('.').pop().toLowerCase();
 const emojiFor = name => ({pdf:'📄',html:'🎮',htm:'🎮',png:'🖼️',jpg:'🖼️',jpeg:'🖼️',webp:'🖼️',gif:'🖼️',svg:'🖼️',mp4:'🎬',webm:'🎬',mp3:'🎵',wav:'🎵',ogg:'🎵',ppt:'📊',pptx:'📊',doc:'📝',docx:'📝',xls:'📊',xlsx:'📊',txt:'📃'})[extOf(name)]||'📁';
