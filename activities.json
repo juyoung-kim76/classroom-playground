@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-06.3",
+  "version": "2026-12-06.4",
   "activities": [
     {
       "id": "patterns",
@@ -28,6 +28,16 @@
       "subject": "math",
       "icon": "pattern-song",
       "path": "activities/pattern_song.html",
+      "unit": "규칙 따라 하기",
+      "kind": "video"
+    },
+    {
+      "id": "pattern-animation",
+      "title": "규칙찾기 애니메이션",
+      "detail": "애니메이션을 보며 반복되는 순서 찾기",
+      "subject": "math",
+      "icon": "pattern-song",
+      "path": "activities/pattern_song.html?video=animation",
       "unit": "규칙 따라 하기",
       "kind": "video"
     },

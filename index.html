@@ -124,6 +124,16 @@ const BUILTINS = [
   "kind": "video"
  },
  {
+  "id": "pattern-animation",
+  "title": "규칙찾기 애니메이션",
+  "detail": "애니메이션을 보며 반복되는 순서 찾기",
+  "subject": "math",
+  "icon": "pattern-song",
+  "path": "activities/pattern_song.html?video=animation",
+  "unit": "규칙 따라 하기",
+  "kind": "video"
+ },
+ {
   "id": "pattern-train",
   "title": "동물 규칙 기차",
   "detail": "객차 한 량마다 같은 순서로 동물을 태워 반복 규칙 만들기",
@@ -586,7 +596,7 @@ $('fullBtn').addEventListener('click',()=>{if(document.fullscreenElement)documen
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement&&!$('viewer').classList.contains('hide'))closeViewer()});
 window.addEventListener('online',()=>syncShared(false));window.addEventListener('offline',()=>status('인터넷 없음 · 저장된 자료 사용',true));
 useSavedShared();setTab('math');loadPersonal();
-fetch('./activities.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.activities))base=data.activities.filter(x=>['math','joy'].includes(x.subject)&&(/^activities\/[A-Za-z0-9_-]+\.html$/.test(x.path)||x.path==='activities/patterns.html?theme=train'));render()}).catch(()=>{});
+fetch('./activities.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.activities))base=data.activities.filter(x=>['math','joy'].includes(x.subject)&&(/^activities\/[A-Za-z0-9_-]+\.html$/.test(x.path)||x.path==='activities/patterns.html?theme=train'||x.path==='activities/pattern_song.html?video=animation'));render()}).catch(()=>{});
 syncShared();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
