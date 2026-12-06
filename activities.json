@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-06.2",
+  "version": "2026-12-06.3",
   "activities": [
     {
       "id": "patterns",
@@ -34,7 +34,7 @@
     {
       "id": "pattern-train",
       "title": "동물 규칙 기차",
-      "detail": "색깔 동물을 한 칸씩 태워 반복 규칙 만들기",
+      "detail": "객차 한 량마다 같은 순서로 동물을 태워 반복 규칙 만들기",
       "subject": "math",
       "icon": "pattern-train",
       "path": "activities/patterns.html?theme=train",

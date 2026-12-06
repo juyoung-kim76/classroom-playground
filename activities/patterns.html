@@ -277,26 +277,47 @@ dialog input { width: 22px; height: 22px; accent-color: var(--green); }
 }
 body.train { background: #eaf3ee; }
 .train .board { background: #fffef7; }
-.train .sequence { position: relative; padding: 9px 3px 19px; }
+.train .sequence {
+  position: relative; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1.35vw, 18px); max-width: 960px; padding: 8px 0 22px;
+}
 .train .sequence::after {
   content: ""; position: absolute; inset: auto 0 3px; height: 5px;
   border-block: 2px solid #647b70; pointer-events: none;
 }
-.train .sequence .tile { position: relative; border: 2px solid #89a79b; background: #eef8f2; border-radius: 11px 11px 6px 6px; }
-.train .sequence .tile::after {
-  content: ""; position: absolute; inset: auto 4px -10px; height: 8px;
-  background: radial-gradient(circle at 24% 50%, #294b41 3px, transparent 4px),
-              radial-gradient(circle at 76% 50%, #294b41 3px, transparent 4px);
+.train .sequence .group {
+  position: relative; grid-column: auto; align-items: stretch;
+  padding: clamp(3px, .75vw, 9px); padding-bottom: 10px;
+  gap: clamp(2px, .6vw, 8px); border: 2px solid #346559; border-radius: 13px 13px 6px 6px;
+  background: #badbcc; box-shadow: inset 0 -5px #6d9d89;
+}
+.train .sequence .group::after {
+  content: ""; position: absolute; bottom: -11px; left: 0; width: 100%; height: 10px;
+  background: radial-gradient(circle at 23% 50%, #294b41 4px, transparent 5px),
+              radial-gradient(circle at 77% 50%, #294b41 4px, transparent 5px);
   pointer-events: none;
 }
-.train .sequence .tile.empty { border-style: dashed; border-color: #946135; background: #fff3de; }
-.train .sequence .tile.answer { border-color: #317754; background: #dff0e1; }
-.train .sequence .group { position: relative; }
 .train .sequence .group:not(:first-child)::before {
-  content: ""; position: absolute; width: var(--tile-gap); right: 100%; height: 2px; top: 70%; background: #718c80;
+  content: ""; position: absolute; width: clamp(6px, 1.35vw, 18px);
+  right: 100%; height: 3px; bottom: 7px; background: #647b70;
 }
-.animal-face { width: min(92%, 62px); display: block; }
-.train .choice .animal-face { width: min(100%, 55px); }
+.train .wagon-label {
+  grid-column: 1 / -1; margin-top: 1px; text-align: center;
+  font-size: clamp(.62rem, 1.15vw, .9rem); font-weight: 800;
+}
+.train .sequence .tile {
+  border: 1px solid #8fb6a5; background: #fbfffc; border-radius: 8px;
+  min-height: clamp(49px, 9vw, 108px);
+}
+.train .sequence .tile.empty { border: 1px dashed #946135; background: #fff3de; }
+.train .sequence .tile.answer { border: 2px solid #317754; background: #dff0e1; }
+.train .sequence .group.marked-unit { outline: 3px solid #36735a; outline-offset: 2px; box-shadow: inset 0 -5px #6d9d89; }
+.train .sequence .group.unit-drop { border-style: dashed; background: #eaf5ed; }
+.train .sequence .group.drop-hover, .train .sequence .tile.drop-hover { background: #d1f0ce; }
+.train .sequence .label { font-size: clamp(.55rem, 1.28vw, 1rem); }
+.animal-picture { width: min(100%, 74px); }
+.animal-picture svg { display: block; }
+.train .choice .animal-picture { width: min(100%, 62px); }
 .train .brand-mark { display: block; font-size: 1.4rem; line-height: 1; }
 .train .brand-mark i { display: none; }
 .train .label { word-break: keep-all; }
@@ -367,10 +388,14 @@ body.train { background: #eaf3ee; }
 const byId = id => document.getElementById(id);
 const trainMode = new URLSearchParams(location.search).get('theme') === 'train';
 const animals = [
-  { label: '빨간 토끼', fill: '#ec898b', face: '<ellipse cx="15" cy="12" rx="4" ry="9"/><ellipse cx="29" cy="12" rx="4" ry="9"/><ellipse cx="22" cy="25" rx="15" ry="12"/>' },
-  { label: '파란 곰', fill: '#8bb8e9', face: '<circle cx="11" cy="14" r="6"/><circle cx="33" cy="14" r="6"/><ellipse cx="22" cy="24" rx="16" ry="13"/>' },
-  { label: '노란 고양이', fill: '#f1cd70', face: '<path d="M7 25V9l11 6h8l11-6v16c0 8-7 12-15 12S7 33 7 25Z"/>' },
-  { label: '초록 개구리', fill: '#8acb97', face: '<ellipse cx="22" cy="26" rx="17" ry="11"/><circle cx="13" cy="17" r="7"/><circle cx="31" cy="17" r="7"/>' }
+  { label: '빨간 토끼', fill: '#ed8385',
+    art: '<ellipse cx="28" cy="37" rx="17" ry="11"/><circle cx="11" cy="35" r="6" fill="#fce5df"/><ellipse cx="19" cy="45" rx="9" ry="4"/><ellipse cx="39" cy="45" rx="8" ry="4"/><ellipse cx="32" cy="13" rx="4.5" ry="11" transform="rotate(-10 32 13)"/><ellipse cx="42" cy="13" rx="4.5" ry="11" transform="rotate(9 42 13)"/><ellipse cx="37" cy="27" rx="13" ry="10"/><circle cx="41" cy="26" r="1.6" fill="#263e37"/><path d="m48 28 2 1-2 2" fill="#733e45"/>' },
+  { label: '파란 곰', fill: '#83b5ed',
+    art: '<ellipse cx="28" cy="35" rx="17" ry="13"/><ellipse cx="27" cy="37" rx="10" ry="9" fill="#c8e0f7"/><ellipse cx="13" cy="44" rx="8" ry="5"/><ellipse cx="43" cy="44" rx="8" ry="5"/><circle cx="15" cy="13" r="6"/><circle cx="40" cy="13" r="6"/><ellipse cx="28" cy="22" rx="17" ry="13"/><ellipse cx="28" cy="26" rx="7" ry="5" fill="#d5e7f7"/><path d="m25 24 3 2 3-2z" fill="#263e37"/><circle cx="21" cy="21" r="1.4" fill="#263e37"/><circle cx="35" cy="21" r="1.4" fill="#263e37"/>' },
+  { label: '노란 고양이', fill: '#f2c558',
+    art: '<path d="M20 41C10 46 3 39 7 29c2-5 6-4 6 0-3 9 3 10 8 5z"/><ellipse cx="29" cy="35" rx="14" ry="12"/><ellipse cx="44" cy="45" rx="8" ry="4"/><ellipse cx="24" cy="45" rx="8" ry="4"/><path d="M23 22V10l9 5h9l9-5v14c0 7-6 11-13 11s-14-4-14-13Z"/><path d="m28 18 2 4m14-4-2 4m-8 6 3 2 3-2m-10 0-7 1m20-1 7 1" fill="none"/><circle cx="33" cy="24" r="1" fill="#263e37"/><circle cx="41" cy="24" r="1" fill="#263e37"/>' },
+  { label: '초록 개구리', fill: '#83c990',
+    art: '<ellipse cx="28" cy="36" rx="15" ry="12"/><ellipse cx="13" cy="41" rx="10" ry="6"/><ellipse cx="43" cy="41" rx="10" ry="6"/><ellipse cx="28" cy="40" rx="9" ry="7" fill="#d8edaa"/><path d="M10 23c0-5 3-10 9-10 3 0 5 1 9 1s6-1 9-1c6 0 9 5 9 10 0 9-9 13-18 13S10 32 10 23Z"/><circle cx="19" cy="20" r="2" fill="#263e37"/><circle cx="37" cy="20" r="2" fill="#263e37"/><path d="M21 27q7 6 14 0" fill="none"/>' }
 ];
 // Embedded photos keep the activity portable as a single HTML file.
 const objectPhotos = {
@@ -433,14 +458,14 @@ if (trainMode) {
   marks.closest('label').hidden = true;
   Object.assign(modes, {
     model: '기차에 누가 차례로 탔나요?',
-    next: '다음 칸에는 누가 탈까요?',
-    gap: '빈 기차 칸에 동물을 태워요',
-    unit: '같은 순서의 기차 칸을 이어 붙여요',
+    next: '다음 자리에는 누가 탈까요?',
+    gap: '객차의 빈자리에 동물을 태워요',
+    unit: '같은 순서의 객차를 이어 붙여요',
     make: '동물을 태워 나만의 규칙을 만들어요'
   });
   const guideItems = guide.querySelectorAll('li');
-  guideItems[0].textContent = '기차가 이어지는 순서대로 색과 동물 이름을 말해요. 한 칸에는 동물 한 마리가 타요.';
-  guideItems[1].textContent = '동물 카드를 빈 기차 칸에 끌어 놓아요. 키보드는 카드에 초점을 두고 Enter를 눌러요.';
+  guideItems[0].textContent = '객차 한 량에는 반복 묶음 하나가 타요. 한 량 안의 동물 순서를 읽고, 다음 객차에서도 같은 순서인지 살펴봐요.';
+  guideItems[1].textContent = '동물 카드를 객차 안의 빈자리에 끌어 놓아요. 키보드는 카드에 초점을 두고 Enter를 눌러요.';
   guideItems[2].textContent = 'AB 규칙이 익숙해지면 AAB·ABB 또는 ABC에 도전해요. 한 학생이 앞의 묶음을 읽고, 다른 학생이 다음 동물을 태운 뒤 역할을 바꿔요.';
 }
 
@@ -468,12 +493,10 @@ function makeTile(item, interactive = false) {
   const label = document.createElement('span');
   label.className = 'label';
   label.textContent = item?.label ?? '빈칸';
-  if (item?.face) {
-    symbol.classList.add('animal-face');
-    symbol.innerHTML = `<svg viewBox="0 0 44 40" width="100%" xmlns="http://www.w3.org/2000/svg">
-      <g fill="${item.fill}" stroke="#263e37" stroke-width="2" stroke-linejoin="round">${item.face}</g>
-      <circle cx="16" cy="23" r="1.7" fill="#263e37"/><circle cx="28" cy="23" r="1.7" fill="#263e37"/>
-      <path d="M19 28q3 3 6 0" fill="none" stroke="#263e37" stroke-width="1.7" stroke-linecap="round"/>
+  if (item?.art) {
+    symbol.classList.add('animal-picture');
+    symbol.innerHTML = `<svg viewBox="0 0 56 52" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <g fill="${item.fill}" stroke="#263e37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${item.art}</g>
       </svg>`;
   } else if (item?.color) {
     symbol.classList.add('swatch');
@@ -507,7 +530,7 @@ function renderSequence(items, unitSize, missing) {
     if (item) {
       const entry = document.createElement('span');
       entry.className = 'pattern-item';
-      entry.setAttribute('role', 'listitem');
+      if (!trainMode) entry.setAttribute('role', 'listitem');
       const card = makeTile(item, true);
       card.classList.add('pattern-card');
       card.classList.toggle('answer', state.solved && index === missing && state.mode !== 'make');
@@ -515,7 +538,7 @@ function renderSequence(items, unitSize, missing) {
       return entry;
     }
     const tile = makeTile(item);
-    tile.setAttribute('role', 'listitem');
+    if (!trainMode) tile.setAttribute('role', 'listitem');
     if (!item && index === missing) {
       tile.classList.add('drop-slot');
       tile.classList.toggle('hint-slot', state.mode === 'make' && state.hint);
@@ -527,17 +550,23 @@ function renderSequence(items, unitSize, missing) {
   for (let start = 0; start < tiles.length; start += unitSize) {
     const members = tiles.slice(start, start + unitSize);
     const group = document.createElement('div');
-    group.setAttribute('role', 'presentation');
+    group.setAttribute('role', trainMode ? 'listitem' : 'presentation');
     group.className = 'group';
-    group.style.setProperty('--group-size', members.length);
+    group.style.setProperty('--group-size', trainMode ? unitSize : members.length);
     const finalUnit = state.mode === 'unit' && start === unitSize * 2;
     if (finalUnit && !state.solved) {
       group.classList.add('drop-slot', 'unit-drop');
       group.setAttribute('role', 'listitem');
-      group.textContent = '세 번째 묶음';
+      group.textContent = trainMode ? '3호 객차 놓기' : '세 번째 묶음';
     } else {
       group.classList.toggle('marked-unit', state.hint && members.length === unitSize);
       group.classList.toggle('unit-answer', finalUnit);
+      if (trainMode) {
+        const label = document.createElement('span');
+        label.className = 'wagon-label';
+        label.textContent = `${groups.length + 1}호 객차`;
+        group.append(label);
+      }
       group.append(...members);
     }
     groups.push(group);
@@ -673,9 +702,9 @@ function render() {
       render();
       (options.querySelector('button') ?? advance).focus();
     }, sequence.querySelector('.drop-slot'));
-    feedback.textContent = complete ? '완성! 같은 순서의 동물 묶음이 세 번 이어졌어요.'
-      : following ? `${Math.floor(position / unit.length) + 1}번째 묶음에 같은 순서로 동물을 태워요.`
-      : '빈 기차 칸에 동물 카드를 끌어 놓아요.';
+    feedback.textContent = complete ? '완성! 세 객차에 같은 순서로 동물이 탔어요.'
+      : following ? `${Math.floor(position / unit.length) + 1}호 객차에 같은 순서로 동물을 태워요.`
+      : '객차의 빈자리에 동물 카드를 끌어 놓아요.';
     return;
   }
 
