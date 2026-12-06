@@ -310,6 +310,7 @@ body.train { background: #eaf3ee; }
   min-height: clamp(49px, 9vw, 108px);
 }
 .train .sequence .tile.empty { border: 1px dashed #946135; background: #fff3de; }
+.train .sequence .tile.next-seat { outline: 2px solid #b3400e; outline-offset: -2px; }
 .train .sequence .tile.answer { border: 2px solid #317754; background: #dff0e1; }
 .train .sequence .group.marked-unit {
   outline: 3px solid #b3400e; outline-offset: -1px;
@@ -451,7 +452,7 @@ const modes = {
   make: '첫 반복 묶음을 만들어요'
 };
 const totalUnits = 3;
-const state = { mode: 'model', example: 0, hint: false, solved: false, picks: [], placedUnits: 1, message: '' };
+const state = { nextSeat: 0, mode: 'model', example: 0, hint: false, solved: false, picks: [], placedUnits: 1, message: '' };
 const theme = byId('theme');
 const level = byId('level');
 const prompt = byId('prompt');
@@ -540,6 +541,7 @@ function makeTile(item, interactive = false) {
 }
 
 function renderSequence(items, unitSize, missing) {
+  const completingCarriage = trainMode && state.mode === 'next';
   // Reserve space for both copies so the original stays in the first position.
   const columns = state.mode === 'make' ? unitSize * totalUnits : items.length;
   sequence.style.setProperty('--count', columns);
@@ -550,7 +552,8 @@ function renderSequence(items, unitSize, missing) {
       if (!trainMode) entry.setAttribute('role', 'listitem');
       const card = makeTile(item, true);
       card.classList.add('pattern-card');
-      card.classList.toggle('answer', state.solved && index === missing && state.mode !== 'make');
+      card.classList.toggle('answer', completingCarriage ? index >= 2 * unitSize
+        : state.solved && index === missing && state.mode !== 'make');
       entry.append(card);
       return entry;
     }
@@ -558,6 +561,10 @@ function renderSequence(items, unitSize, missing) {
     if (!trainMode) tile.setAttribute('role', 'listitem');
     if (!item && index === missing) {
       tile.classList.add('drop-slot');
+      if (completingCarriage) {
+        tile.classList.add('next-seat');
+        tile.querySelector('.label').textContent = '다음 자리';
+      }
       tile.classList.toggle('hint-slot', state.mode === 'make' && state.hint);
       tile.setAttribute('aria-label', `${index + 1}번째 빈칸`);
     }
@@ -576,7 +583,8 @@ function renderSequence(items, unitSize, missing) {
       group.setAttribute('role', 'listitem');
       group.textContent = trainMode ? '3호 객차 놓기' : '세 번째 묶음';
     } else {
-      group.classList.toggle('marked-unit', state.hint && members.length === unitSize);
+      group.classList.toggle('marked-unit', state.hint && members.length === unitSize
+        && (!completingCarriage || start < 2 * unitSize));
       group.classList.toggle('unit-answer', finalUnit);
       if (trainMode) {
         const label = document.createElement('span');
@@ -679,10 +687,15 @@ function showChoices(choices, correct, choose, dropTarget) {
 }
 
 function answer(index, correct, unit) {
-  state.solved = index === correct;
-  state.message = state.solved ? `맞았어요! ${describe(unit)} 순서가 반복돼요.` : '한 번 더 살펴봐요.';
+  const completingCarriage = trainMode && state.mode === 'next';
+  const correctChoice = index === correct;
+  if (completingCarriage && correctChoice) state.nextSeat += 1;
+  state.solved = correctChoice && (!completingCarriage || state.nextSeat === unit.length);
+  state.message = state.solved ? `맞았어요! ${describe(unit)} 순서로 객차를 채웠어요.`
+    : correctChoice ? '맞았어요! 같은 객차의 다음 자리도 채워요.' : '한 번 더 살펴봐요.';
+  if (state.solved && !completingCarriage) state.message = `맞았어요! ${describe(unit)} 순서가 반복돼요.`;
   render();
-  options.querySelector(`[data-choice="${index}"]`).focus();
+  (completingCarriage && state.solved ? advance : options.querySelector(`[data-choice="${index}"]`)).focus();
 }
 
 function render() {
@@ -690,9 +703,10 @@ function render() {
   const creating = state.mode === 'make';
   const modeling = state.mode === 'model';
   const unitDrop = state.mode === 'unit' && !state.solved;
-  const nextPosition = state.example % unit.length;
+  const completingCarriage = trainMode && state.mode === 'next';
+  const nextPosition = completingCarriage ? state.nextSeat : state.example % unit.length;
   const gapPosition = Math.floor(state.example / 2) % unit.length;
-  const missing = state.mode === 'next' ? unit.length * 2 + nextPosition
+  const missing = state.mode === 'next' ? (completingCarriage && state.solved ? -1 : unit.length * 2 + nextPosition)
     : state.mode === 'gap' ? unit.length + gapPosition : -1;
 
   prompt.textContent = modes[state.mode];
@@ -705,7 +719,7 @@ function render() {
     : state.hint ? '힌트 숨기기' : '힌트 보기';
   reset.hidden = !creating;
   const canRepeat = hasCreatedUnit && state.placedUnits < totalUnits;
-  advance.hidden = creating && !hasCreatedUnit;
+  advance.hidden = (creating && !hasCreatedUnit) || (completingCarriage && !state.solved);
   advance.textContent = canRepeat ? '반복해서 놓기'
     : creating ? '다른 규칙 만들기' : modeling ? '다른 예 보기'
     : state.solved ? '다음 문제' : '다른 문제 보기';
@@ -768,9 +782,10 @@ function render() {
 
   const thirdRepeat = state.mode !== 'next';
   const items = thirdRepeat ? [...unit, ...unit, ...unit] : [...unit, ...unit];
-  if (state.mode === 'next') items.push(...unit.slice(0, nextPosition + 1));
+  if (completingCarriage) items.push(...unit.map((item, position) => position < nextPosition ? item : null));
+  else if (state.mode === 'next') items.push(...unit.slice(0, nextPosition + 1));
   if (unitDrop) items.fill(null, unit.length * 2);
-  const target = items[missing];
+  const target = completingCarriage ? unit[Math.min(nextPosition, unit.length - 1)] : items[missing];
   if (missing >= 0 && !state.solved) items[missing] = null;
   renderSequence(items, unit.length, missing);
 
@@ -785,7 +800,7 @@ function render() {
     const correct = choices.indexOf(unit);
     showChoices(choices, correct, index => answer(index, correct, unit), sequence.querySelector('.unit-drop'));
   } else {
-    const correct = state.example % pool.length;
+    const correct = (state.example + (completingCarriage ? nextPosition : 0)) % pool.length;
     const turn = (pool.indexOf(target) - correct + pool.length) % pool.length;
     const choices = [...pool.slice(turn), ...pool.slice(0, turn)].map(item => [item]);
     showChoices(choices, correct, index => answer(index, correct, unit), sequence.querySelector('.drop-slot'));
@@ -794,13 +809,15 @@ function render() {
     feedback.textContent = state.hint ? '테두리가 표시된 묶음을 세 번째 칸에 놓아요.'
       : state.message ? '한 번 더 살펴보고 세 번째 칸에 놓아요.' : '아래 보기에서 묶음을 골라 세 번째 칸에 끌어 놓아요.';
   } else {
-    feedback.textContent = state.hint && !state.solved ? '테두리가 표시된 카드를 빈칸에 놓아요.'
+    feedback.textContent = completingCarriage
+      ? state.message || '세 번째 객차의 첫 자리부터 순서대로 동물을 태워요.'
+      : state.hint && !state.solved ? '테두리가 표시된 카드를 빈칸에 놓아요.'
       : state.message || (state.mode === 'next' ? '앞의 카드를 하나씩 짚고, 다음 카드를 끌어 놓아요.' : '아래에서 카드를 끌어 놓아요.');
   }
 }
 
 function restart(example = 0) {
-  Object.assign(state, { example, hint: false, solved: false, picks: [], placedUnits: 1, message: '' });
+  Object.assign(state, { example, nextSeat: 0, hint: false, solved: false, picks: [], placedUnits: 1, message: '' });
   render();
 }
 
