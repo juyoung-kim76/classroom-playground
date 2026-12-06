@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-06.5",
+  "version": "2026-12-06.6",
   "activities": [
     {
       "id": "patterns",
@@ -50,6 +50,16 @@
       "path": "activities/patterns.html?theme=train",
       "unit": "규칙 따라 하기",
       "kind": "game"
+    },
+    {
+      "id": "pattern-lesson",
+      "title": "몸·소리·실물로 배우는 규칙 수업안",
+      "detail": "우리 몸 기차·규칙 악단·짝 퀴즈 수업 운영",
+      "subject": "math",
+      "icon": "pattern-lesson",
+      "path": "activities/pattern_lesson.html",
+      "unit": "규칙 따라 하기",
+      "kind": "material"
     },
     {
       "id": "pattern-worksheet",
