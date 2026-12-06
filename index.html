@@ -114,6 +114,26 @@ const BUILTINS = [
   "kind": "game"
  },
  {
+  "id": "pattern-song",
+  "title": "규칙찾기송",
+  "detail": "노래를 보며 반복되는 순서 찾기",
+  "subject": "math",
+  "icon": "pattern-song",
+  "path": "activities/pattern_song.html",
+  "unit": "규칙 따라 하기",
+  "kind": "video"
+ },
+ {
+  "id": "pattern-train",
+  "title": "동물 규칙 기차",
+  "detail": "색깔 동물을 한 칸씩 태워 반복 규칙 만들기",
+  "subject": "math",
+  "icon": "pattern-train",
+  "path": "activities/patterns.html?theme=train",
+  "unit": "규칙 따라 하기",
+  "kind": "game"
+ },
+ {
   "id": "compare",
   "title": "큰 수 고르기",
   "detail": "두 수의 크기 비교 · 터치",
@@ -229,7 +249,7 @@ const BUILTINS = [
 ];
 const $=id=>document.getElementById(id);
 const subjectName=s=>s==='math'?'수학':'즐생';
-const icons={patterns:'🔶','sound-patterns':'🎵',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','daynight-alt':'🌙','leaf-boat':'🍃','summer-forest':'🌳'};
+const icons={patterns:'🔶','sound-patterns':'🎵','pattern-song':'▶️','pattern-train':'🚂',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','daynight-alt':'🌙','leaf-boat':'🍃','summer-forest':'🌳'};
 const allowedExt=new Set(['html','htm','pdf','png','jpg','jpeg','webp','gif','svg','mp4','webm','mp3','wav','ogg','txt','ppt','pptx','doc','docx','xls','xlsx']);
 const extOf=name=>name.split('.').pop().toLowerCase();
 const emojiFor = name => ({pdf:'📄',html:'🎮',htm:'🎮',png:'🖼️',jpg:'🖼️',jpeg:'🖼️',webp:'🖼️',gif:'🖼️',svg:'🖼️',mp4:'🎬',webm:'🎬',mp3:'🎵',wav:'🎵',ogg:'🎵',ppt:'📊',pptx:'📊',doc:'📝',docx:'📝',xls:'📊',xlsx:'📊',txt:'📃'})[extOf(name)]||'📁';
@@ -497,7 +517,7 @@ async function asFileURL(url,name,type,title){
  }
 }
 async function openItem(item,type){
- const name=type==='builtin'?item.path:item.name;
+ const name=type==='builtin'?item.path.split('?')[0]:item.name;
  const title=item.title || displayName(name);
  let url;
  if(type==='local'){
@@ -566,7 +586,7 @@ $('fullBtn').addEventListener('click',()=>{if(document.fullscreenElement)documen
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement&&!$('viewer').classList.contains('hide'))closeViewer()});
 window.addEventListener('online',()=>syncShared(false));window.addEventListener('offline',()=>status('인터넷 없음 · 저장된 자료 사용',true));
 useSavedShared();setTab('math');loadPersonal();
-fetch('./activities.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.activities))base=data.activities.filter(x=>['math','joy'].includes(x.subject)&&/^activities\/[A-Za-z0-9_-]+\.html$/.test(x.path));render()}).catch(()=>{});
+fetch('./activities.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.activities))base=data.activities.filter(x=>['math','joy'].includes(x.subject)&&(/^activities\/[A-Za-z0-9_-]+\.html$/.test(x.path)||x.path==='activities/patterns.html?theme=train'));render()}).catch(()=>{});
 syncShared();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>

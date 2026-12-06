@@ -275,6 +275,31 @@ dialog input { width: 22px; height: 22px; accent-color: var(--green); }
   .choice .tile { min-width: 37px; }
   .sequence .label { font-size: .58rem; }
 }
+body.train { background: #eaf3ee; }
+.train .board { background: #fffef7; }
+.train .sequence { position: relative; padding: 9px 3px 19px; }
+.train .sequence::after {
+  content: ""; position: absolute; inset: auto 0 3px; height: 5px;
+  border-block: 2px solid #647b70; pointer-events: none;
+}
+.train .sequence .tile { position: relative; border: 2px solid #89a79b; background: #eef8f2; border-radius: 11px 11px 6px 6px; }
+.train .sequence .tile::after {
+  content: ""; position: absolute; inset: auto 4px -10px; height: 8px;
+  background: radial-gradient(circle at 24% 50%, #294b41 3px, transparent 4px),
+              radial-gradient(circle at 76% 50%, #294b41 3px, transparent 4px);
+  pointer-events: none;
+}
+.train .sequence .tile.empty { border-style: dashed; border-color: #946135; background: #fff3de; }
+.train .sequence .tile.answer { border-color: #317754; background: #dff0e1; }
+.train .sequence .group { position: relative; }
+.train .sequence .group:not(:first-child)::before {
+  content: ""; position: absolute; width: var(--tile-gap); right: 100%; height: 2px; top: 70%; background: #718c80;
+}
+.animal-face { width: min(92%, 62px); display: block; }
+.train .choice .animal-face { width: min(100%, 55px); }
+.train .brand-mark { display: block; font-size: 1.4rem; line-height: 1; }
+.train .brand-mark i { display: none; }
+.train .label { word-break: keep-all; }
 </style>
 </head>
 <body>
@@ -340,6 +365,13 @@ dialog input { width: 22px; height: 22px; accent-color: var(--green); }
 </dialog>
 <script>
 const byId = id => document.getElementById(id);
+const trainMode = new URLSearchParams(location.search).get('theme') === 'train';
+const animals = [
+  { label: '빨간 토끼', fill: '#ec898b', face: '<ellipse cx="15" cy="12" rx="4" ry="9"/><ellipse cx="29" cy="12" rx="4" ry="9"/><ellipse cx="22" cy="25" rx="15" ry="12"/>' },
+  { label: '파란 곰', fill: '#8bb8e9', face: '<circle cx="11" cy="14" r="6"/><circle cx="33" cy="14" r="6"/><ellipse cx="22" cy="24" rx="16" ry="13"/>' },
+  { label: '노란 고양이', fill: '#f1cd70', face: '<path d="M7 25V9l11 6h8l11-6v16c0 8-7 12-15 12S7 33 7 25Z"/>' },
+  { label: '초록 개구리', fill: '#8acb97', face: '<ellipse cx="22" cy="26" rx="17" ry="11"/><circle cx="13" cy="17" r="7"/><circle cx="31" cy="17" r="7"/>' }
+];
 // Embedded photos keep the activity portable as a single HTML file.
 const objectPhotos = {
   cup: 'data:image/webp;base64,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',
@@ -391,10 +423,29 @@ const modeButtons = document.querySelectorAll('[data-mode]');
 const guide = byId('guide');
 const activitySpace = byId('activity-space');
 const heightHandle = byId('height-handle');
-const heightStorageKey = 'playground-patterns-height';
+const heightStorageKey = trainMode ? 'playground-pattern-train-height' : 'playground-patterns-height';
+if (trainMode) {
+  document.body.classList.add('train');
+  document.title = '동물 규칙 기차 · 우리 반 학습 놀이터';
+  document.querySelector('h1').textContent = '동물 규칙 기차';
+  document.querySelector('.brand-mark').textContent = '🚂';
+  theme.closest('label').hidden = true;
+  marks.closest('label').hidden = true;
+  Object.assign(modes, {
+    model: '기차에 누가 차례로 탔나요?',
+    next: '다음 칸에는 누가 탈까요?',
+    gap: '빈 기차 칸에 동물을 태워요',
+    unit: '같은 순서의 기차 칸을 이어 붙여요',
+    make: '동물을 태워 나만의 규칙을 만들어요'
+  });
+  const guideItems = guide.querySelectorAll('li');
+  guideItems[0].textContent = '기차가 이어지는 순서대로 색과 동물 이름을 말해요. 한 칸에는 동물 한 마리가 타요.';
+  guideItems[1].textContent = '동물 카드를 빈 기차 칸에 끌어 놓아요. 키보드는 카드에 초점을 두고 Enter를 눌러요.';
+  guideItems[2].textContent = 'AB 규칙이 익숙해지면 AAB·ABB 또는 ABC에 도전해요. 한 학생이 앞의 묶음을 읽고, 다른 학생이 다음 동물을 태운 뒤 역할을 바꿔요.';
+}
 
 function lesson() {
-  const catalog = themes[theme.value];
+  const catalog = trainMode ? animals : themes[theme.value];
   const templates = rules[Number(level.value)];
   const template = templates[state.example % templates.length];
   const kinds = [...new Set(template)].length;
@@ -417,7 +468,14 @@ function makeTile(item, interactive = false) {
   const label = document.createElement('span');
   label.className = 'label';
   label.textContent = item?.label ?? '빈칸';
-  if (item?.color) {
+  if (item?.face) {
+    symbol.classList.add('animal-face');
+    symbol.innerHTML = `<svg viewBox="0 0 44 40" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <g fill="${item.fill}" stroke="#263e37" stroke-width="2" stroke-linejoin="round">${item.face}</g>
+      <circle cx="16" cy="23" r="1.7" fill="#263e37"/><circle cx="28" cy="23" r="1.7" fill="#263e37"/>
+      <path d="M19 28q3 3 6 0" fill="none" stroke="#263e37" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>`;
+  } else if (item?.color) {
     symbol.classList.add('swatch');
     symbol.classList.toggle('marked', marks.checked);
     symbol.style.setProperty('--swatch', item.color);
@@ -589,6 +647,37 @@ function render() {
   advance.textContent = canRepeat ? '반복해서 놓기'
     : creating ? '다른 규칙 만들기' : modeling ? '다른 예 보기'
     : state.solved ? '다음 문제' : '다른 문제 보기';
+
+  if (creating && trainMode) {
+    const position = state.picks.length;
+    const offset = position % unit.length;
+    const following = position >= unit.length;
+    const firstUnit = state.picks.slice(0, unit.length);
+    const complete = position === unit.length * totalUnits;
+    const expected = following ? firstUnit[offset] : state.picks[template.indexOf(template[offset])];
+    const choices = following ? catalog.filter(item => firstUnit.includes(item))
+      : expected ? [expected] : catalog.filter(item => !firstUnit.includes(item));
+    const items = complete ? state.picks : [...state.picks, ...Array(unit.length - offset).fill(null)];
+    advance.hidden = !complete;
+    advance.textContent = '새 규칙 만들기';
+    renderSequence(items, unit.length, complete ? -1 : position);
+    showChoices(complete ? [] : choices.map(item => [item]), choices.indexOf(expected), index => {
+      if (state.picks.length !== position) return;
+      if (expected && choices[index] !== expected) {
+        feedback.textContent = '첫 묶음과 같은 순서로 태워 봐요.';
+        return;
+      }
+      state.picks.push(choices[index]);
+      state.hint = false;
+      state.solved = state.picks.length === unit.length * totalUnits;
+      render();
+      (options.querySelector('button') ?? advance).focus();
+    }, sequence.querySelector('.drop-slot'));
+    feedback.textContent = complete ? '완성! 같은 순서의 동물 묶음이 세 번 이어졌어요.'
+      : following ? `${Math.floor(position / unit.length) + 1}번째 묶음에 같은 순서로 동물을 태워요.`
+      : '빈 기차 칸에 동물 카드를 끌어 놓아요.';
+    return;
+  }
 
   if (creating) {
     const position = state.picks.length;

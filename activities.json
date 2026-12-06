@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-06.1",
+  "version": "2026-12-06.2",
   "activities": [
     {
       "id": "patterns",
@@ -18,6 +18,26 @@
       "subject": "math",
       "icon": "sound-patterns",
       "path": "activities/sound_patterns.html",
+      "unit": "규칙 따라 하기",
+      "kind": "game"
+    },
+    {
+      "id": "pattern-song",
+      "title": "규칙찾기송",
+      "detail": "노래를 보며 반복되는 순서 찾기",
+      "subject": "math",
+      "icon": "pattern-song",
+      "path": "activities/pattern_song.html",
+      "unit": "규칙 따라 하기",
+      "kind": "video"
+    },
+    {
+      "id": "pattern-train",
+      "title": "동물 규칙 기차",
+      "detail": "색깔 동물을 한 칸씩 태워 반복 규칙 만들기",
+      "subject": "math",
+      "icon": "pattern-train",
+      "path": "activities/patterns.html?theme=train",
       "unit": "규칙 따라 하기",
       "kind": "game"
     },
