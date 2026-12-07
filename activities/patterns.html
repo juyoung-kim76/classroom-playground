@@ -276,10 +276,12 @@ dialog input { width: 22px; height: 22px; accent-color: var(--green); }
   .sequence .label { font-size: .58rem; }
 }
 body.train { background: #eaf3ee; }
+.train .header-inner, .train main { width: min(1680px, calc(100% - 24px)); }
+.train .activity-space { --activity-position: .15; }
 .train .board { background: #fffef7; }
 .train .sequence {
   position: relative; grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(6px, 1.35vw, 18px); max-width: 960px; padding: 8px 0 22px;
+  gap: clamp(6px, 1.35vw, 18px); max-width: 1520px; padding: 8px 0 22px;
 }
 .train .sequence::after {
   content: ""; position: absolute; inset: auto 0 3px; height: 5px;
@@ -307,7 +309,7 @@ body.train { background: #eaf3ee; }
 }
 .train .sequence .tile {
   border: 1px solid #8fb6a5; background: #fbfffc; border-radius: 8px;
-  min-height: clamp(49px, 9vw, 108px);
+  min-height: clamp(49px, min(13vw, 21vh), 202px);
 }
 .train .sequence .tile.empty { border: 1px dashed #946135; background: #fff3de; }
 .train .sequence .tile.next-seat { outline: 2px solid #b3400e; outline-offset: -2px; }
@@ -318,13 +320,13 @@ body.train { background: #eaf3ee; }
 }
 .train .sequence .group.unit-drop { border-style: dashed; background: #eaf5ed; }
 .train .sequence .group.drop-hover, .train .sequence .tile.drop-hover { background: #d1f0ce; }
-.train .sequence .label { font-size: clamp(.55rem, 1.28vw, 1rem); }
+.train .sequence .label { font-size: clamp(.62rem, 1.45vw, 1.3rem); }
 .animal-picture {
-  width: min(100%, 74px); aspect-ratio: 1;
-  background: url("train-animals.webp") var(--animal-position) / 200% 200% no-repeat;
+  width: min(100%, clamp(30px, min(10vw, 16vh), 156px)); aspect-ratio: 1;
+  background: url("train-animals.webp") var(--animal-position) / 400% 200% no-repeat;
   mix-blend-mode: multiply;
 }
-.train .choice .animal-picture { width: min(100%, 62px); }
+.train .choice .animal-picture { width: min(100%, clamp(30px, min(9vw, 14vh), 136px)); }
 .train .seat-choice {
   padding: 0; min-width: 44px; min-height: 44px; border: 0; background: transparent;
 }
@@ -332,7 +334,7 @@ body.train { background: #eaf3ee; }
   width: var(--seat-width); height: var(--seat-height); min-width: 0; min-height: 0;
   border: 1px solid #8fb6a5; border-radius: 8px; background: #fbfffc;
 }
-.train .seat-choice .label { font-size: clamp(.55rem, 1.28vw, 1rem); }
+.train .seat-choice .label { font-size: clamp(.62rem, 1.45vw, 1.3rem); }
 .train .seat-choice.hint-choice .tile { border: 2px dashed #96501d; }
 .train .seat-choice.hint-choice { outline: none; }
 .train .seat-choice:focus-visible { outline: 3px solid #a34316; }
@@ -356,6 +358,7 @@ body.train { background: #eaf3ee; }
     </div>
     <div class="settings">
       <label>소재 <select id="theme"><option value="objects">생활 물건</option><option value="shapes">모양</option><option value="colors">색</option></select></label>
+      <label hidden>규칙 기준 <select id="train-pattern"><option value="colors">색만 바꿔요</option><option value="animals">동물만 바꿔요</option></select></label>
       <label>단계 <select id="level"><option value="0">기초 · AB</option><option value="1">연습 · AAB / ABB</option><option value="2">도전 · ABC</option></select></label>
       <button class="plain" type="button" id="teacher">수업 안내</button>
     </div>
@@ -411,12 +414,16 @@ body.train { background: #eaf3ee; }
 <script>
 const byId = id => document.getElementById(id);
 const trainMode = new URLSearchParams(location.search).get('theme') === 'train';
-const animals = [
-  { label: '빨간 토끼', imagePosition: '0% 0%' },
-  { label: '파란 곰', imagePosition: '100% 0%' },
-  { label: '노란 고양이', imagePosition: '0% 100%' },
-  { label: '초록 개구리', imagePosition: '100% 100%' }
-];
+const trainCatalogs = {
+  colors: ['빨강', '파랑', '노랑', '초록'],
+  animals: ['토끼', '곰', '고양이', '개구리']
+};
+for (const [row, key] of ['colors', 'animals'].entries()) {
+  trainCatalogs[key] = trainCatalogs[key].map((label, column) => ({
+    label,
+    imagePosition: `${column * 100 / 3}% ${row * 100}%`
+  }));
+}
 // Embedded photos keep the activity portable as a single HTML file.
 const objectPhotos = {
   cup: 'data:image/webp;base64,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',
@@ -454,6 +461,7 @@ const modes = {
 const totalUnits = 3;
 const state = { nextSeat: 0, mode: 'model', example: 0, hint: false, solved: false, picks: [], placedUnits: 1, message: '' };
 const theme = byId('theme');
+const trainPattern = byId('train-pattern');
 const level = byId('level');
 const prompt = byId('prompt');
 const sequence = byId('sequence');
@@ -468,13 +476,14 @@ const modeButtons = document.querySelectorAll('[data-mode]');
 const guide = byId('guide');
 const activitySpace = byId('activity-space');
 const heightHandle = byId('height-handle');
-const heightStorageKey = trainMode ? 'playground-pattern-train-height' : 'playground-patterns-height';
+const heightStorageKey = trainMode ? 'playground-pattern-train-large-height' : 'playground-patterns-height';
 if (trainMode) {
   document.body.classList.add('train');
   document.title = '동물 규칙 기차 · 우리 반 학습 놀이터';
   document.querySelector('h1').textContent = '동물 규칙 기차';
   document.querySelector('.brand-mark').textContent = '🚂';
   theme.closest('label').hidden = true;
+  trainPattern.closest('label').hidden = false;
   marks.closest('label').hidden = true;
   Object.assign(modes, {
     model: '기차에 누가 차례로 탔나요?',
@@ -484,13 +493,13 @@ if (trainMode) {
     make: '동물을 태워 나만의 규칙을 만들어요'
   });
   const guideItems = guide.querySelectorAll('li');
-  guideItems[0].textContent = '객차 한 량에는 반복 묶음 하나가 타요. 한 량 안의 동물 순서를 읽고, 다음 객차에서도 같은 순서인지 살펴봐요.';
+  guideItems[0].textContent = '규칙 기준을 먼저 골라요. 색만 바꾸면 토끼의 색을, 동물만 바꾸면 같은 파란색 동물의 종류를 살펴봐요. 객차 한 량은 반복 묶음 하나예요.';
   guideItems[1].textContent = '동물 카드를 객차 안의 빈자리에 끌어 놓아요. 키보드는 카드에 초점을 두고 Enter를 눌러요.';
   guideItems[2].textContent = 'AB 규칙이 익숙해지면 AAB·ABB 또는 ABC에 도전해요. 한 학생이 앞의 묶음을 읽고, 다른 학생이 다음 동물을 태운 뒤 역할을 바꿔요.';
 }
 
 function lesson() {
-  const catalog = trainMode ? animals : themes[theme.value];
+  const catalog = trainMode ? trainCatalogs[trainPattern.value] : themes[theme.value];
   const templates = rules[Number(level.value)];
   const template = templates[state.example % templates.length];
   const kinds = [...new Set(template)].length;
@@ -844,6 +853,7 @@ sequence.addEventListener('click', event => {
   if (card) noticeCard(card);
 });
 theme.addEventListener('change', () => restart());
+trainPattern.addEventListener('change', () => restart());
 level.addEventListener('change', () => restart());
 hint.addEventListener('click', () => {
   state.hint = !state.hint;
@@ -870,7 +880,7 @@ cardView.addEventListener('change', () => {
   document.body.dataset.cardView = cardView.value;
 });
 
-let activityPosition = 1;
+let activityPosition = trainMode ? .15 : 1;
 let heightDrag = null;
 
 function setActivityPosition(position) {
@@ -890,13 +900,14 @@ function saveActivityPosition() {
   }
 }
 
+setActivityPosition(activityPosition);
 try {
   const saved = localStorage.getItem(heightStorageKey);
   const previousPositions = { upper: 0, middle: 0.5, lower: 1 };
   const position = Object.hasOwn(previousPositions, saved) ? previousPositions[saved] : Number(saved);
   if (saved !== null && Number.isFinite(position)) setActivityPosition(position);
 } catch (_) {
-  // Start with the activity at the bottom if storage is unavailable.
+  // Keep the default position if storage is unavailable.
 }
 
 heightHandle.addEventListener('pointerdown', event => {
