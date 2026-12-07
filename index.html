@@ -66,6 +66,9 @@ dialog h2 { margin-top: 0; }
     </div>
     <div id="localMessage" class="message" role="status"></div>
   </div>
+  <div class="panel"><h2>📖 교과서 읽기</h2><p>전자저작물의 교재 폴더를 선택해 쪽 순서대로 읽어요.</p>
+    <div class="formrow"><a class="btn primary" href="./textbook.html">교과서 폴더 열기</a></div>
+  </div>
   <div class="panel"><h2>☁️ 모든 교실에 공통 자료 넣기</h2><p>공통 자료는 인터넷 보관함에 올립니다. 아래 교과를 골라 버튼을 누르면 <b>GitHub 업로드 폴더</b>가 열려요.</p>
     <div class="formrow"><label for="sharedSubject"><b>교과 선택</b></label><select id="sharedSubject" class="select"><option value="math">🔢 수학</option><option value="joy">🌳 즐생</option></select><button class="btn green" id="goUpload" type="button">☁️ 공통 자료 올리기</button></div>
     <div class="message">GitHub에서 로그인 → <b>Add file → Upload files</b> → 파일 선택 → <b>Commit changes</b>를 누르세요. 배포가 끝나면 앱에서 <b>공통 자료 새로고침</b>을 누르세요. 공통 자료의 유형과 단원을 지정하려면 파일 이름을 <b>[영상][시간 경험하기] 낮과 밤 노래.mp4</b>처럼 붙여 올리세요. 유형에는 영상, 학습게임, 활동지를 쓸 수 있어요.</div>
@@ -625,7 +628,7 @@ $('back').addEventListener('click',closeViewer);
 $('fullBtn').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else $('viewer').requestFullscreen?.().catch(()=>{})});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement&&!$('viewer').classList.contains('hide'))closeViewer()});
 window.addEventListener('online',()=>syncShared(false));window.addEventListener('offline',()=>status('인터넷 없음 · 저장된 자료 사용',true));
-useSavedShared();setTab('math');loadPersonal();
+useSavedShared();setTab(new URLSearchParams(location.search).get('tab') === 'my' ? 'my' : 'math');loadPersonal();
 fetch('./activities.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.activities))base=data.activities.filter(x=>['math','joy'].includes(x.subject)&&(/^activities\/[A-Za-z0-9_-]+\.html$/.test(x.path)||x.path==='activities/patterns.html?theme=train'||x.path==='activities/pattern_song.html?video=animation'));render()}).catch(()=>{});
 syncShared();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
