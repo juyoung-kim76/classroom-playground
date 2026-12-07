@@ -32,7 +32,7 @@ button:focus-visible, select:focus-visible, summary:focus-visible {
   outline-offset: 3px;
 }
 header { background: #fffef8; border-bottom: 1px solid var(--line); }
-.header-inner, main { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+.header-inner, main { width: min(1680px, calc(100% - 24px)); margin-inline: auto; }
 .header-inner {
   display: flex;
   align-items: center;
@@ -55,7 +55,7 @@ main {
   padding-block: 17px 14px;
 }
 .activity-space {
-  --activity-position: 1;
+  --activity-position: .15;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -111,7 +111,7 @@ main {
 h2 { font-size: clamp(1.35rem, 3.2vw, 2.15rem); letter-spacing: -.045em; }
 .sequence {
   display: grid;
-  grid-template-columns: repeat(var(--count), minmax(0, 104px));
+  grid-template-columns: repeat(var(--count), minmax(0, 196px));
   justify-content: center;
   --tile-gap: clamp(3px, 1vw, 10px);
   gap: var(--tile-gap);
@@ -120,7 +120,7 @@ h2 { font-size: clamp(1.35rem, 3.2vw, 2.15rem); letter-spacing: -.045em; }
 .tile {
   display: flex; flex-direction: column; justify-content: center; align-items: center;
   min-width: 0; padding: 6px 1px; gap: 3px;
-  min-height: clamp(53px, 9vw, 103px);
+  min-height: clamp(53px, min(12vw, 21vh), 196px);
   border-radius: 13px; border: 1px solid #dbe2d6; background: #f0f3e9;
 }
 .pattern-item { display: grid; min-width: 0; }
@@ -143,10 +143,10 @@ h2 { font-size: clamp(1.35rem, 3.2vw, 2.15rem); letter-spacing: -.045em; }
 .tile.answer { border: 2px solid #317754; background: #e4f3e5; }
 .symbol { display: grid; place-items: center; width: 100%; font-size: clamp(1.1rem, 4.25vw, 3.25rem); line-height: 1.1; }
 .object-photo {
-  display: block; width: min(100%, clamp(28px, 6vw, 72px)); height: auto; aspect-ratio: 1;
+  display: block; width: min(100%, clamp(28px, min(10vw, 17vh), 160px)); height: auto; aspect-ratio: 1;
   object-fit: contain; border-radius: 7px;
 }
-.choice .object-photo { width: clamp(37px, 5vw, 57px); max-width: 100%; }
+.choice .object-photo { width: clamp(37px, min(8vw, 14vh), 132px); max-width: 100%; }
 .symbol.shape {
   color: #275d54;
   font-size: clamp(1.45rem, 5.8vw, 3.6rem);
@@ -165,8 +165,8 @@ body[data-card-view="pictures"] .tile:not(.empty) .label {
   overflow: hidden;
   clip-path: inset(50%);
 }
-body[data-card-view="pictures"] .object-photo { width: min(100%, clamp(39px, 7vw, 84px)); }
-body[data-card-view="pictures"] .choice .object-photo { width: min(100%, 72px); }
+body[data-card-view="pictures"] .object-photo { width: min(100%, clamp(39px, min(11vw, 19vh), 176px)); }
+body[data-card-view="pictures"] .choice .object-photo { width: min(100%, clamp(40px, min(9vw, 15vh), 148px)); }
 body[data-card-view="pictures"] .symbol.swatch { width: 76%; max-width: 67px; }
 body[data-card-view="pictures"] .symbol.circle { width: min(94%, clamp(27px, 6vw, 71px)); }
 body[data-card-view="pictures"] .symbol.shape { font-size: clamp(1.6rem, 6.4vw, 4.15rem); }
@@ -252,8 +252,6 @@ dialog input { width: 22px; height: 22px; accent-color: var(--green); }
   .board { padding-block: 8px; }
   .sequence { margin-block: 5px; }
   .sequence .tile { min-height: 79px; }
-  .sequence .object-photo { width: min(100%, 51px); }
-  body[data-card-view="pictures"] .sequence .object-photo { width: min(100%, 67px); }
   .options, .actions { margin-top: 6px; }
   .height-handle {
     position: absolute;
@@ -276,8 +274,6 @@ dialog input { width: 22px; height: 22px; accent-color: var(--green); }
   .sequence .label { font-size: .58rem; }
 }
 body.train { background: #eaf3ee; }
-.train .header-inner, .train main { width: min(1680px, calc(100% - 24px)); }
-.train .activity-space { --activity-position: .15; }
 .train .board { background: #fffef7; }
 .train .sequence {
   position: relative; grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -476,7 +472,7 @@ const modeButtons = document.querySelectorAll('[data-mode]');
 const guide = byId('guide');
 const activitySpace = byId('activity-space');
 const heightHandle = byId('height-handle');
-const heightStorageKey = trainMode ? 'playground-pattern-train-large-height' : 'playground-patterns-height';
+const heightStorageKey = trainMode ? 'playground-pattern-train-large-height' : 'playground-patterns-large-height';
 if (trainMode) {
   document.body.classList.add('train');
   document.title = '동물 규칙 기차 · 우리 반 학습 놀이터';
@@ -880,7 +876,7 @@ cardView.addEventListener('change', () => {
   document.body.dataset.cardView = cardView.value;
 });
 
-let activityPosition = trainMode ? .15 : 1;
+let activityPosition = .15;
 let heightDrag = null;
 
 function setActivityPosition(position) {
