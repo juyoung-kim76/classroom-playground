@@ -522,11 +522,13 @@ function showRhythmBeat(index) {
   pose.querySelector('[data-impact]').animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], 320);
 }
 
-get('open-rhythm-demo').addEventListener('click', () => {
+function openRhythmDemo() {
   stopSound();
   rhythmStatus.textContent = '재생을 누르면 첫 박부터 시작해요.';
   rhythmDemo.showModal();
-});
+}
+get('open-rhythm-demo').addEventListener('click', openRhythmDemo);
+if (new URLSearchParams(location.search).get('demo') === 'clap') openRhythmDemo();
 get('play-rhythm-demo').addEventListener('click', () => listen(rhythmSounds, false, true));
 rhythmStop.addEventListener('click', stopSound);
 rhythmDemo.addEventListener('close', stopSound);

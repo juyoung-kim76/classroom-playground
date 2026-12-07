@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-06.8",
+  "version": "2026-12-07.1",
   "activities": [
     {
       "id": "patterns",
@@ -18,6 +18,16 @@
       "subject": "math",
       "icon": "sound-patterns",
       "path": "activities/sound_patterns.html",
+      "unit": "규칙 따라 하기",
+      "kind": "game"
+    },
+    {
+      "id": "desk-clap-demo",
+      "title": "쿵짝 동작 애니메이션",
+      "detail": "책상 두드리기와 손뼉 치기를 쿵 → 짝 → 쿵 → 짝 순서로 따라 해요.",
+      "subject": "math",
+      "icon": "sound-patterns",
+      "path": "activities/sound_patterns.html?demo=clap",
       "unit": "규칙 따라 하기",
       "kind": "game"
     },

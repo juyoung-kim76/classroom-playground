@@ -117,6 +117,16 @@ const BUILTINS = [
   "kind": "game"
  },
  {
+   "id": "desk-clap-demo",
+   "title": "쿵짝 동작 애니메이션",
+   "detail": "책상 두드리기와 손뼉 치기를 쿵 → 짝 → 쿵 → 짝 순서로 따라 해요.",
+   "subject": "math",
+   "icon": "sound-patterns",
+   "path": "activities/sound_patterns.html?demo=clap",
+   "unit": "규칙 따라 하기",
+   "kind": "game"
+ },
+ {
   "id": "pattern-song",
   "title": "규칙찾기송",
   "detail": "노래를 보며 반복되는 순서 찾기",
@@ -629,7 +639,7 @@ $('fullBtn').addEventListener('click',()=>{if(document.fullscreenElement)documen
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement&&!$('viewer').classList.contains('hide'))closeViewer()});
 window.addEventListener('online',()=>syncShared(false));window.addEventListener('offline',()=>status('인터넷 없음 · 저장된 자료 사용',true));
 useSavedShared();setTab(new URLSearchParams(location.search).get('tab') === 'my' ? 'my' : 'math');loadPersonal();
-fetch('./activities.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.activities))base=data.activities.filter(x=>['math','joy'].includes(x.subject)&&(/^activities\/[A-Za-z0-9_-]+\.html$/.test(x.path)||x.path==='activities/patterns.html?theme=train'||x.path==='activities/pattern_song.html?video=animation'));render()}).catch(()=>{});
+fetch('./activities.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.activities))base=data.activities.filter(x=>['math','joy'].includes(x.subject)&&(/^activities\/[A-Za-z0-9_-]+\.html$/.test(x.path)||x.path==='activities/patterns.html?theme=train'||x.path==='activities/pattern_song.html?video=animation'||x.path==='activities/sound_patterns.html?demo=clap'));render()}).catch(()=>{});
 syncShared();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
