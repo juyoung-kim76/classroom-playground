@@ -1,6 +1,16 @@
 {
-  "version": "2026-12-08.1",
+  "version": "2026-12-09.1",
   "activities": [
+    {
+      "id": "classification",
+      "title": "분류 경험하기",
+      "detail": "크기·종류와 색·색종이·그림의 모양·무늬를 기준으로 분류해요.",
+      "subject": "math",
+      "icon": "classification",
+      "path": "activities/classification.html",
+      "unit": "분류 경험하기",
+      "kind": "game"
+    },
     {
       "id": "patterns",
       "title": "규칙을 찾아요",

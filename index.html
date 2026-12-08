@@ -6,7 +6,7 @@
 <style>
 :root{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;color:#203b50;background:#f3f7fa}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #eaa44c;outline-offset:2px}button:disabled{cursor:not-allowed;opacity:.5}
 .wrap{max-width:1190px;margin:0 auto;padding:23px 26px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:14px}.logo{background:#28608c;width:65px;height:65px;border-radius:18px;display:grid;place-items:center}.logo svg{width:45px;height:45px}.brand h1{font-size:clamp(25px,3vw,38px);margin:0;color:#19446c;letter-spacing:-.7px}.brand p{margin:4px 0 0;color:#668094;font-size:14px}.status{font-weight:750;font-size:13px;color:#35744d;background:#e0f3e8;border-radius:24px;padding:10px 14px}.status.warning{color:#8d611e;background:#fff0d5}
-.tabs{display:flex;background:#e5edf3;padding:7px;gap:7px;border-radius:21px;margin:23px 0}.tab{flex:1;border:0;background:none;color:#607b8e;font-weight:850;padding:15px 8px;border-radius:15px;font-size:clamp(19px,2.1vw,25px)}.tab.active{color:#174c78;background:white;box-shadow:0 4px 14px #163b5e1a}
+.tabs{display:flex;flex-wrap:wrap;background:#e5edf3;padding:7px;gap:7px;border-radius:21px;margin:23px 0}.tab{flex:1;border:0;background:none;color:#607b8e;font-weight:850;padding:15px 8px;border-radius:15px;font-size:clamp(19px,2.1vw,25px)}.tab.active{color:#174c78;background:white;box-shadow:0 4px 14px #163b5e1a}
 .group{margin-bottom:28px}.group-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.group h2{margin:0;color:#264e6e;font-size:21px}.hint{color:#6a8192;font-size:13px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.card{position:relative;background:white;border:2px solid #e2e9f0;border-radius:19px;min-height:125px;padding:15px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 10px #173b5910;overflow:hidden}.card .symbol{flex:none;width:65px;height:65px;border-radius:17px;display:grid;place-items:center;background:#e9f3ff;font-size:36px}.card.math .symbol{background:#e7f1ff}.card.joy .symbol{background:#e5f3df}.card.local .symbol{background:#fff0db}.card h3{margin:0;font-size:18px;color:#224561;line-height:1.35;overflow-wrap:anywhere}.card p{margin:6px 0 0;font-size:12px;color:#708598;line-height:1.4}.badge{display:inline-block;border-radius:20px;padding:3px 8px;margin-top:7px;font-size:11px;font-weight:750;background:#dcedf9;color:#23577d}.badge.local{background:#ffedcd;color:#8c5c18}.badge.shared{background:#dcf3e4;color:#25764b}.openbtn{position:absolute;inset:0;border:0;background:transparent;z-index:1}.card:hover{border-color:#9cbbd2;box-shadow:0 6px 20px #264b671d}.card-actions{display:flex;position:absolute;right:9px;bottom:8px;gap:3px;z-index:2}.tiny{font-size:12px;border:1px solid #cedfe9;border-radius:10px;background:#fff;padding:5px 9px;color:#315471;font-weight:750}.tiny:hover{background:#eaf2f8}.empty{border:2px dashed #cad7e1;border-radius:16px;padding:24px;color:#667e90;background:#fff;font-size:15px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:15px 0}.btn{background:#fff;border:2px solid #d1e0ea;border-radius:13px;padding:11px 16px;color:#255479;font-weight:800;min-height:46px}.btn.primary{background:#246493;border-color:#246493;color:#fff}.btn.green{background:#2d8057;border-color:#2d8057;color:#fff}.btn:hover{filter:brightness(.97)}.message{color:#607b8d;font-size:14px;margin:7px 0;line-height:1.6}.notice{background:#fff7e9;border:1px solid #f3dfbd;border-radius:15px;padding:14px 18px;color:#875d25;font-size:14px;line-height:1.6}
 .panel{background:white;border-radius:19px;border:2px solid #e3ebf1;padding:19px;margin:14px 0}.panel h2{font-size:22px;color:#244c70;margin:0 0 10px}.panel p{color:#61798d;line-height:1.65;margin:0 0 12px}.formrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.select{padding:13px;border-radius:12px;border:2px solid #d1e0ea;background:white;min-height:48px}.subtle{font-size:13px;color:#7b8e9e}.hide{display:none!important}
 .viewer{position:fixed;inset:0;z-index:20;background:white;display:flex;flex-direction:column}.viewerbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:#f1f6f9;border-bottom:1px solid #d7e5ed;min-height:62px}.viewerbar strong{font-size:19px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.viewerbar .btn{padding:9px 13px}.viewerarea{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;background:#e7eef3;position:relative}.viewerarea iframe{width:100%;height:100%;border:0;background:#fff}.viewerarea img{max-width:100%;max-height:100%;object-fit:contain}.viewerarea video{max-width:100%;max-height:100%}.viewerarea audio{width:min(500px,90%)}.fallback{background:#fff;padding:25px;border-radius:18px;max-width:510px;text-align:center;line-height:1.8}.vieweraction{margin-top:14px}
@@ -40,7 +40,7 @@ dialog h2 { margin-top: 0; }
 </style></head><body>
 <div id="home" class="wrap">
 <header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="3" y="3" width="21" height="21" rx="5" fill="#FFCF70"/><circle cx="39" cy="14" r="11" fill="#9be2d5"/><path d="M15 29L3 50H27Z" fill="#f4a9a0"/><rect x="30" y="30" width="19" height="20" rx="5" fill="#d7cafa"/></svg></div><div><h1>우리 반 학습 놀이터</h1><p>우리 교실의 수업 자료</p></div></div><div><div style="text-align:right;font-size:12px;color:#698094;font-weight:700;margin-bottom:6px">자료실 2.4 · 한글 파일 이름 수정</div><div class="status" id="status" role="status">활동 준비 중</div></div></header>
-<nav class="tabs" role="tablist" aria-label="교과 및 자료실"><button class="tab active" data-tab="math" role="tab" aria-selected="true">🔢 수학</button><button class="tab" data-tab="joy" role="tab" aria-selected="false">🌳 즐생</button><button class="tab" data-tab="my" role="tab" aria-selected="false">📁 내 자료</button></nav>
+<nav class="tabs" role="tablist" aria-label="교과 및 자료실"><button class="tab active" data-tab="math" role="tab" aria-selected="true">🔢 수학</button><button class="tab" data-tab="joy" role="tab" aria-selected="false">🌳 즐생</button><button class="tab" data-tab="classification" role="tab" aria-selected="false" aria-controls="classificationPage">10단원 분류</button><button class="tab" data-tab="my" role="tab" aria-selected="false">📁 내 자료</button></nav>
 <section id="subjectPage">
   <div class="toolbar">
     <strong id="subjectTitle" style="font-size:22px">수학 자료</strong>
@@ -55,6 +55,7 @@ dialog h2 { margin-top: 0; }
   </div>
   <div id="library"></div>
 </section>
+<section id="classificationPage" class="hide"><div id="classificationCards"></div></section>
 <section id="myPage" class="hide">
   <div class="panel"><h2>📁 이 컴퓨터에 자료 넣기</h2><p>사진, PDF, HTML 게임, 동영상 등을 선택하면 <b>이 컴퓨터에만</b> 보관됩니다. 다른 교실에는 전달되지 않아요.</p>
     <div class="formrow">
@@ -96,6 +97,16 @@ dialog h2 { margin-top: 0; }
 // GitHub 저장소는 공개 수업자료 전용입니다. 인증정보/비밀번호를 코드에 저장하지 않습니다.
 const SETTINGS={owner:'juyoung-kim76', repo:'classroom-playground', branch:'main', cache:'classroom-shared-v1'};
 const BUILTINS = [
+ {
+  "id": "classification",
+  "title": "분류 경험하기",
+  "detail": "크기·종류와 색·색종이·그림의 모양·무늬를 기준으로 분류해요.",
+  "subject": "math",
+  "icon": "classification",
+  "path": "activities/classification.html",
+  "unit": "분류 경험하기",
+  "kind": "game"
+ },
  {
   "id": "patterns",
   "title": "규칙을 찾아요",
@@ -312,7 +323,7 @@ const BUILTINS = [
 ];
 const $=id=>document.getElementById(id);
 const subjectName=s=>s==='math'?'수학':'즐생';
-const icons={patterns:'🔶','sound-patterns':'🎵','pattern-song':'▶️','pattern-train':'🚂','pattern-worksheet':'🖨️','pattern-books':'📚','pattern-lesson':'📋',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','daynight-alt':'🌙','leaf-boat':'🍃','summer-forest':'🌳'};
+const icons={classification:'🧺',patterns:'🔶','sound-patterns':'🎵','pattern-song':'▶️','pattern-train':'🚂','pattern-worksheet':'🖨️','pattern-books':'📚','pattern-lesson':'📋',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','daynight-alt':'🌙','leaf-boat':'🍃','summer-forest':'🌳'};
 const allowedExt=new Set(['html','htm','pdf','png','jpg','jpeg','webp','gif','svg','mp4','webm','mp3','wav','ogg','txt','ppt','pptx','doc','docx','xls','xlsx']);
 const extOf=name=>name.split('.').pop().toLowerCase();
 const emojiFor = name => ({pdf:'📄',html:'🎮',htm:'🎮',png:'🖼️',jpg:'🖼️',jpeg:'🖼️',webp:'🖼️',gif:'🖼️',svg:'🖼️',mp4:'🎬',webm:'🎬',mp3:'🎵',wav:'🎵',ogg:'🎵',ppt:'📊',pptx:'📊',doc:'📝',docx:'📝',xls:'📊',xlsx:'📊',txt:'📃'})[extOf(name)]||'📁';
@@ -336,7 +347,7 @@ const uncategorized = '단원 미지정';
 const mathUnits = [
  '비교하기(2)', '짝 짓기', '순서 짓기', '다섯까지의 개수 세기',
  '다섯까지 모으기와 가르기', '화폐 탐색하기', '위치와 방향 알기',
- '시간 경험하기', '규칙 따라 하기'
+ '시간 경험하기', '규칙 따라 하기', '분류 경험하기'
 ];
 const mathUnitNumbers = new Map(mathUnits.map((unit,index)=>[unit,index+1]));
 const previousMathUnits = new Map([
@@ -390,7 +401,26 @@ for (const id of ['localKind','editKind']) setOptions($(id),[['','자동 분류'
 setOptions($('kindFilter'),[['','모든 유형'], ...Object.entries(kindNames)]);
 let tab='math', base=BUILTINS, shared=[], personal=[], viewURL=null, syncBusy=false;
 function status(text,warning=false){$('status').textContent=text;$('status').classList.toggle('warning',warning)}
-function setTab(next){tab=next;document.querySelectorAll('.tab').forEach(b=>{const selected=b.dataset.tab===tab;b.classList.toggle('active',selected);b.setAttribute('aria-selected',String(selected))});$('subjectPage').classList.toggle('hide',tab==='my');$('myPage').classList.toggle('hide',tab!=='my');if(tab!=='my'){$('subjectTitle').textContent=subjectName(tab)+' 자료';$('localSubject').value=tab;$('sharedSubject').value=tab;$('kindFilter').value='';$('unitFilter').replaceChildren();}render()}
+function setTab(next){
+ tab=next;
+ document.querySelectorAll('.tab').forEach(button=>{
+  const selected=button.dataset.tab===tab;
+  button.classList.toggle('active',selected);
+  button.setAttribute('aria-selected',String(selected));
+ });
+ const subjectTab=tab==='math'||tab==='joy';
+ $('subjectPage').classList.toggle('hide',!subjectTab);
+ $('myPage').classList.toggle('hide',tab!=='my');
+ $('classificationPage').classList.toggle('hide',tab!=='classification');
+ if(subjectTab){
+  $('subjectTitle').textContent=subjectName(tab)+' 자료';
+  $('localSubject').value=tab;
+  $('sharedSubject').value=tab;
+  $('kindFilter').value='';
+  $('unitFilter').replaceChildren();
+ }
+ render();
+}
 function card(item,type){
  const e=document.createElement('article');e.className=`card ${item.subject||'math'} ${type==='local'?'local':''}`;
  const title = item.title || displayName(item.name);
@@ -461,6 +491,10 @@ function render() {
  if (tab==='my') {
   $('myCount').textContent=personal.length+'개 파일';
   groupLibrary($('myCards'),entries.filter(entry=>entry.source==='local'),'추가한 파일이 없어요.');
+  return;
+ }
+ if(tab==='classification') {
+  groupLibrary($('classificationCards'),entries.filter(entry=>entry.item.unit==='분류 경험하기'&&entry.item.subject==='math'),'분류 활동을 준비하고 있어요.');
   return;
  }
  const inSubject = entries.filter(entry=>entry.item.subject===tab);
