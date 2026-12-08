@@ -139,11 +139,11 @@ function stopPlayback(message = '처음부터 다시 칠 수 있어요.') {
   status.textContent = message;
 }
 
-function clickSound(at, frequency) {
+function clickSound(at, frequency, amplitude = .13) {
   const note = audio.createOscillator();
   const envelope = audio.createGain();
   note.frequency.value = frequency;
-  envelope.gain.setValueAtTime(.13, at);
+  envelope.gain.setValueAtTime(amplitude, at);
   envelope.gain.exponentialRampToValueAtTime(.001, at + .075);
   note.connect(envelope).connect(output);
   playingNotes.add(note);
@@ -183,7 +183,7 @@ async function startPlayback() {
         clickSound(at, 530);
         clickSound(at + beatLength / 2, 720);
       } else {
-        clickSound(at, 370);
+        clickSound(at, 370, .36);
       }
     }
   }
