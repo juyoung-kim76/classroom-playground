@@ -21,6 +21,11 @@
   .beats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(4px, 1.2vw, 16px); list-style: none; margin: 0; padding: 0; }
   .beat { width: 100%; height: 100%; padding: 10px 2px; display: grid; gap: 4px; justify-items: center; align-content: center; background: #fffdf6; }
   .beat[data-kind="choco"] { background: #f8efe8; }
+  .beat:active, .beat.is-tapped { background: #b8e3b2; }
+  .beat { touch-action: manipulation; }
+  #editor { margin: 8px 0 12px; padding: 8px; border: 1px solid #a2b8a9; border-radius: 12px; }
+  #editor label { display: inline-flex; align-items: center; gap: 4px; margin: 2px 8px 2px 0; }
+  #tap-hint { margin-bottom: 8px; }
   li[aria-current="step"] .beat { border-color: #245d4e; box-shadow: inset 0 0 0 3px #245d4e; }
   .number { font-size: clamp(.8rem, 2vw, 1.3rem); }
   .picture { font-size: clamp(1.8rem, min(8vw, 14vh), 8rem); line-height: 1.25; }
@@ -54,14 +59,16 @@
     <button type="button" id="play">▶ 함께 치기</button>
     <button type="button" id="stop" disabled>■ 멈추기</button>
   </div>
-  <p id="edit-hint">칸을 누르면 빵과 초코를 바꿀 수 있어요.</p>
-  <ol class="beats" id="beats" aria-label="네 박" aria-describedby="edit-hint"></ol>
+  <fieldset id="editor" hidden><legend>박자 편집</legend></fieldset>
+  <p id="tap-hint">카드를 눌러 원하는 속도로 박을 짚어요.</p>
+  <ol class="beats" id="beats" aria-label="네 박" aria-describedby="tap-hint"></ol>
   <p id="status" role="status">강조되는 글자에 맞춰 손뼉을 쳐요.</p>
 </main>
 <script>
 const byId = id => document.getElementById(id);
 const beats = byId('beats');
 const pattern = byId('pattern');
+const editor = byId('editor');
 const tempo = byId('tempo');
 const repeats = byId('repeats');
 const sound = byId('sound');
@@ -80,6 +87,8 @@ const cards = {
 let score = [...patterns.bread];
 let runId = 0;
 let frame;
+let tapTimer;
+let tappedCard;
 let audio;
 let output;
 const playingNotes = new Set();
@@ -92,16 +101,19 @@ function render() {
     button.type = 'button';
     button.className = 'beat';
     button.dataset.kind = kind;
-    button.setAttribute('aria-label', `${index + 1}박 ${card.description}. 누르면 바뀝니다.`);
+    button.setAttribute('aria-label', `${index + 1}박 ${card.description}. 눌러서 박을 짚어요.`);
     button.innerHTML = `<span class="number">${index + 1}박</span><span class="picture" aria-hidden="true">${card.picture}</span>
       <span class="syllables">${card.syllables.map(text => `<span>${text}</span>`).join('')}</span>
       <span class="notes" aria-hidden="true">${card.notes}</span>`;
     button.addEventListener('click', () => {
-      stopPlayback();
-      score[index] = kind === 'bread' ? 'choco' : 'bread';
-      pattern.value = 'custom';
-      render();
-      beats.children[index].firstElementChild.focus();
+      clearTimeout(tapTimer);
+      tappedCard?.classList.remove('is-tapped');
+      tappedCard = button;
+      button.classList.add('is-tapped');
+      tapTimer = setTimeout(() => {
+        button.classList.remove('is-tapped');
+        tappedCard = undefined;
+      }, 230);
     });
     item.append(button);
     return item;
@@ -195,9 +207,24 @@ async function startPlayback() {
   frame = requestAnimationFrame(tick);
 }
 
+const editFields = score.map((_, index) => {
+  const label = document.createElement('label');
+  const select = document.createElement('select');
+  select.append(new Option('빵', 'bread'), new Option('초코', 'choco'));
+  select.addEventListener('change', () => {
+    stopPlayback();
+    score[index] = select.value;
+    render();
+  });
+  label.append(`${index + 1}박`, select);
+  editor.append(label);
+  return select;
+});
 pattern.addEventListener('change', () => {
   stopPlayback();
-  if (pattern.value !== 'custom') score = [...patterns[pattern.value]];
+  editor.hidden = pattern.value !== 'custom';
+  if (editor.hidden) score = [...patterns[pattern.value]];
+  editFields.forEach((select, index) => { select.value = score[index]; });
   render();
 });
 for (const control of [tempo, repeats, sound]) control.addEventListener('change', () => stopPlayback());
