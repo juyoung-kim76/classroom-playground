@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-07.1",
+  "version": "2026-12-08.1",
   "activities": [
     {
       "id": "patterns",
@@ -28,6 +28,16 @@
       "subject": "math",
       "icon": "sound-patterns",
       "path": "activities/sound_patterns.html?demo=clap",
+      "unit": "규칙 따라 하기",
+      "kind": "game"
+    },
+    {
+      "id": "rhythm-beats",
+      "title": "규칙 박자치기 도우미",
+      "detail": "4/4박자에 빵은 한 번, 초·코는 두 번 쳐요.",
+      "subject": "math",
+      "icon": "sound-patterns",
+      "path": "activities/rhythm_beats.html",
       "unit": "규칙 따라 하기",
       "kind": "game"
     },

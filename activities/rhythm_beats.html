@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>규칙 박자치기 도우미 · 우리 반 학습 놀이터</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f0f6ef; color: #163e35; font: 1rem system-ui, sans-serif; }
+  main { width: min(1450px, calc(100% - 24px)); margin: auto; padding: 20px 0; }
+  h1, p { margin: 0; }
+  h1 { font-size: clamp(1.65rem, 4vw, 3rem); }
+  header p { margin-top: 8px; font-size: clamp(.95rem, 2vw, 1.25rem); }
+  button, select { min-height: 46px; padding: 8px 12px; border: 1px solid #a2b8a9; border-radius: 12px; color: inherit; background: #fff; font: inherit; font-weight: 750; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .55; }
+  :focus-visible { outline: 3px solid #a64d19; outline-offset: 3px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 16px 0; }
+  .controls label { display: flex; align-items: center; gap: 6px; }
+  #play { background: #245d4e; color: white; border-color: #245d4e; }
+  .beats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(4px, 1.2vw, 16px); list-style: none; margin: 0; padding: 0; }
+  .beat { width: 100%; height: 100%; padding: 10px 2px; display: grid; gap: 4px; justify-items: center; align-content: center; background: #fffdf6; }
+  .beat[data-kind="choco"] { background: #f8efe8; }
+  li[aria-current="step"] .beat { border-color: #245d4e; box-shadow: inset 0 0 0 3px #245d4e; }
+  .number { font-size: clamp(.8rem, 2vw, 1.3rem); }
+  .picture { font-size: clamp(1.8rem, min(8vw, 14vh), 8rem); line-height: 1.25; }
+  .syllables { display: flex; gap: .15em; font-size: clamp(1rem, 4.4vw, 3.6rem); }
+  .syllables span { min-width: 1.25em; border-radius: .22em; }
+  .syllables .current { background: #245d4e; color: #fff; }
+  .notes { font-size: clamp(.75rem, 2vw, 1.25rem); }
+  #status { margin-top: 14px; min-height: 1.5em; font-size: clamp(1rem, 2vw, 1.3rem); font-weight: 750; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>규칙 박자치기 도우미</h1>
+    <p><strong>4/4박자</strong> · 한 박에 <strong>빵</strong>은 한 번, <strong>초·코</strong>는 두 번 쳐요.</p>
+  </header>
+  <div class="controls">
+    <label>규칙 <select id="pattern">
+      <option value="bread">빵 빵 빵 빵</option>
+      <option value="choco">초코 초코 초코 초코</option>
+      <option value="mixed">빵 초코 빵 초코</option>
+      <option value="custom">직접 만들기</option>
+    </select></label>
+    <label>속도 <select id="tempo">
+      <option value="60">천천히 · 60 BPM</option>
+      <option value="80">보통 · 80 BPM</option>
+      <option value="100">빠르게 · 100 BPM</option>
+    </select></label>
+    <label>반복 <select id="repeats"><option value="1">1마디</option><option value="2" selected>2마디</option><option value="4">4마디</option></select></label>
+    <label><input type="checkbox" id="sound" checked> 박자 소리</label>
+    <button type="button" id="play">▶ 함께 치기</button>
+    <button type="button" id="stop" disabled>■ 멈추기</button>
+  </div>
+  <p id="edit-hint">칸을 누르면 빵과 초코를 바꿀 수 있어요.</p>
+  <ol class="beats" id="beats" aria-label="네 박" aria-describedby="edit-hint"></ol>
+  <p id="status" role="status">강조되는 글자에 맞춰 손뼉을 쳐요.</p>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const beats = byId('beats');
+const pattern = byId('pattern');
+const tempo = byId('tempo');
+const repeats = byId('repeats');
+const sound = byId('sound');
+const play = byId('play');
+const stop = byId('stop');
+const status = byId('status');
+const patterns = {
+  bread: ['bread', 'bread', 'bread', 'bread'],
+  choco: ['choco', 'choco', 'choco', 'choco'],
+  mixed: ['bread', 'choco', 'bread', 'choco']
+};
+const cards = {
+  bread: { picture: '🍞', syllables: ['빵'], notes: '♩', description: '빵, 4분음표 한 개' },
+  choco: { picture: '🍫', syllables: ['초', '코'], notes: '♪ ♪', description: '초코, 8분음표 두 개' }
+};
+let score = [...patterns.bread];
+let runId = 0;
+let frame;
+let audio;
+let output;
+const playingNotes = new Set();
+
+function render() {
+  beats.replaceChildren(...score.map((kind, index) => {
+    const card = cards[kind];
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'beat';
+    button.dataset.kind = kind;
+    button.setAttribute('aria-label', `${index + 1}박 ${card.description}. 누르면 바뀝니다.`);
+    button.innerHTML = `<span class="number">${index + 1}박</span><span class="picture" aria-hidden="true">${card.picture}</span>
+      <span class="syllables">${card.syllables.map(text => `<span>${text}</span>`).join('')}</span>
+      <span class="notes" aria-hidden="true">${card.notes}</span>`;
+    button.addEventListener('click', () => {
+      stopPlayback();
+      score[index] = kind === 'bread' ? 'choco' : 'bread';
+      pattern.value = 'custom';
+      render();
+      beats.children[index].firstElementChild.focus();
+    });
+    item.append(button);
+    return item;
+  }));
+}
+
+function highlight(index, syllable) {
+  beats.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  beats.querySelector('.current')?.classList.remove('current');
+  const item = beats.children[index];
+  item?.setAttribute('aria-current', 'step');
+  item?.querySelectorAll('.syllables span')[syllable]?.classList.add('current');
+}
+
+function stopPlayback(message = '처음부터 다시 칠 수 있어요.') {
+  runId += 1;
+  cancelAnimationFrame(frame);
+  for (const note of playingNotes) note.stop();
+  playingNotes.clear();
+  highlight(-1);
+  play.disabled = false;
+  stop.disabled = true;
+  status.textContent = message;
+}
+
+function clickSound(at, frequency) {
+  const note = audio.createOscillator();
+  const envelope = audio.createGain();
+  note.frequency.value = frequency;
+  envelope.gain.setValueAtTime(.13, at);
+  envelope.gain.exponentialRampToValueAtTime(.001, at + .075);
+  note.connect(envelope).connect(output);
+  playingNotes.add(note);
+  note.onended = () => playingNotes.delete(note);
+  note.start(at);
+  note.stop(at + .08);
+}
+
+async function startPlayback() {
+  const id = ++runId;
+  play.disabled = true;
+  stop.disabled = false;
+  const beatLength = 60 / Number(tempo.value);
+  const bars = Number(repeats.value);
+  let withAudio = false;
+  if (sound.checked) {
+    try {
+      if (!audio) {
+        audio = new AudioContext();
+        output = audio.createGain();
+        output.connect(audio.destination);
+      }
+      await audio.resume();
+      withAudio = audio.state === 'running';
+    } catch {
+      // Visual timing remains available when audio is unavailable.
+    }
+  }
+  if (id !== runId) return;
+  const now = withAudio ? () => audio.currentTime : () => performance.now() / 1000;
+  const start = now() + .14;
+  let lastStep = -1;
+  if (withAudio) {
+    for (let beat = 0; beat < bars * 4; beat++) {
+      const at = start + beat * beatLength;
+      if (score[beat % 4] === 'choco') {
+        clickSound(at, 530);
+        clickSound(at + beatLength / 2, 720);
+      } else {
+        clickSound(at, 370);
+      }
+    }
+  }
+  status.textContent = withAudio || !sound.checked ? '준비!' : '소리를 사용할 수 없어요. 화면의 박을 따라 쳐요.';
+  function tick() {
+    const elapsed = now() - start;
+    if (elapsed >= bars * 4 * beatLength) {
+      stopPlayback('완성! 한 번 더 함께 쳐 볼까요?');
+      return;
+    }
+    const step = Math.floor(elapsed / (beatLength / 2) + 1e-7);
+    if (step >= 0 && step !== lastStep) {
+      const beat = Math.floor(step / 2);
+      const index = beat % 4;
+      highlight(index, score[index] === 'choco' ? step % 2 : 0);
+      if (beat % 4 === 0 && step % 2 === 0) status.textContent = `${Math.floor(beat / 4) + 1} / ${bars}마디`;
+      lastStep = step;
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  frame = requestAnimationFrame(tick);
+}
+
+pattern.addEventListener('change', () => {
+  stopPlayback();
+  if (pattern.value !== 'custom') score = [...patterns[pattern.value]];
+  render();
+});
+for (const control of [tempo, repeats, sound]) control.addEventListener('change', () => stopPlayback());
+play.addEventListener('click', startPlayback);
+stop.addEventListener('click', () => stopPlayback());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && play.disabled) stopPlayback();
+});
+render();
+</script>
+</body>
+</html>
