@@ -52,7 +52,6 @@ dialog h2 { margin-top: 0; }
   <div class="library-filters">
     <label>유형 <select class="select" id="kindFilter"></select></label>
     <label>단원 <select class="select" id="unitFilter"></select></label>
-    <button class="btn" id="classificationFilter" type="button" aria-pressed="false">10단원 분류</button>
   </div>
   <div id="library"></div>
 </section>
@@ -421,7 +420,6 @@ function setTab(next){
  const subjectTab=tab==='math'||tab==='joy';
  $('subjectPage').classList.toggle('hide',!subjectTab);
  $('myPage').classList.toggle('hide',tab!=='my');
- $('classificationFilter').classList.toggle('hide',tab!=='math');
  if(subjectTab){
   $('subjectTitle').textContent=subjectName(tab)+' 자료';
   $('localSubject').value=tab;
@@ -509,9 +507,6 @@ function render() {
  setOptions($('unitFilter'),[['','모든 단원'],...units.map(name=>[name,unitLabel(name,tab==='math')])],unit);
  const kind = $('kindFilter').value;
  const selectedUnit = $('unitFilter').value;
- const classificationSelected = selectedUnit==='분류 경험하기';
- $('classificationFilter').setAttribute('aria-pressed',String(classificationSelected));
- $('classificationFilter').classList.toggle('primary',classificationSelected);
  groupLibrary($('library'),inSubject.filter(entry=>(!kind||entry.kind===kind)&&(!selectedUnit||entry.unit===selectedUnit)),
   '선택한 유형과 단원에 자료가 없어요.');
 }
@@ -682,12 +677,6 @@ function uploadPage(){const sub=$('sharedSubject').value;const url=`https://gith
 // 사용자 동작
 for(const b of document.querySelectorAll('.tab'))b.addEventListener('click',()=>setTab(b.dataset.tab));
 $('syncBtn').addEventListener('click',()=>syncShared(true));
-$('classificationFilter').addEventListener('click',()=>{
- const unit=$('unitFilter');
- unit.value=unit.value==='분류 경험하기'?'':'분류 경험하기';
- $('kindFilter').value='';
- render();
-});
 for (const id of ['kindFilter','unitFilter']) $(id).addEventListener('change',render);
 $('quickAdd').addEventListener('click',()=>{$('localSubject').value=tab;const unit=$('unitFilter').value;$('localUnit').value=unit===uncategorized?'':unit;$('localKind').value=$('kindFilter').value;setTab('my');$('localSubject').focus()});
 $('chooseFiles').addEventListener('click',()=>$('fileInput').click());

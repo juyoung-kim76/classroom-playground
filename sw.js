@@ -1,6 +1,6 @@
 // 같은 웹 주소에서 열리는 모든 교실은 새로운 파일을 자동으로 확인합니다.
-const CORE_CACHE='school-playground-core-v38';
-const DATA_CACHE='school-playground-data-v38';
+const CORE_CACHE='school-playground-core-v39';
+const DATA_CACHE='school-playground-data-v39';
 const PRECACHE=['./','./index.html','./textbook.html','./activities.json','./manifest.webmanifest','./icons/app-192.png','./icons/app-512.png',
 './activities/patterns.html','./activities/classification.html','./activities/color_train_worksheet.html','./activities/pattern_worksheet.html','./activities/pattern_books.html','./activities/pattern-actions/clap.webp','./activities/pattern-actions/knee.webp','./activities/pattern-actions/stomp.webp','./activities/pattern-instruments/sogo.webp','./activities/pattern-instruments/handbell.webp','./activities/pattern-instruments/woodblock.webp','./activities/pattern_lesson.html','./activities/patterns.html?theme=train','./activities/train-animals.webp','./activities/pattern_song.html','./activities/pattern_song.html?video=animation','./activities/sound_patterns.html','./activities/rhythm_beats.html','./activities/sound_patterns.html?demo=clap','./activities/compare.html','./activities/daynight_photo.html','./activities/daynight_illustrated.html','./activities/tangram_new.html','./activities/tangram_original.html','./activities/half_picture.html','./activities/hourglass.html','./activities/big_number_sheet.html','./activities/number_order_sheet.html','./activities/leaf_boat.html','./activities/summer_forest.html'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CORE_CACHE).then(cache=>cache.addAll(PRECACHE)).then(()=>self.skipWaiting()));});
