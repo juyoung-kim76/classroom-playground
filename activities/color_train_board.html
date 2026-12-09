@@ -28,8 +28,8 @@
   .room-example { outline: 2px dashed #245c4c; outline-offset: 1px; }
   .room-example[hidden] { display: none; }
   #status { margin: 7px 0; min-height: 1.5em; font-size: clamp(.95rem, 2vw, 1.2rem); font-weight: 750; }
-  .train { position: relative; width: min(100%, 920px, max(300px, 80dvh)); margin: 0 auto; }
-  .train > img { display: block; width: 100%; border-radius: 12px; }
+  .train { position: relative; width: min(100%, 1080px, max(300px, 94dvh)); aspect-ratio: 2.1; margin: 0 auto; }
+  .train > img { display: block; width: 100%; height: 100%; border-radius: 12px; }
   .wagon { position: absolute; left: var(--left); top: var(--top); width: var(--width); height: var(--height); min-height: 0; padding: 0 3%; display: flex; align-items: center; justify-content: center; gap: 4%; border: 2px solid transparent; border-radius: 7px; background: transparent; touch-action: manipulation; }
   .wagon span.label { position: absolute; left: 50%; top: 0; transform: translate(-50%, -55%); background: #fffdf0; padding: .16em .5em; border-radius: 6px; white-space: nowrap; font-size: clamp(.7rem, 2.2vw, 1.2rem); }
   .wagon.over, .wagon:focus-visible { border-color: white; box-shadow: 0 0 0 3px #203d33; background: #fff4; }
@@ -45,6 +45,7 @@
   .ghost { position: fixed; z-index: 2; pointer-events: none; width: clamp(45px, 9vw, 90px); transform: translate(-50%, -50%); outline: 3px solid #245c4c; }
   .ghost[hidden] { display: none; }
   @media (max-width: 620px) {
+    .train { aspect-ratio: 16 / 9; }
     .cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   }
 </style>
@@ -133,7 +134,7 @@ const games = {
       socks: { size: 11.4, slots: [[49.1,65],[38.1,50],[51.7,48]] },
       pants: { size: 17, slots: [[80.9,24],[80.9,52],[69.4,64,12]] }
     },
-    instruction: '옷장에 있는 옷을 보고 같은 종류끼리 모아요.',
+    instruction: '같은 종류끼리 모아요. 모자는 양말 칸 근처에 놓아도 모자 칸에 붙어요.',
     complete: '같은 칸에 모인 옷의 종류를 말해 봐요.'
   }
 };
@@ -278,15 +279,29 @@ function clearDrag() {
   hovered = undefined;
 }
 
+function selectedGroup() {
+  return selected ? objects[Number(selected.dataset.index)][1] : undefined;
+}
+
+function wardrobeDestination(destination) {
+  return gameKey === 'wardrobe' && destination?.key === 'socks' && selectedGroup() === 'hat'
+    ? destinations.find(entry => entry.key === 'hat')
+    : destination;
+}
+
 function destinationAt(x, y) {
   const hit = document.elementFromPoint(x, y);
   const direct = hit?.closest('[data-destination]');
-  if (direct) return destinations.find(destination => destination.key === direct.dataset.destination);
+  if (direct) return wardrobeDestination(destinations.find(destination => destination.key === direct.dataset.destination));
   if (hit?.closest('.cards, .height-control, header')) return undefined;
+  const rect = scene.getBoundingClientRect();
+  const sceneX = (x - rect.left) * 100 / rect.width;
+  const sceneY = (y - rect.top) * 100 / rect.height;
+  if (gameKey === 'wardrobe' && selectedGroup() === 'hat'
+    && sceneX >= 34 && sceneX <= 66 && sceneY >= 50 && sceneY <= 100) {
+    return destinations.find(destination => destination.key === 'hat');
+  }
   if (game.dropColumns) {
-    const rect = scene.getBoundingClientRect();
-    const sceneX = (x - rect.left) * 100 / rect.width;
-    const sceneY = (y - rect.top) * 100 / rect.height;
     const column = game.dropColumns.find(([, left, right, top]) =>
       sceneX >= left && sceneX <= right && sceneY >= top && sceneY <= 100);
     if (column) return destinations.find(destination => destination.key === column[0]);
@@ -302,7 +317,7 @@ function destinationAt(x, y) {
       best = distance;
     }
   }
-  return nearest;
+  return wardrobeDestination(nearest);
 }
 
 for (const index of game.order ?? objects.keys()) {
@@ -354,9 +369,9 @@ for (const index of game.order ?? objects.keys()) {
   card.addEventListener('lostpointercapture', clearDrag);
 }
 for (const destination of destinations) {
-  destination.zone.addEventListener('click', () => place(destination));
+  destination.zone.addEventListener('click', () => place(wardrobeDestination(destination)));
 }
-if (game.dropColumns) {
+if (game.dropColumns || gameKey === 'wardrobe') {
   sceneImage.addEventListener('click', event => {
     const destination = destinationAt(event.clientX, event.clientY);
     if (destination) place(destination);
