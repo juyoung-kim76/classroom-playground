@@ -7,7 +7,15 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; color: #203d33; background: #f0f6ef; font: 1rem system-ui, sans-serif; }
-  main { width: min(1280px, calc(100% - 20px)); margin: auto; padding: 12px 0; }
+  main { width: min(1280px, calc(100% - 20px)); min-height: 100vh; min-height: 100dvh; margin: auto; padding: 8px 0; display: flex; flex-direction: column; }
+  .activity-space { --lower: 1; display: flex; flex-direction: column; flex: 1; }
+  .activity-space::before, .activity-space::after { content: ""; flex-basis: 0; }
+  .activity-space::before { flex-grow: var(--lower); }
+  .activity-space::after { flex-grow: calc(1 - var(--lower)); }
+  .activity { flex: none; }
+  .height-control { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-weight: 750; }
+  .height-control input { width: min(32vw, 240px); min-height: 36px; accent-color: #245c4c; cursor: pointer; }
+  .height-control input:focus-visible { outline: 2px solid #245c4c; }
   header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   h1,p { margin: 0; }
   h1 { font-size: clamp(1.35rem, 4vw, 2.5rem); }
@@ -15,7 +23,7 @@
   button:focus-visible { outline: 3px solid #192f2b; outline-offset: 3px; }
   #reset { flex: none; padding: 5px 12px; }
   #status { margin: 7px 0; min-height: 1.5em; font-size: clamp(.95rem, 2vw, 1.2rem); font-weight: 750; }
-  .train { position: relative; width: min(100%, 1120px, 135dvh); margin: 0 auto; }
+  .train { position: relative; width: min(100%, 1120px, max(320px, calc(178dvh - 500px))); margin: 0 auto; }
   .train > img { display: block; width: 100%; border-radius: 12px; }
   .wagon { position: absolute; left: var(--left); top: 46%; width: 24%; height: 25%; min-height: 0; padding: 0 3%; display: flex; align-items: center; justify-content: center; gap: 4%; border: 2px solid transparent; border-radius: 7px; background: transparent; touch-action: manipulation; }
   .wagon span.label { position: absolute; left: 50%; top: 0; transform: translate(-50%, -55%); background: #fffdf0; padding: .16em .5em; border-radius: 6px; white-space: nowrap; font-size: clamp(.7rem, 2.2vw, 1.2rem); }
@@ -36,15 +44,24 @@
 </head>
 <body>
 <main>
-  <header><h1>같은 색 기차에 태워요</h1><button type="button" id="reset">다시 하기</button></header>
-  <p id="status" role="status">사물을 같은 색 객차로 끌어 놓거나, 사물과 객차를 차례로 눌러요.</p>
-  <div class="train">
-    <img src="color-train-wooden.webp" alt="초록 언덕 사이를 지나는 기차">
-    <button type="button" class="wagon" data-color="red" style="--left:22.6%" aria-label="빨간색 객차"><span class="label">빨간색</span></button>
-    <button type="button" class="wagon" data-color="blue" style="--left:48.4%" aria-label="파란색 객차"><span class="label">파란색</span></button>
-    <button type="button" class="wagon" data-color="yellow" style="--left:74.2%" aria-label="노란색 객차"><span class="label">노란색</span></button>
+  <div class="activity-space" id="activity-space">
+    <section class="activity" aria-labelledby="title">
+      <header><h1 id="title">같은 색 기차에 태워요</h1><button type="button" id="reset">다시 하기</button></header>
+      <p id="status" role="status">사물을 같은 색 객차로 끌어 놓거나, 사물과 객차를 차례로 눌러요.</p>
+      <div class="train">
+        <img src="color-train-wooden.webp" alt="초록 언덕 사이를 지나는 기차">
+        <button type="button" class="wagon" data-color="red" style="--left:22.6%" aria-label="빨간색 객차"><span class="label">빨간색</span></button>
+        <button type="button" class="wagon" data-color="blue" style="--left:48.4%" aria-label="파란색 객차"><span class="label">파란색</span></button>
+        <button type="button" class="wagon" data-color="yellow" style="--left:74.2%" aria-label="노란색 객차"><span class="label">노란색</span></button>
+      </div>
+      <div class="cards" id="cards" aria-label="분류할 사물"></div>
+    </section>
   </div>
-  <div class="cards" id="cards" aria-label="분류할 사물"></div>
+  <label class="height-control" for="activity-height">
+    활동 높이 <span aria-hidden="true">위</span>
+    <input id="activity-height" type="range" min="0" max="100" value="100" aria-valuetext="맨 아래">
+    <span aria-hidden="true">아래</span>
+  </label>
 </main>
 <span class="picture ghost" id="ghost" aria-hidden="true" hidden></span>
 <script>
@@ -59,6 +76,32 @@ const status = document.getElementById('status');
 const ghost = document.getElementById('ghost');
 const reset = document.getElementById('reset');
 const wagons = [...document.querySelectorAll('.wagon')];
+const height = document.getElementById('activity-height');
+const activitySpace = document.getElementById('activity-space');
+const heightStorageKey = 'playground-color-train-board-height';
+
+function positionActivity() {
+  const lower = Number(height.value);
+  activitySpace.style.setProperty('--lower', lower / 100);
+  height.setAttribute('aria-valuetext', lower === 0 ? '맨 위' : lower === 100 ? '맨 아래' : `위에서 ${lower}%`);
+}
+
+try {
+  const saved = localStorage.getItem(heightStorageKey);
+  if (saved !== null && /^\d{1,3}$/.test(saved) && Number(saved) <= 100) height.value = saved;
+} catch {
+  // The slider remains usable for the current lesson.
+}
+positionActivity();
+height.addEventListener('input', positionActivity);
+height.addEventListener('change', () => {
+  try {
+    localStorage.setItem(heightStorageKey, height.value);
+  } catch {
+    // Storage may be unavailable in a restricted browser.
+  }
+});
+
 let selected;
 let drag;
 let hovered;
