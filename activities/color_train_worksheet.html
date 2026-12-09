@@ -20,12 +20,12 @@
   .direction { margin: 10px 0 20px; font-size: clamp(1rem, 2.3cqw, 1.45rem); }
   .train { display: grid; grid-template-columns: 15fr repeat(3, 28fr); gap: 1.2cqw; align-items: end; }
   .engine, .wagon { position: relative; margin-bottom: 4.2cqw; }
-  .wagon { --paint: #d34b51; --pale: #ffe8e6; --ink: #72282b; display: flex; flex-direction: column; min-width: 0; height: 34cqw; border: 2px solid var(--paint); border-radius: 1.6cqw 1.6cqw 3cqw 3cqw; background: var(--pale); }
-  .blue { --paint: #347ac8; --pale: #e4f0ff; --ink: #173f78; }
-  .yellow { --paint: #e7af2d; --pale: #fff5d5; --ink: #58410d; }
+  .wagon { --paint: #d33641; --ink: #fff; display: flex; flex-direction: column; min-width: 0; height: 34cqw; border: 2px solid var(--paint); border-radius: 1.6cqw 1.6cqw 3cqw 3cqw; background: var(--paint); }
+  .blue { --paint: #256bc3; }
+  .yellow { --paint: #f5ca3d; --ink: #473409; }
   .wagon h2 { display: flex; align-items: center; justify-content: center; gap: .45em; padding: .42em .1em; margin: 0; color: var(--ink); font-size: clamp(.82rem, 2.7cqw, 1.75rem); }
   .color { width: .8em; height: .8em; border: 1px solid var(--ink); border-radius: 50%; background: var(--paint); }
-  .sticker-area { flex: 1; margin: 0 .7cqw .8cqw; border: 1px dashed var(--paint); border-radius: 1cqw 1cqw 2cqw 2cqw; background: white; }
+  .sticker-area { flex: 1; margin: 0 .7cqw .8cqw; border: 1px dashed var(--ink); border-radius: 1cqw 1cqw 2cqw 2cqw; }
   .engine { height: 24cqw; }
   .cab { position: absolute; inset: 0 2% 3% 28%; border: 2px solid #965033; border-radius: 13% 13% 5% 5%; background: #ec9f55; }
   .cab::before { content: ""; position: absolute; inset: -4% -13% auto; height: 13%; border: 2px solid #965033; border-radius: 100px; background: #c66547; }
