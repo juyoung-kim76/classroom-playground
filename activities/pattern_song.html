@@ -20,14 +20,20 @@
   <p>재생에는 인터넷 연결이 필요해요. <a href="https://www.youtube.com/watch?v=F9mtSi1RZ7Q" target="_blank" rel="noopener noreferrer">플레이어에서 재생되지 않을 때 YouTube에서 열기</a></p>
 </main>
 <script>
-  const animation = new URLSearchParams(location.search).get('video') === 'animation';
-  const id = animation ? '0y6enKAMdRs' : 'F9mtSi1RZ7Q';
-  const title = animation ? '규칙찾기 애니메이션' : '규칙찾기송';
+  const videos = new Map([
+    ['animation', { id: '0y6enKAMdRs', title: '규칙찾기 애니메이션' }],
+    ['classification', { id: 'tM8AWajk2ag', title: '분류 경험하기 수업 영상' }]
+  ]);
+  const selection = new URLSearchParams(location.search).get('video');
+  const { id, title } = videos.get(selection) ?? { id: 'F9mtSi1RZ7Q', title: '규칙찾기송' };
   const player = document.querySelector('iframe');
   document.title = title + ' · 우리 반 학습 놀이터';
   document.querySelector('h1').textContent = title;
   document.querySelector('a').href = 'https://www.youtube.com/watch?v=' + id;
   player.title = title + ' YouTube 동영상';
+  if (selection === 'classification') {
+    document.querySelector('p').textContent = '재생에는 인터넷 연결이 필요해요.';
+  }
   player.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1';
 </script>
 </html>
