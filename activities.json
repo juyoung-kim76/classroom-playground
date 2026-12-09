@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-09.8",
+  "version": "2026-12-09.9",
   "activities": [
     {
       "id": "classification",
@@ -88,6 +88,26 @@
       "subject": "math",
       "icon": "pattern-train",
       "path": "activities/color_train_board.html",
+      "unit": "분류 경험하기",
+      "kind": "game"
+    },
+    {
+      "id": "room-sorting-board",
+      "title": "우리 방을 정리해요 전자칠판",
+      "detail": "책·공·인형을 책상·바구니·선반에 정리해요.",
+      "path": "activities/color_train_board.html?game=room",
+      "subject": "math",
+      "icon": "classification",
+      "unit": "분류 경험하기",
+      "kind": "game"
+    },
+    {
+      "id": "wardrobe-sorting-board",
+      "title": "옷장을 정리해요 전자칠판",
+      "detail": "티셔츠·모자·양말·바지를 같은 종류끼리 모아요.",
+      "path": "activities/color_train_board.html?game=wardrobe",
+      "subject": "math",
+      "icon": "classification",
       "unit": "분류 경험하기",
       "kind": "game"
     },

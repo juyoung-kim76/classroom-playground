@@ -23,14 +23,18 @@
   button:focus-visible { outline: 3px solid #192f2b; outline-offset: 3px; }
   #reset { flex: none; padding: 5px 12px; }
   #status { margin: 7px 0; min-height: 1.5em; font-size: clamp(.95rem, 2vw, 1.2rem); font-weight: 750; }
-  .train { position: relative; width: min(100%, 1120px, max(320px, calc(178dvh - 500px))); margin: 0 auto; }
+  .train { position: relative; width: min(100%, 1120px, max(320px, calc(178dvh - 590px))); margin: 0 auto; }
   .train > img { display: block; width: 100%; border-radius: 12px; }
-  .wagon { position: absolute; left: var(--left); top: 46%; width: 24%; height: 25%; min-height: 0; padding: 0 3%; display: flex; align-items: center; justify-content: center; gap: 4%; border: 2px solid transparent; border-radius: 7px; background: transparent; touch-action: manipulation; }
+  .wagon { position: absolute; left: var(--left); top: var(--top); width: var(--width); height: var(--height); min-height: 0; padding: 0 3%; display: flex; align-items: center; justify-content: center; gap: 4%; border: 2px solid transparent; border-radius: 7px; background: transparent; touch-action: manipulation; }
   .wagon span.label { position: absolute; left: 50%; top: 0; transform: translate(-50%, -55%); background: #fffdf0; padding: .16em .5em; border-radius: 6px; white-space: nowrap; font-size: clamp(.7rem, 2.2vw, 1.2rem); }
-  .wagon.over, .wagon:focus-visible { border-color: white; box-shadow: 0 0 0 3px #203d33; background: #fff4; }
-  .picture { display: block; flex: none; aspect-ratio: 1; background: white url("color-train-sticker-photos.webp") var(--position) / 300% 300% no-repeat; border-radius: 8%; }
+  .wagon.over, .wagon:focus-visible, .quick-target.over { border-color: white; box-shadow: 0 0 0 3px #203d33; background: #fff4; }
+  .picture { display: block; flex: none; aspect-ratio: 1; background: white var(--sprite) var(--position) / var(--sprite-size) no-repeat; border-radius: 8%; }
   .wagon .picture { width: 30%; max-height: 70%; }
-  .cards { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); width: min(100%, 1120px); gap: 6px; margin: 9px auto 0; }
+  body[data-game="wardrobe"] .wagon { padding: 0; flex-wrap: wrap; gap: 3px; align-content: center; }
+  body[data-game="wardrobe"] .wagon .picture { width: 43%; }
+  .cards { display: grid; grid-template-columns: repeat(var(--card-count), minmax(0, 1fr)); width: min(100%, 1120px); gap: 6px; margin: 9px auto 0; }
+  .quick-targets { display: grid; grid-template-columns: repeat(var(--target-count), minmax(0, 1fr)); width: min(100%, 1120px); gap: 6px; margin: 8px auto 0; }
+  .quick-target { padding: 4px 2px; border-bottom: 5px solid var(--target-accent, #699987); }
   .card { display: grid; place-items: center; padding: 2px; min-width: 0; touch-action: none; user-select: none; }
   .card .picture { width: min(100%, 90px); pointer-events: none; }
   .card[aria-pressed="true"] { border-color: #245c4c; box-shadow: inset 0 0 0 3px #245c4c; }
@@ -48,13 +52,9 @@
     <section class="activity" aria-labelledby="title">
       <header><h1 id="title">같은 색 기차에 태워요</h1><button type="button" id="reset">다시 하기</button></header>
       <p id="status" role="status">사물을 같은 색 객차로 끌어 놓거나, 사물과 객차를 차례로 눌러요.</p>
-      <div class="train">
-        <img src="color-train-wooden.webp" alt="초록 언덕 사이를 지나는 기차">
-        <button type="button" class="wagon" data-color="red" style="--left:22.6%" aria-label="빨간색 객차"><span class="label">빨간색</span></button>
-        <button type="button" class="wagon" data-color="blue" style="--left:48.4%" aria-label="파란색 객차"><span class="label">파란색</span></button>
-        <button type="button" class="wagon" data-color="yellow" style="--left:74.2%" aria-label="노란색 객차"><span class="label">노란색</span></button>
-      </div>
+      <div class="train" id="scene"><img id="scene-image" alt=""></div>
       <div class="cards" id="cards" aria-label="분류할 사물"></div>
+      <div class="quick-targets" id="quick-targets" aria-label="아래에서 정리할 자리 고르기"></div>
     </section>
   </div>
   <label class="height-control" for="activity-height">
@@ -65,17 +65,102 @@
 </main>
 <span class="picture ghost" id="ghost" aria-hidden="true" hidden></span>
 <script>
-const objects = [
-  ['빨간 사과', 'red'], ['파란 양말', 'blue'], ['노란 컵', 'yellow'],
-  ['노란 해바라기', 'yellow'], ['빨간 모자', 'red'], ['파란 가방', 'blue'],
-  ['파란 경찰차', 'blue'], ['노란 바나나', 'yellow'], ['빨간 구두', 'red']
-];
-const instructions = '사물을 같은 색 객차로 끌어 놓거나, 사물과 객차를 차례로 눌러요.';
+const games = {
+  train: {
+    title: '같은 색 기차에 태워요', scene: 'color-train-wooden.webp', alt: '빨강, 파랑, 노랑 객차가 이어진 기차',
+    sprite: 'color-train-sticker-photos.webp', columns: 3,
+    objects: [
+      ['빨간 사과', 'red'], ['파란 양말', 'blue'], ['노란 컵', 'yellow'],
+      ['노란 해바라기', 'yellow'], ['빨간 모자', 'red'], ['파란 가방', 'blue'],
+      ['파란 경찰차', 'blue'], ['노란 바나나', 'yellow'], ['빨간 구두', 'red']
+    ],
+    targets: [
+      ['red', '빨간색 객차', [22.6,46,24,25], '#d43c48'],
+      ['blue', '파란색 객차', [48.4,46,24,25], '#256bc3'],
+      ['yellow', '노란색 객차', [74.2,46,24,25], '#e5ac16']
+    ],
+    instruction: '사물을 같은 색 객차 가까이 끌어 놓아요. 사물과 아래쪽 객차 버튼을 차례로 눌러도 돼요.',
+    complete: '같은 객차에 탄 물건은 무엇이 같나요?'
+  },
+  room: {
+    title: '우리 방을 정리해요', scene: 'room-sorting-scene.webp', alt: '책상, 바구니, 침대와 벽 선반이 있는 방',
+    sprite: 'room-sorting-objects.webp', columns: 3,
+    objects: [
+      ['빨간 책', 'desk'], ['축구공', 'basket'], ['곰 인형', 'shelf'],
+      ['농구공', 'basket'], ['토끼 인형', 'shelf'], ['파란 책', 'desk'],
+      ['강아지 인형', 'shelf'], ['비치볼', 'basket'], ['초록 책', 'desk']
+    ],
+    targets: [
+      ['desk', '책상', [4,36,29,24]],
+      ['basket', '바구니', [36,68,28,23]],
+      ['shelf', '선반', [63,14,34,24]]
+    ],
+    instruction: '책은 책상 위, 공은 바구니 안, 인형은 선반 위에 정리해요.',
+    complete: '어떤 물건을 어디에 두었나요?'
+  },
+  wardrobe: {
+    title: '옷장을 정리해요', scene: 'wardrobe-sorting-scene.webp', alt: '티셔츠, 모자, 양말, 바지가 놓인 옷장',
+    sprite: 'wardrobe-sorting-objects.webp', columns: 4,
+    order: [0,7,2,9,5,8,3,6,11,10,1,4],
+    objects: [
+      ['줄무늬 티셔츠', 'shirt'], ['챙 달린 모자', 'hat'], ['줄무늬 양말', 'socks'], ['청바지', 'pants'],
+      ['별 달린 티셔츠', 'shirt'], ['털모자', 'hat'], ['짧은 양말', 'socks'], ['격자무늬 바지', 'pants'],
+      ['주머니 티셔츠', 'shirt'], ['꽃무늬 모자', 'hat'], ['점무늬 긴 양말', 'socks'], ['주머니 바지', 'pants']
+    ],
+    targets: [
+      ['shirt', '티셔츠', [18,26,13,52]],
+      ['hat', '모자', [48,15,15,34]],
+      ['socks', '양말', [48,51,15,33]],
+      ['pants', '바지', [83,26,13,52]]
+    ],
+    instruction: '옷장에 있는 옷을 보고 같은 종류끼리 모아요.',
+    complete: '같은 칸에 모인 옷의 종류를 말해 봐요.'
+  }
+};
+const requestedGame = new URLSearchParams(location.search).get('game');
+const gameKey = Object.hasOwn(games, requestedGame) ? requestedGame : 'train';
+const game = games[gameKey];
+document.body.dataset.game = gameKey;
+const { objects, instruction: instructions } = game;
+document.title = game.title + ' · 전자칠판 활동';
+document.getElementById('title').textContent = game.title;
+const scene = document.getElementById('scene');
+const sceneImage = document.getElementById('scene-image');
+sceneImage.src = game.scene;
+sceneImage.alt = game.alt;
+document.body.style.setProperty('--sprite', `url("${game.sprite}")`);
+document.body.style.setProperty('--sprite-size', `${game.columns * 100}% 300%`);
+document.body.style.setProperty('--card-count', objects.length);
+document.body.style.setProperty('--target-count', game.targets.length);
+const quickTargets = document.getElementById('quick-targets');
+const destinations = game.targets.map(([key, name, bounds, accent]) => {
+  const zone = document.createElement('button');
+  zone.type = 'button';
+  zone.className = 'wagon';
+  zone.dataset.destination = key;
+  zone.setAttribute('aria-label', name);
+  const label = document.createElement('span');
+  label.className = 'label';
+  label.textContent = name;
+  zone.append(label);
+  ['left', 'top', 'width', 'height'].forEach((prop, index) => zone.style.setProperty('--' + prop, bounds[index] + '%'));
+  scene.append(zone);
+
+  const quick = document.createElement('button');
+  quick.type = 'button';
+  quick.className = 'quick-target';
+  quick.dataset.destination = key;
+  quick.setAttribute('aria-label', '아래쪽 ' + name + '에 놓기');
+  quick.textContent = name;
+  if (accent) quick.style.setProperty('--target-accent', accent);
+  quickTargets.append(quick);
+  return { key, zone, quick };
+});
 const cards = document.getElementById('cards');
 const status = document.getElementById('status');
+status.textContent = instructions;
 const ghost = document.getElementById('ghost');
 const reset = document.getElementById('reset');
-const wagons = [...document.querySelectorAll('.wagon')];
 const height = document.getElementById('activity-height');
 const activitySpace = document.getElementById('activity-space');
 const heightStorageKey = 'playground-color-train-board-height';
@@ -108,7 +193,7 @@ let hovered;
 let suppressClick = false;
 
 function picturePosition(index) {
-  return `${index % 3 * 50}% ${Math.floor(index / 3) * 50}%`;
+  return `${index % game.columns * 100 / (game.columns - 1)}% ${Math.floor(index / game.columns) * 50}%`;
 }
 
 function select(card) {
@@ -117,34 +202,55 @@ function select(card) {
   selected?.setAttribute('aria-pressed', 'true');
 }
 
-function place(wagon) {
+function place(destination) {
   if (!selected) {
     status.textContent = '먼저 사물 하나를 골라요.';
     return;
   }
-  const [name, color] = objects[Number(selected.dataset.index)];
-  if (wagon.dataset.color !== color) {
-    status.textContent = `${name}와 같은 색 객차를 다시 찾아봐요.`;
+  const [, group] = objects[Number(selected.dataset.index)];
+  if (destination.key !== group) {
+    status.textContent = '이 사물이 들어갈 자리를 다시 찾아봐요.';
     return;
   }
   const card = selected;
-  const restoreFocus = document.activeElement === card || document.activeElement === wagon;
-  wagon.append(card.firstElementChild.cloneNode());
+  const restoreFocus = [card, destination.zone, destination.quick].includes(document.activeElement);
+  destination.zone.append(card.firstElementChild.cloneNode());
   select(undefined);
   card.disabled = true;
   const next = cards.querySelector('button:not(:disabled)');
-  status.textContent = next ? '맞았어요! 다음 사물을 골라요.' : '모두 정리했어요! 같은 객차에 탄 물건은 무엇이 같나요?';
+  status.textContent = next ? '맞았어요! 다음 사물을 골라요.' : '모두 정리했어요! ' + game.complete;
   if (restoreFocus) (next ?? reset).focus();
 }
 
 function clearDrag() {
   drag = undefined;
   ghost.hidden = true;
-  hovered?.classList.remove('over');
+  hovered?.zone.classList.remove('over');
+  hovered?.quick.classList.remove('over');
   hovered = undefined;
 }
 
-for (const [index, [name]] of objects.entries()) {
+function destinationAt(x, y) {
+  const hit = document.elementFromPoint(x, y);
+  const direct = hit?.closest('[data-destination]');
+  if (direct) return destinations.find(destination => destination.key === direct.dataset.destination);
+  if (hit?.closest('.cards, .height-control, header')) return undefined;
+  const reach = Math.max(26, Math.min(85, scene.clientWidth * .075));
+  let nearest;
+  let best = reach;
+  for (const destination of destinations) {
+    const { left, right, top, bottom } = destination.zone.getBoundingClientRect();
+    const distance = Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom) * .72);
+    if (distance < best) {
+      nearest = destination;
+      best = distance;
+    }
+  }
+  return nearest;
+}
+
+for (const index of game.order ?? objects.keys()) {
+  const [name] = objects[index];
   const card = document.createElement('button');
   card.type = 'button';
   card.className = 'card';
@@ -161,7 +267,7 @@ for (const [index, [name]] of objects.entries()) {
   card.addEventListener('click', event => {
     if (suppressClick && event.detail !== 0) return;
     select(card);
-    status.textContent = '같은 색 객차를 눌러요.';
+    status.textContent = '알맞은 자리를 누르거나 아래쪽 버튼을 골라요.';
   });
   card.addEventListener('pointerdown', event => {
     if (drag || !event.isPrimary || event.button !== 0) return;
@@ -178,28 +284,33 @@ for (const [index, [name]] of objects.entries()) {
     ghost.style.setProperty('--position', picturePosition(index));
     ghost.style.left = event.clientX + 'px';
     ghost.style.top = event.clientY + 'px';
-    hovered?.classList.remove('over');
-    hovered = document.elementFromPoint(event.clientX, event.clientY)?.closest('.wagon');
-    hovered?.classList.add('over');
+    hovered?.zone.classList.remove('over');
+    hovered?.quick.classList.remove('over');
+    hovered = destinationAt(event.clientX, event.clientY);
+    hovered?.zone.classList.add('over');
+    hovered?.quick.classList.add('over');
   });
   card.addEventListener('pointerup', event => {
     if (drag?.id !== event.pointerId) return;
     const moved = drag.moved;
-    const target = moved ? document.elementFromPoint(event.clientX, event.clientY)?.closest('.wagon') : null;
+    const target = moved ? destinationAt(event.clientX, event.clientY) : null;
     clearDrag();
     if (!moved) return;
     suppressClick = true;
     setTimeout(() => { suppressClick = false; }, 0);
     if (target) place(target);
-    else status.textContent = '같은 색 객차 위에 놓거나 눌러요.';
+    else status.textContent = '정리할 자리 가까이에 놓거나 아래쪽 버튼을 눌러요.';
   });
   card.addEventListener('lostpointercapture', clearDrag);
 }
-for (const wagon of wagons) wagon.addEventListener('click', () => place(wagon));
+for (const destination of destinations) {
+  destination.zone.addEventListener('click', () => place(destination));
+  destination.quick.addEventListener('click', () => place(destination));
+}
 reset.addEventListener('click', () => {
   clearDrag();
   select(undefined);
-  for (const wagon of wagons) wagon.querySelectorAll('.picture').forEach(picture => picture.remove());
+  for (const { zone } of destinations) zone.querySelectorAll('.picture').forEach(picture => picture.remove());
   for (const card of cards.children) card.disabled = false;
   status.textContent = instructions;
 });
