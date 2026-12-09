@@ -30,8 +30,8 @@
   .wagon.over, .wagon:focus-visible, .quick-target.over { border-color: white; box-shadow: 0 0 0 3px #203d33; background: #fff4; }
   .picture { display: block; flex: none; aspect-ratio: 1; background: white var(--sprite) var(--position) / var(--sprite-size) no-repeat; border-radius: 8%; }
   .wagon .picture { width: 30%; max-height: 70%; }
-  body[data-game="wardrobe"] .wagon { padding: 0; flex-wrap: wrap; gap: 3px; align-content: center; }
-  body[data-game="wardrobe"] .wagon .picture { width: 43%; }
+  .closet-item { position: absolute; left: var(--item-x); top: var(--item-y); width: var(--item-size); pointer-events: none; mix-blend-mode: multiply; }
+  body[data-game="wardrobe"] .wagon .label { visibility: hidden; }
   .cards { display: grid; grid-template-columns: repeat(var(--card-count), minmax(0, 1fr)); width: min(100%, 1120px); gap: 6px; margin: 9px auto 0; }
   .quick-targets { display: grid; grid-template-columns: repeat(var(--target-count), minmax(0, 1fr)); width: min(100%, 1120px); gap: 6px; margin: 8px auto 0; }
   .quick-target { padding: 4px 2px; border-bottom: 5px solid var(--target-accent, #699987); }
@@ -95,7 +95,12 @@ const games = {
       ['basket', '바구니', [36,68,28,23]],
       ['shelf', '선반', [63,14,34,24]]
     ],
-    instruction: '책은 책상 위, 공은 바구니 안, 인형은 선반 위에 정리해요.',
+    dropColumns: [
+      ['desk', 0, 34.5, 34],
+      ['basket', 34.5, 66, 57],
+      ['shelf', 66, 100, 14]
+    ],
+    instruction: '책상·바구니·선반 쪽의 아래쪽에 놓아도 제자리에 붙어요.',
     complete: '어떤 물건을 어디에 두었나요?'
   },
   wardrobe: {
@@ -113,6 +118,12 @@ const games = {
       ['socks', '양말', [48,51,15,33]],
       ['pants', '바지', [83,26,13,52]]
     ],
+    placement: {
+      shirt: { size: 15.5, slots: [[16.1,27],[3.5,53],[16.1,53]] },
+      hat: { size: 11.4, slots: [[49.1,28],[38.1,13],[51.7,12]] },
+      socks: { size: 11.4, slots: [[49.1,65],[38.1,50],[51.7,48]] },
+      pants: { size: 17, slots: [[80.9,24],[80.9,52],[69.4,64,12]] }
+    },
     instruction: '옷장에 있는 옷을 보고 같은 종류끼리 모아요.',
     complete: '같은 칸에 모인 옷의 종류를 말해 봐요.'
   }
@@ -214,7 +225,20 @@ function place(destination) {
   }
   const card = selected;
   const restoreFocus = [card, destination.zone, destination.quick].includes(document.activeElement);
-  destination.zone.append(card.firstElementChild.cloneNode());
+  const picture = card.firstElementChild.cloneNode();
+  const layout = game.placement?.[destination.key];
+  if (layout) {
+    const count = scene.querySelectorAll(`[data-placed="${destination.key}"]`).length;
+    const [x, y, size = layout.size] = layout.slots[count];
+    picture.classList.add('closet-item');
+    picture.dataset.placed = destination.key;
+    picture.style.setProperty('--item-x', x + '%');
+    picture.style.setProperty('--item-y', y + '%');
+    picture.style.setProperty('--item-size', size + '%');
+    scene.append(picture);
+  } else {
+    destination.zone.append(picture);
+  }
   select(undefined);
   card.disabled = true;
   const next = cards.querySelector('button:not(:disabled)');
@@ -235,6 +259,14 @@ function destinationAt(x, y) {
   const direct = hit?.closest('[data-destination]');
   if (direct) return destinations.find(destination => destination.key === direct.dataset.destination);
   if (hit?.closest('.cards, .height-control, header')) return undefined;
+  if (game.dropColumns) {
+    const rect = scene.getBoundingClientRect();
+    const sceneX = (x - rect.left) * 100 / rect.width;
+    const sceneY = (y - rect.top) * 100 / rect.height;
+    const column = game.dropColumns.find(([, left, right, top]) =>
+      sceneX >= left && sceneX <= right && sceneY >= top && sceneY <= 100);
+    if (column) return destinations.find(destination => destination.key === column[0]);
+  }
   const reach = Math.max(26, Math.min(85, scene.clientWidth * .075));
   let nearest;
   let best = reach;
@@ -307,10 +339,16 @@ for (const destination of destinations) {
   destination.zone.addEventListener('click', () => place(destination));
   destination.quick.addEventListener('click', () => place(destination));
 }
+if (game.dropColumns) {
+  sceneImage.addEventListener('click', event => {
+    const destination = destinationAt(event.clientX, event.clientY);
+    if (destination) place(destination);
+  });
+}
 reset.addEventListener('click', () => {
   clearDrag();
   select(undefined);
-  for (const { zone } of destinations) zone.querySelectorAll('.picture').forEach(picture => picture.remove());
+  scene.querySelectorAll('.picture').forEach(picture => picture.remove());
   for (const card of cards.children) card.disabled = false;
   status.textContent = instructions;
 });
