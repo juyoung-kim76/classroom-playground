@@ -137,6 +137,26 @@ const BUILTINS = [
   "kind": "material"
  },
  {
+  "id": "room-sorting-worksheet",
+  "title": "우리 방을 정리해요 활동지",
+  "detail": "책은 책상 위에, 공은 바구니에, 인형은 선반에 붙여요.",
+  "path": "activities/room_sorting_worksheet.pdf",
+  "subject": "math",
+  "icon": "pattern-worksheet",
+  "unit": "분류 경험하기",
+  "kind": "material"
+ },
+ {
+  "id": "room-sorting-stickers",
+  "title": "우리 방을 정리해요 붙임딱지",
+  "detail": "책·공·인형 9장씩, A4 라벨지용 2세트",
+  "path": "activities/room_sorting_stickers.pdf",
+  "subject": "math",
+  "icon": "pattern-worksheet",
+  "unit": "분류 경험하기",
+  "kind": "material"
+ },
+ {
   "id": "patterns",
   "title": "규칙을 찾아요",
   "detail": "생활 물건·모양·색의 반복 규칙",
@@ -707,7 +727,7 @@ $('fullBtn').addEventListener('click',()=>{if(document.fullscreenElement)documen
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement&&!$('viewer').classList.contains('hide'))closeViewer()});
 window.addEventListener('online',()=>syncShared(false));window.addEventListener('offline',()=>status('인터넷 없음 · 저장된 자료 사용',true));
 useSavedShared();setTab(new URLSearchParams(location.search).get('tab') === 'my' ? 'my' : 'math');loadPersonal();
-fetch('./activities.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.activities))base=data.activities.filter(x=>['math','joy'].includes(x.subject)&&(/^activities\/[A-Za-z0-9_-]+\.html$/.test(x.path)||x.path==='activities/patterns.html?theme=train'||x.path==='activities/pattern_song.html?video=animation'||x.path==='activities/sound_patterns.html?demo=clap'||x.path==='activities/pattern_song.html?video=classification'));render()}).catch(()=>{});
+fetch('./activities.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.activities))base=data.activities.filter(x=>['math','joy'].includes(x.subject)&&(/^activities\/[A-Za-z0-9_-]+\.(?:html|pdf)$/.test(x.path)||x.path==='activities/patterns.html?theme=train'||x.path==='activities/pattern_song.html?video=animation'||x.path==='activities/sound_patterns.html?demo=clap'||x.path==='activities/pattern_song.html?video=classification'));render()}).catch(()=>{});
 syncShared();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-09.5",
+  "version": "2026-12-09.6",
   "activities": [
     {
       "id": "classification",
@@ -38,6 +38,26 @@
       "subject": "math",
       "icon": "pattern-worksheet",
       "path": "activities/color_train_stickers.html",
+      "unit": "분류 경험하기",
+      "kind": "material"
+    },
+    {
+      "id": "room-sorting-worksheet",
+      "title": "우리 방을 정리해요 활동지",
+      "detail": "책은 책상 위에, 공은 바구니에, 인형은 선반에 붙여요.",
+      "path": "activities/room_sorting_worksheet.pdf",
+      "subject": "math",
+      "icon": "pattern-worksheet",
+      "unit": "분류 경험하기",
+      "kind": "material"
+    },
+    {
+      "id": "room-sorting-stickers",
+      "title": "우리 방을 정리해요 붙임딱지",
+      "detail": "책·공·인형 9장씩, A4 라벨지용 2세트",
+      "path": "activities/room_sorting_stickers.pdf",
+      "subject": "math",
+      "icon": "pattern-worksheet",
       "unit": "분류 경험하기",
       "kind": "material"
     },
