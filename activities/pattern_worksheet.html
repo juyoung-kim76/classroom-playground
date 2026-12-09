@@ -60,7 +60,9 @@
       <option>AB</option><option>AAB</option><option>ABB</option><option>ABC</option>
     </select>
   </label>
+  <button type="button" id="shuffle-colors">다른 색 조합</button>
   <button type="button" id="print">A4 가로 인쇄</button>
+  <p id="color-note" role="status"></p>
   <p id="print-note" hidden>블록 크기를 맞추려면 A4 가로, 배율 100%(실제 크기)로 인쇄하세요.</p>
 </header>
 <main class="preview" aria-label="활동지 미리보기">
@@ -70,17 +72,35 @@
 const activity = document.getElementById('activity');
 const rule = document.getElementById('rule');
 const sheet = document.getElementById('sheet');
+const shuffleColors = document.getElementById('shuffle-colors');
+const colorNote = document.getElementById('color-note');
+const stampPalette = [
+  { name: '노랑', fill: '#f3c544' },
+  { name: '초록', fill: '#39985b' },
+  { name: '주황', fill: '#ee7c24' },
+  { name: '보라', fill: '#8254b5' },
+  { name: '분홍', fill: '#ec83b1' },
+  { name: '갈색', fill: '#936042' }
+].map(color => ({ ...color, shape: 'circle' }));
+
+function pickColor(colors) {
+  return colors[Math.floor(Math.random() * colors.length)];
+}
+
+function randomStampColors(previous = []) {
+  const first = pickColor(stampPalette.filter(color => !previous.includes(color)));
+  const remaining = stampPalette.filter(color => color !== first);
+  const second = pickColor(remaining);
+  return [first, second, pickColor(remaining.filter(color => color !== second))];
+}
+
+let stampColors = randomStampColors();
 const materials = {
   stamps: {
     title: '규칙에 맞게 색도장을 찍어요',
     continueText: '같은 순서로 색도장을 찍어요.',
     blankText: '빠진 색의 도장을 찍어요.',
-    createText: '같은 글자에는 같은 색, 다른 글자에는 다른 색을 골라요. 첫 묶음을 만들고 두 번 더 찍어요.',
-    pieces: [
-      { name: '빨강', fill: '#e65958', shape: 'circle' },
-      { name: '파랑', fill: '#3c86c6', shape: 'circle' },
-      { name: '노랑', fill: '#f3c544', shape: 'circle' }
-    ]
+    createText: '같은 글자에는 같은 색, 다른 글자에는 다른 색을 골라요. 첫 묶음을 만들고 두 번 더 찍어요.'
   },
   blocks: {
     title: '규칙에 맞게 패턴블록을 놓아요',
@@ -119,9 +139,15 @@ function render() {
   const blocks = activity.value === 'blocks';
   sheet.classList.toggle('blocks', blocks);
   document.getElementById('print-note').hidden = !blocks;
+  shuffleColors.hidden = blocks;
+  colorNote.hidden = blocks;
+  if (!blocks) {
+    const names = stampColors.slice(0, new Set(rule.value).size).map(color => color.name);
+    colorNote.textContent = '준비할 도장 색 · ' + names.join(' · ');
+  }
   const letters = [...rule.value];
   // Put the smaller square in the repeated position so two ABB groups fit across A4.
-  const pieces = blocks && rule.value === 'ABB'
+  const pieces = !blocks ? stampColors : rule.value === 'ABB'
     ? [material.pieces[1], material.pieces[0], material.pieces[2]]
     : material.pieces;
   const tasks = [
@@ -142,6 +168,10 @@ function render() {
 }
 activity.addEventListener('change', render);
 rule.addEventListener('change', render);
+shuffleColors.addEventListener('click', () => {
+  stampColors = randomStampColors(stampColors.slice(0, new Set(rule.value).size));
+  render();
+});
 document.getElementById('print').addEventListener('click', () => window.print());
 render();
 </script>

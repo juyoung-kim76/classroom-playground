@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-09.9",
+  "version": "2026-12-09.10",
   "activities": [
     {
       "id": "classification",
@@ -204,7 +204,7 @@
     {
       "id": "pattern-worksheet",
       "title": "규칙 따라 하기 활동지",
-      "detail": "색도장 찍기와 패턴블록 놓기 · A4 인쇄",
+      "detail": "무작위 색도장 규칙과 패턴블록 · A4 인쇄",
       "subject": "math",
       "icon": "pattern-worksheet",
       "path": "activities/pattern_worksheet.html",
