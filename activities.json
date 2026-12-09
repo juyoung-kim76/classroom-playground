@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-09.7",
+  "version": "2026-12-09.8",
   "activities": [
     {
       "id": "classification",
@@ -80,6 +80,16 @@
       "icon": "pattern-worksheet",
       "unit": "분류 경험하기",
       "kind": "material"
+    },
+    {
+      "id": "color-train-board",
+      "title": "같은 색 기차에 태워요",
+      "detail": "전자칠판에서 사물 9개를 같은 색 객차로 옮겨요.",
+      "subject": "math",
+      "icon": "pattern-train",
+      "path": "activities/color_train_board.html",
+      "unit": "분류 경험하기",
+      "kind": "game"
     },
     {
       "id": "patterns",

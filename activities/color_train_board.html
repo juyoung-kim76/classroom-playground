@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 색 기차 · 전자칠판 활동</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #203d33; background: #f0f6ef; font: 1rem system-ui, sans-serif; }
+  main { width: min(1280px, calc(100% - 20px)); margin: auto; padding: 12px 0; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  h1,p { margin: 0; }
+  h1 { font-size: clamp(1.35rem, 4vw, 2.5rem); }
+  button { min-height: 44px; color: inherit; font: inherit; font-weight: 750; border: 2px solid #8eb5a2; border-radius: 12px; background: #fff; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #192f2b; outline-offset: 3px; }
+  #reset { flex: none; padding: 5px 12px; }
+  #status { margin: 7px 0; min-height: 1.5em; font-size: clamp(.95rem, 2vw, 1.2rem); font-weight: 750; }
+  .train { position: relative; width: min(100%, 1120px, 135dvh); margin: 0 auto; }
+  .train > img { display: block; width: 100%; border-radius: 12px; }
+  .wagon { position: absolute; left: var(--left); top: 46%; width: 24%; height: 25%; min-height: 0; padding: 0 3%; display: flex; align-items: center; justify-content: center; gap: 4%; border: 2px solid transparent; border-radius: 7px; background: transparent; touch-action: manipulation; }
+  .wagon span.label { position: absolute; left: 50%; top: 0; transform: translate(-50%, -55%); background: #fffdf0; padding: .16em .5em; border-radius: 6px; white-space: nowrap; font-size: clamp(.7rem, 2.2vw, 1.2rem); }
+  .wagon.over, .wagon:focus-visible { border-color: white; box-shadow: 0 0 0 3px #203d33; background: #fff4; }
+  .picture { display: block; flex: none; aspect-ratio: 1; background: white url("color-train-sticker-photos.webp") var(--position) / 300% 300% no-repeat; border-radius: 8%; }
+  .wagon .picture { width: 30%; max-height: 70%; }
+  .cards { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); width: min(100%, 1120px); gap: 6px; margin: 9px auto 0; }
+  .card { display: grid; place-items: center; padding: 2px; min-width: 0; touch-action: none; user-select: none; }
+  .card .picture { width: min(100%, 90px); pointer-events: none; }
+  .card[aria-pressed="true"] { border-color: #245c4c; box-shadow: inset 0 0 0 3px #245c4c; }
+  .card:disabled { visibility: hidden; }
+  .ghost { position: fixed; z-index: 2; pointer-events: none; width: clamp(45px, 9vw, 90px); transform: translate(-50%, -50%); outline: 3px solid #245c4c; }
+  .ghost[hidden] { display: none; }
+  @media (max-width: 620px) {
+    .cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>같은 색 기차에 태워요</h1><button type="button" id="reset">다시 하기</button></header>
+  <p id="status" role="status">사물을 같은 색 객차로 끌어 놓거나, 사물과 객차를 차례로 눌러요.</p>
+  <div class="train">
+    <img src="color-train-wooden.webp" alt="초록 언덕 사이를 지나는 기차">
+    <button type="button" class="wagon" data-color="red" style="--left:22.6%" aria-label="빨간색 객차"><span class="label">빨간색</span></button>
+    <button type="button" class="wagon" data-color="blue" style="--left:48.4%" aria-label="파란색 객차"><span class="label">파란색</span></button>
+    <button type="button" class="wagon" data-color="yellow" style="--left:74.2%" aria-label="노란색 객차"><span class="label">노란색</span></button>
+  </div>
+  <div class="cards" id="cards" aria-label="분류할 사물"></div>
+</main>
+<span class="picture ghost" id="ghost" aria-hidden="true" hidden></span>
+<script>
+const objects = [
+  ['빨간 사과', 'red'], ['파란 양말', 'blue'], ['노란 컵', 'yellow'],
+  ['노란 해바라기', 'yellow'], ['빨간 모자', 'red'], ['파란 가방', 'blue'],
+  ['파란 경찰차', 'blue'], ['노란 바나나', 'yellow'], ['빨간 구두', 'red']
+];
+const instructions = '사물을 같은 색 객차로 끌어 놓거나, 사물과 객차를 차례로 눌러요.';
+const cards = document.getElementById('cards');
+const status = document.getElementById('status');
+const ghost = document.getElementById('ghost');
+const reset = document.getElementById('reset');
+const wagons = [...document.querySelectorAll('.wagon')];
+let selected;
+let drag;
+let hovered;
+let suppressClick = false;
+
+function picturePosition(index) {
+  return `${index % 3 * 50}% ${Math.floor(index / 3) * 50}%`;
+}
+
+function select(card) {
+  selected?.setAttribute('aria-pressed', 'false');
+  selected = card;
+  selected?.setAttribute('aria-pressed', 'true');
+}
+
+function place(wagon) {
+  if (!selected) {
+    status.textContent = '먼저 사물 하나를 골라요.';
+    return;
+  }
+  const [name, color] = objects[Number(selected.dataset.index)];
+  if (wagon.dataset.color !== color) {
+    status.textContent = `${name}와 같은 색 객차를 다시 찾아봐요.`;
+    return;
+  }
+  const card = selected;
+  const restoreFocus = document.activeElement === card || document.activeElement === wagon;
+  wagon.append(card.firstElementChild.cloneNode());
+  select(undefined);
+  card.disabled = true;
+  const next = cards.querySelector('button:not(:disabled)');
+  status.textContent = next ? '맞았어요! 다음 사물을 골라요.' : '모두 정리했어요! 같은 객차에 탄 물건은 무엇이 같나요?';
+  if (restoreFocus) (next ?? reset).focus();
+}
+
+function clearDrag() {
+  drag = undefined;
+  ghost.hidden = true;
+  hovered?.classList.remove('over');
+  hovered = undefined;
+}
+
+for (const [index, [name]] of objects.entries()) {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'card';
+  card.dataset.index = index;
+  card.setAttribute('aria-label', name);
+  card.setAttribute('aria-pressed', 'false');
+  const picture = document.createElement('span');
+  picture.className = 'picture';
+  picture.setAttribute('aria-hidden', 'true');
+  picture.style.setProperty('--position', picturePosition(index));
+  card.append(picture);
+  cards.append(card);
+
+  card.addEventListener('click', event => {
+    if (suppressClick && event.detail !== 0) return;
+    select(card);
+    status.textContent = '같은 색 객차를 눌러요.';
+  });
+  card.addEventListener('pointerdown', event => {
+    if (drag || !event.isPrimary || event.button !== 0) return;
+    suppressClick = false;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+    card.setPointerCapture(event.pointerId);
+  });
+  card.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 7) return;
+    drag.moved = true;
+    select(card);
+    ghost.hidden = false;
+    ghost.style.setProperty('--position', picturePosition(index));
+    ghost.style.left = event.clientX + 'px';
+    ghost.style.top = event.clientY + 'px';
+    hovered?.classList.remove('over');
+    hovered = document.elementFromPoint(event.clientX, event.clientY)?.closest('.wagon');
+    hovered?.classList.add('over');
+  });
+  card.addEventListener('pointerup', event => {
+    if (drag?.id !== event.pointerId) return;
+    const moved = drag.moved;
+    const target = moved ? document.elementFromPoint(event.clientX, event.clientY)?.closest('.wagon') : null;
+    clearDrag();
+    if (!moved) return;
+    suppressClick = true;
+    setTimeout(() => { suppressClick = false; }, 0);
+    if (target) place(target);
+    else status.textContent = '같은 색 객차 위에 놓거나 눌러요.';
+  });
+  card.addEventListener('lostpointercapture', clearDrag);
+}
+for (const wagon of wagons) wagon.addEventListener('click', () => place(wagon));
+reset.addEventListener('click', () => {
+  clearDrag();
+  select(undefined);
+  for (const wagon of wagons) wagon.querySelectorAll('.picture').forEach(picture => picture.remove());
+  for (const card of cards.children) card.disabled = false;
+  status.textContent = instructions;
+});
+</script>
+</body>
+</html>
