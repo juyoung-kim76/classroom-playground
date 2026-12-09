@@ -117,6 +117,16 @@ const BUILTINS = [
   "kind": "material"
  },
  {
+  "id": "classification-video",
+  "title": "분류 경험하기 수업 영상",
+  "detail": "유튜브에서 수업 영상을 열어요.",
+  "subject": "math",
+  "icon": "pattern-song",
+  "path": "https://www.youtube.com/watch?v=tM8AWajk2ag&list=RDtM8AWajk2ag&start_radio=1",
+  "unit": "분류 경험하기",
+  "kind": "video"
+ },
+ {
   "id": "patterns",
   "title": "규칙을 찾아요",
   "detail": "생활 물건·모양·색의 반복 규칙",
@@ -429,6 +439,9 @@ function setTab(next){
  }
  render();
 }
+function isYouTubeWatch(path){
+ return typeof path==='string' && /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}(?:&[^\s#]*)?$/.test(path);
+}
 function card(item,type){
  const e=document.createElement('article');e.className=`card ${item.subject||'math'} ${type==='local'?'local':''}`;
  const title = item.title || displayName(item.name);
@@ -439,7 +452,19 @@ function card(item,type){
  const desc=document.createElement('p');desc.textContent=type==='builtin'?item.detail:(type==='shared'?'모든 교실에서 사용':'이 컴퓨터에 저장됨');
  const badge=document.createElement('span');badge.className='badge'+(type==='local'?' local':type==='shared'?' shared':'');badge.textContent=type==='builtin'?'기존 활동':type==='shared'?'☁️ 공통 자료':'📌 개인 자료';
  txt.append(head,desc,badge);e.append(symbol,txt);
- const open=document.createElement('button');open.type='button';open.className='openbtn';open.setAttribute('aria-label',title+' 열기');open.addEventListener('click',()=>openItem(item,type));e.append(open);
+ const externalVideo=type==='builtin'&&item.kind==='video'&&isYouTubeWatch(item.path);
+ const open=document.createElement(externalVideo?'a':'button');
+ open.className='openbtn';
+ open.setAttribute('aria-label',title+' 열기');
+ if(externalVideo){
+  open.href=item.path;
+  open.target='_blank';
+  open.rel='noopener noreferrer';
+ }else{
+  open.type='button';
+  open.addEventListener('click',()=>openItem(item,type));
+ }
+ e.append(open);
  if(type!=='builtin'){
   const actions=document.createElement('div');actions.className='card-actions';
   if(type==='local'){
@@ -687,7 +712,7 @@ $('fullBtn').addEventListener('click',()=>{if(document.fullscreenElement)documen
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement&&!$('viewer').classList.contains('hide'))closeViewer()});
 window.addEventListener('online',()=>syncShared(false));window.addEventListener('offline',()=>status('인터넷 없음 · 저장된 자료 사용',true));
 useSavedShared();setTab(new URLSearchParams(location.search).get('tab') === 'my' ? 'my' : 'math');loadPersonal();
-fetch('./activities.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.activities))base=data.activities.filter(x=>['math','joy'].includes(x.subject)&&(/^activities\/[A-Za-z0-9_-]+\.html$/.test(x.path)||x.path==='activities/patterns.html?theme=train'||x.path==='activities/pattern_song.html?video=animation'||x.path==='activities/sound_patterns.html?demo=clap'));render()}).catch(()=>{});
+fetch('./activities.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.activities))base=data.activities.filter(x=>['math','joy'].includes(x.subject)&&(/^activities\/[A-Za-z0-9_-]+\.html$/.test(x.path)||x.path==='activities/patterns.html?theme=train'||x.path==='activities/pattern_song.html?video=animation'||x.path==='activities/sound_patterns.html?demo=clap'||(x.kind==='video'&&isYouTubeWatch(x.path))));render()}).catch(()=>{});
 syncShared();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>

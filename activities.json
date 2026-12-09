@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-09.2",
+  "version": "2026-12-09.3",
   "activities": [
     {
       "id": "classification",
@@ -20,6 +20,16 @@
       "path": "activities/color_train_worksheet.html",
       "unit": "분류 경험하기",
       "kind": "material"
+    },
+    {
+      "id": "classification-video",
+      "title": "분류 경험하기 수업 영상",
+      "detail": "유튜브에서 수업 영상을 열어요.",
+      "subject": "math",
+      "icon": "pattern-song",
+      "path": "https://www.youtube.com/watch?v=tM8AWajk2ag&list=RDtM8AWajk2ag&start_radio=1",
+      "unit": "분류 경험하기",
+      "kind": "video"
     },
     {
       "id": "patterns",
