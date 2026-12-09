@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 색 기차 · 사물 붙임딱지</title>
+<style>
+  @page { size: A4 landscape; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #202e2b; background: #edf5f2; font: 12pt system-ui, sans-serif; }
+  .toolbar, main { width: min(1050px, calc(100% - 24px)); margin: 12px auto; }
+  .toolbar { text-align: right; }
+  .toolbar a { margin-right: 12px; color: #245e4e; font-weight: 750; }
+  button { padding: 10px 14px; border: 0; border-radius: 10px; color: white; background: #245e4e; font: inherit; font-weight: 750; cursor: pointer; }
+  main { background: white; border: 1px solid #a7c7ba; border-radius: 16px; padding: 18px; }
+  header { border-bottom: .4mm solid #35584d; padding-bottom: 4mm; }
+  h1 { margin: 0 0 2mm; font-size: clamp(1.35rem, 4vw, 23pt); }
+  p { margin: 0; }
+  .sets { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 8mm 12mm; margin-top: 7mm; }
+  h2 { font-size: 12pt; margin: 0 0 3mm; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 33mm)); gap: 2mm; }
+  section { width: min(100%, 103mm); }
+  .sticker { width: 100%; aspect-ratio: 1; border: .25mm dashed #626968; display: grid; place-items: center; }
+  .picture { width: 96%; aspect-ratio: 1; background: white url("color-train-sticker-photos.webp") var(--position) / 300% 300% no-repeat; }
+  @media print {
+    * { print-color-adjust: exact; }
+    body { background: white; }
+    .toolbar { display: none; }
+    main { width: 100%; padding: 0; margin: 0; border: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar"><a href="./color_train_stickers.pdf" download>PDF 내려받기</a><button id="print" type="button">A4 가로 인쇄</button></div>
+<main>
+  <header><h1>같은 색 기차 · 사물 붙임딱지</h1><p>한 사람에 한 세트씩 써요. 점선을 따라 자른 뒤 같은 색 객차에 붙여요.</p></header>
+  <div class="sets" id="sets"></div>
+</main>
+<script>
+const objects = [
+  '빨간 사과', '파란 양말', '노란 컵',
+  '노란 해바라기', '빨간 모자', '파란 가방',
+  '파란 경찰차', '노란 바나나', '빨간 구두'
+];
+for (const number of [1, 2]) {
+  const set = document.createElement('section');
+  const heading = document.createElement('h2');
+  heading.textContent = number + '세트 · 9장';
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+  objects.forEach((label, index) => {
+    const sticker = document.createElement('div');
+    sticker.className = 'sticker';
+    const picture = document.createElement('div');
+    picture.className = 'picture';
+    picture.setAttribute('role', 'img');
+    picture.setAttribute('aria-label', label);
+    picture.style.setProperty('--position', `${index % 3 * 50}% ${Math.floor(index / 3) * 50}%`);
+    sticker.append(picture);
+    grid.append(sticker);
+  });
+  set.append(heading, grid);
+  document.getElementById('sets').append(set);
+}
+document.getElementById('print').addEventListener('click', () => window.print());
+</script>
+</body>
+</html>

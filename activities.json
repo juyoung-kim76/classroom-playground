@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-09.4",
+  "version": "2026-12-09.5",
   "activities": [
     {
       "id": "classification",
@@ -30,6 +30,16 @@
       "path": "activities/pattern_song.html?video=classification",
       "unit": "분류 경험하기",
       "kind": "video"
+    },
+    {
+      "id": "color-train-stickers",
+      "title": "같은 색 기차 사물 붙임딱지",
+      "detail": "빨강·파랑·노랑 사물 사진 9장, A4 라벨지용 2세트",
+      "subject": "math",
+      "icon": "pattern-worksheet",
+      "path": "activities/color_train_stickers.html",
+      "unit": "분류 경험하기",
+      "kind": "material"
     },
     {
       "id": "patterns",
