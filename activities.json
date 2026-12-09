@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-09.1",
+  "version": "2026-12-09.2",
   "activities": [
     {
       "id": "classification",
@@ -10,6 +10,16 @@
       "path": "activities/classification.html",
       "unit": "분류 경험하기",
       "kind": "game"
+    },
+    {
+      "id": "color-train-worksheet",
+      "title": "같은 색 기차에 붙여요",
+      "detail": "빨간색·파란색·노란색 객차에 사물 붙임딱지를 붙이는 A4 활동지",
+      "subject": "math",
+      "icon": "pattern-worksheet",
+      "path": "activities/color_train_worksheet.html",
+      "unit": "분류 경험하기",
+      "kind": "material"
     },
     {
       "id": "patterns",

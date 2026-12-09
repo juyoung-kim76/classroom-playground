@@ -108,6 +108,16 @@ const BUILTINS = [
   "kind": "game"
  },
  {
+  "id": "color-train-worksheet",
+  "title": "같은 색 기차에 붙여요",
+  "detail": "빨간색·파란색·노란색 객차에 사물 붙임딱지를 붙이는 A4 활동지",
+  "subject": "math",
+  "icon": "pattern-worksheet",
+  "path": "activities/color_train_worksheet.html",
+  "unit": "분류 경험하기",
+  "kind": "material"
+ },
+ {
   "id": "patterns",
   "title": "규칙을 찾아요",
   "detail": "생활 물건·모양·색의 반복 규칙",
@@ -323,7 +333,7 @@ const BUILTINS = [
 ];
 const $=id=>document.getElementById(id);
 const subjectName=s=>s==='math'?'수학':'즐생';
-const icons={classification:'🧺',patterns:'🔶','sound-patterns':'🎵','pattern-song':'▶️','pattern-train':'🚂','pattern-worksheet':'🖨️','pattern-books':'📚','pattern-lesson':'📋',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','daynight-alt':'🌙','leaf-boat':'🍃','summer-forest':'🌳'};
+const icons={'color-train-worksheet':'🚂',classification:'🧺',patterns:'🔶','sound-patterns':'🎵','pattern-song':'▶️','pattern-train':'🚂','pattern-worksheet':'🖨️','pattern-books':'📚','pattern-lesson':'📋',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','daynight-alt':'🌙','leaf-boat':'🍃','summer-forest':'🌳'};
 const allowedExt=new Set(['html','htm','pdf','png','jpg','jpeg','webp','gif','svg','mp4','webm','mp3','wav','ogg','txt','ppt','pptx','doc','docx','xls','xlsx']);
 const extOf=name=>name.split('.').pop().toLowerCase();
 const emojiFor = name => ({pdf:'📄',html:'🎮',htm:'🎮',png:'🖼️',jpg:'🖼️',jpeg:'🖼️',webp:'🖼️',gif:'🖼️',svg:'🖼️',mp4:'🎬',webm:'🎬',mp3:'🎵',wav:'🎵',ogg:'🎵',ppt:'📊',pptx:'📊',doc:'📝',docx:'📝',xls:'📊',xlsx:'📊',txt:'📃'})[extOf(name)]||'📁';

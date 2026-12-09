@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 색 기차에 붙여요 · 분류 경험하기</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #edf5f2; color: #19392e; font: 1rem system-ui, sans-serif; }
+  .toolbar { width: min(1050px, calc(100% - 24px)); margin: 14px auto; text-align: right; }
+  button { padding: .7em 1em; border: 0; border-radius: 10px; background: #245e4e; color: white; font: inherit; font-weight: 750; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #a34c17; outline-offset: 3px; }
+  main { container-type: inline-size; width: min(1050px, calc(100% - 24px)); margin: 0 auto 20px; background: white; border: 1px solid #bed4c9; border-radius: 18px; padding: 3%; }
+  header { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+  h1, p { margin: 0; }
+  h1 { font-size: clamp(1.25rem, 4.2cqw, 2.8rem); letter-spacing: -.04em; }
+  .unit { font-weight: 700; color: #386652; margin-bottom: 4px; }
+  .name { flex: none; display: flex; gap: 6px; align-items: baseline; font-weight: 700; }
+  .name span { display: inline-block; width: clamp(45px, 14cqw, 135px); border-bottom: 1px solid; }
+  .direction { margin: 10px 0 20px; font-size: clamp(1rem, 2.3cqw, 1.45rem); }
+  .train { display: grid; grid-template-columns: 15fr repeat(3, 28fr); gap: 1.2cqw; align-items: end; }
+  .engine, .wagon { position: relative; margin-bottom: 4.2cqw; }
+  .wagon { --paint: #d34b51; --pale: #ffe8e6; --ink: #72282b; display: flex; flex-direction: column; min-width: 0; height: 34cqw; border: 2px solid var(--paint); border-radius: 1.6cqw 1.6cqw 3cqw 3cqw; background: var(--pale); }
+  .blue { --paint: #347ac8; --pale: #e4f0ff; --ink: #173f78; }
+  .yellow { --paint: #e7af2d; --pale: #fff5d5; --ink: #58410d; }
+  .wagon h2 { display: flex; align-items: center; justify-content: center; gap: .45em; padding: .42em .1em; margin: 0; color: var(--ink); font-size: clamp(.82rem, 2.7cqw, 1.75rem); }
+  .color { width: .8em; height: .8em; border: 1px solid var(--ink); border-radius: 50%; background: var(--paint); }
+  .sticker-area { flex: 1; margin: 0 .7cqw .8cqw; border: 1px dashed var(--paint); border-radius: 1cqw 1cqw 2cqw 2cqw; background: white; }
+  .engine { height: 24cqw; }
+  .cab { position: absolute; inset: 0 2% 3% 28%; border: 2px solid #965033; border-radius: 13% 13% 5% 5%; background: #ec9f55; }
+  .cab::before { content: ""; position: absolute; inset: -4% -13% auto; height: 13%; border: 2px solid #965033; border-radius: 100px; background: #c66547; }
+  .cab::after { content: ""; position: absolute; inset: 23% 17% auto; height: 27%; background: #d2ebf7; border: 2px solid #965033; border-radius: 14%; }
+  .boiler { position: absolute; inset: 54% 16% 3% 0; border: 2px solid #965033; border-radius: 38% 10% 8% 15%; background: #ffd286; }
+  .boiler::before { content: ""; position: absolute; left: 12%; bottom: 100%; width: 20%; height: 55%; border: 2px solid #965033; border-radius: 25% 25% 0 0; background: #c66547; }
+  .wheels { position: absolute; inset: auto 0 -4.1cqw; display: flex; justify-content: space-evenly; }
+  .wheels span { width: 5.1cqw; aspect-ratio: 1; border: .55cqw solid #5f5750; border-radius: 50%; background: radial-gradient(circle, #5f5750 0 24%, #ded7cb 26% 100%); }
+  .engine .wheels span { width: 5.6cqw; }
+  .rail { height: 1.7cqw; border-block: .32cqw solid #766b60; background: repeating-linear-gradient(90deg, transparent 0 4cqw, #c4b6a4 4cqw 5cqw); }
+  @page { size: A4 landscape; margin: 11mm; }
+  @media print {
+    * { print-color-adjust: exact; }
+    body { background: white; }
+    .toolbar { display: none; }
+    main { width: 100%; border: 0; border-radius: 0; padding: 0; margin: 0; }
+    .direction { margin-bottom: 8mm; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar"><button type="button" id="print">A4 가로 인쇄</button></div>
+<main>
+  <header>
+    <div><p class="unit">수학 10단원 · 분류 경험하기</p><h1>같은 색 기차에 붙여요</h1></div>
+    <p class="name">이름 <span></span></p>
+  </header>
+  <p class="direction">붙임딱지의 색을 보고, 같은 색 객차에 붙여요.</p>
+  <div class="train">
+    <div class="engine" aria-hidden="true"><div class="cab"></div><div class="boiler"></div><div class="wheels"><span></span><span></span></div></div>
+    <section class="wagon"><h2><span class="color" aria-hidden="true"></span>빨간색</h2><div class="sticker-area"></div><div class="wheels" aria-hidden="true"><span></span><span></span></div></section>
+    <section class="wagon blue"><h2><span class="color" aria-hidden="true"></span>파란색</h2><div class="sticker-area"></div><div class="wheels" aria-hidden="true"><span></span><span></span></div></section>
+    <section class="wagon yellow"><h2><span class="color" aria-hidden="true"></span>노란색</h2><div class="sticker-area"></div><div class="wheels" aria-hidden="true"><span></span><span></span></div></section>
+  </div>
+  <div class="rail" aria-hidden="true"></div>
+</main>
+<script>document.getElementById('print').addEventListener('click', () => window.print());</script>
+</body>
+</html>
