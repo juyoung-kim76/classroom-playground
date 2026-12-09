@@ -18,8 +18,8 @@
   p { margin: 0; }
   .sets { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 8mm 12mm; margin-top: 7mm; }
   h2 { font-size: 12pt; margin: 0 0 3mm; }
-  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 33mm)); gap: 2mm; }
-  section { width: min(100%, 103mm); }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 20mm)); gap: 2mm; }
+  section { width: min(100%, 64mm); }
   .sticker { width: 100%; aspect-ratio: 1; border: .25mm dashed #626968; display: grid; place-items: center; }
   .picture { width: 96%; aspect-ratio: 1; background: white url("color-train-sticker-photos.webp") var(--position) / 300% 300% no-repeat; }
   @media print {
@@ -33,7 +33,7 @@
 <body>
 <div class="toolbar"><a href="./color_train_stickers.pdf" download>PDF 내려받기</a><button id="print" type="button">A4 가로 인쇄</button></div>
 <main>
-  <header><h1>같은 색 기차 · 사물 붙임딱지</h1><p>한 사람에 한 세트씩 써요. 점선을 따라 자른 뒤 같은 색 객차에 붙여요.</p></header>
+  <header><h1>같은 색 기차 · 사물 붙임딱지</h1><p>한 사람에 한 세트씩 써요. 붙임딱지 한 장은 2cm × 2cm예요. 점선을 따라 자른 뒤 같은 색 객차에 붙여요.</p></header>
   <div class="sets" id="sets"></div>
 </main>
 <script>
