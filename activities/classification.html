@@ -11,6 +11,7 @@
   h1, h2, p { margin: 0; }
   h1 { font-size: clamp(1.65rem, 4vw, 3rem); }
   header p { margin-top: 6px; }
+  header a { display: inline-flex; align-items: center; min-height: 44px; color: #17453e; font-weight: 750; }
   button { border: 2px solid #aac5bb; border-radius: 14px; background: #fff; color: inherit; font: inherit; font-weight: 750; cursor: pointer; touch-action: manipulation; }
   button:focus-visible, summary:focus-visible { outline: 3px solid #ad521b; outline-offset: 3px; }
   button:disabled { cursor: default; }
@@ -53,7 +54,11 @@
 </head>
 <body>
 <main>
-  <header><h1>10단원 · 분류 경험하기</h1><p>카드 하나를 고르고, 같은 기준에 맞는 바구니에 넣어요.</p></header>
+  <header>
+    <h1>10단원 · 분류 경험하기</h1>
+    <p>카드 하나를 고르고, 같은 기준에 맞는 바구니에 넣어요.</p>
+    <a href="https://www.youtube.com/watch?v=tM8AWajk2ag&amp;list=RDtM8AWajk2ag&amp;start_radio=1" target="_blank" rel="noopener noreferrer">유튜브 영상 보기 ↗</a>
+  </header>
   <nav id="activities" aria-label="분류 활동"></nav>
   <details><summary>수업 안내</summary>
     <p><strong>성취기준</strong> · 여러 가지 분류 상황을 경험한다.</p>
