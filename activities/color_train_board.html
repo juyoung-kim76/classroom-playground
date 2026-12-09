@@ -21,7 +21,12 @@
   h1 { font-size: clamp(1.35rem, 4vw, 2.5rem); }
   button { min-height: 44px; color: inherit; font: inherit; font-weight: 750; border: 2px solid #8eb5a2; border-radius: 12px; background: #fff; cursor: pointer; }
   button:focus-visible { outline: 3px solid #192f2b; outline-offset: 3px; }
-  #reset { flex: none; padding: 5px 12px; }
+  .header-actions { display: flex; flex: none; flex-wrap: wrap; justify-content: end; gap: 6px; }
+  .header-actions button { padding: 5px 12px; }
+  body[data-game="room"] .wagon { gap: 2%; padding-inline: 1%; }
+  body[data-game="room"] .wagon .picture { width: 23%; }
+  .room-example { outline: 2px dashed #245c4c; outline-offset: 1px; }
+  .room-example[hidden] { display: none; }
   #status { margin: 7px 0; min-height: 1.5em; font-size: clamp(.95rem, 2vw, 1.2rem); font-weight: 750; }
   .train { position: relative; width: min(100%, 1120px, max(320px, calc(178dvh - 590px))); margin: 0 auto; }
   .train > img { display: block; width: 100%; border-radius: 12px; }
@@ -50,7 +55,13 @@
 <main>
   <div class="activity-space" id="activity-space">
     <section class="activity" aria-labelledby="title">
-      <header><h1 id="title">같은 색 기차에 태워요</h1><button type="button" id="reset">다시 하기</button></header>
+      <header>
+        <h1 id="title">같은 색 기차에 태워요</h1>
+        <div class="header-actions">
+          <button type="button" id="room-hint" hidden>힌트 숨기기</button>
+          <button type="button" id="reset">다시 하기</button>
+        </div>
+      </header>
       <p id="status" role="status">사물을 같은 색 객차로 끌어 놓거나, 사물과 객차를 차례로 눌러요.</p>
       <div class="train" id="scene"><img id="scene-image" alt=""></div>
       <div class="cards" id="cards" aria-label="분류할 사물"></div>
@@ -95,6 +106,7 @@ const games = {
       ['basket', '바구니', [36,68,28,23]],
       ['shelf', '선반', [63,14,34,24]]
     ],
+    examples: { desk: 0, basket: 1, shelf: 2 },
     dropColumns: [
       ['desk', 0, 34.5, 34],
       ['basket', 34.5, 66, 57],
@@ -207,6 +219,32 @@ function picturePosition(index) {
   return `${index % game.columns * 100 / (game.columns - 1)}% ${Math.floor(index / game.columns) * 50}%`;
 }
 
+function makePicture(index) {
+  const picture = document.createElement('span');
+  picture.className = 'picture';
+  picture.setAttribute('aria-hidden', 'true');
+  picture.style.setProperty('--position', picturePosition(index));
+  return picture;
+}
+
+if (game.examples) {
+  const hint = document.getElementById('room-hint');
+  hint.hidden = false;
+  const samples = destinations.map(({ key, zone }) => {
+    const picture = makePicture(game.examples[key]);
+    picture.classList.add('room-example');
+    zone.append(picture);
+    return picture;
+  });
+  let shown = true;
+  hint.addEventListener('click', () => {
+    shown = !shown;
+    for (const sample of samples) sample.hidden = !shown;
+    hint.textContent = shown ? '힌트 숨기기' : '힌트 보기';
+    status.textContent = shown ? '힌트 · 책상 위에는 책, 바구니 안에는 공, 선반 위에는 인형이 있어요.' : instructions;
+  });
+}
+
 function select(card) {
   selected?.setAttribute('aria-pressed', 'false');
   selected = card;
@@ -289,11 +327,7 @@ for (const index of game.order ?? objects.keys()) {
   card.dataset.index = index;
   card.setAttribute('aria-label', name);
   card.setAttribute('aria-pressed', 'false');
-  const picture = document.createElement('span');
-  picture.className = 'picture';
-  picture.setAttribute('aria-hidden', 'true');
-  picture.style.setProperty('--position', picturePosition(index));
-  card.append(picture);
+  card.append(makePicture(index));
   cards.append(card);
 
   card.addEventListener('click', event => {
@@ -348,7 +382,7 @@ if (game.dropColumns) {
 reset.addEventListener('click', () => {
   clearDrag();
   select(undefined);
-  scene.querySelectorAll('.picture').forEach(picture => picture.remove());
+  scene.querySelectorAll('.picture:not(.room-example)').forEach(picture => picture.remove());
   for (const card of cards.children) card.disabled = false;
   status.textContent = instructions;
 });
