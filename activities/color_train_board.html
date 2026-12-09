@@ -14,9 +14,9 @@
   .activity-space::after { flex-grow: calc(1 - var(--lower)); }
   .activity { flex: none; }
   .height-control { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-weight: 750; }
-  .height-control input { width: min(32vw, 240px); min-height: 36px; accent-color: #245c4c; cursor: pointer; }
+  .height-control input { width: min(24vw, 160px); min-height: 36px; accent-color: #245c4c; cursor: pointer; }
   .height-control input:focus-visible { outline: 2px solid #245c4c; }
-  header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
   h1,p { margin: 0; }
   h1 { font-size: clamp(1.35rem, 4vw, 2.5rem); }
   button { min-height: 44px; color: inherit; font: inherit; font-weight: 750; border: 2px solid #8eb5a2; border-radius: 12px; background: #fff; cursor: pointer; }
@@ -28,18 +28,16 @@
   .room-example { outline: 2px dashed #245c4c; outline-offset: 1px; }
   .room-example[hidden] { display: none; }
   #status { margin: 7px 0; min-height: 1.5em; font-size: clamp(.95rem, 2vw, 1.2rem); font-weight: 750; }
-  .train { position: relative; width: min(100%, 1120px, max(320px, calc(178dvh - 590px))); margin: 0 auto; }
+  .train { position: relative; width: min(100%, 920px, max(300px, 80dvh)); margin: 0 auto; }
   .train > img { display: block; width: 100%; border-radius: 12px; }
   .wagon { position: absolute; left: var(--left); top: var(--top); width: var(--width); height: var(--height); min-height: 0; padding: 0 3%; display: flex; align-items: center; justify-content: center; gap: 4%; border: 2px solid transparent; border-radius: 7px; background: transparent; touch-action: manipulation; }
   .wagon span.label { position: absolute; left: 50%; top: 0; transform: translate(-50%, -55%); background: #fffdf0; padding: .16em .5em; border-radius: 6px; white-space: nowrap; font-size: clamp(.7rem, 2.2vw, 1.2rem); }
-  .wagon.over, .wagon:focus-visible, .quick-target.over { border-color: white; box-shadow: 0 0 0 3px #203d33; background: #fff4; }
+  .wagon.over, .wagon:focus-visible { border-color: white; box-shadow: 0 0 0 3px #203d33; background: #fff4; }
   .picture { display: block; flex: none; aspect-ratio: 1; background: white var(--sprite) var(--position) / var(--sprite-size) no-repeat; border-radius: 8%; }
   .wagon .picture { width: 30%; max-height: 70%; }
   .closet-item { position: absolute; left: var(--item-x); top: var(--item-y); width: var(--item-size); pointer-events: none; mix-blend-mode: multiply; }
   body[data-game="wardrobe"] .wagon .label { visibility: hidden; }
   .cards { display: grid; grid-template-columns: repeat(var(--card-count), minmax(0, 1fr)); width: min(100%, 1120px); gap: 6px; margin: 9px auto 0; }
-  .quick-targets { display: grid; grid-template-columns: repeat(var(--target-count), minmax(0, 1fr)); width: min(100%, 1120px); gap: 6px; margin: 8px auto 0; }
-  .quick-target { padding: 4px 2px; border-bottom: 5px solid var(--target-accent, #699987); }
   .card { display: grid; place-items: center; padding: 2px; min-width: 0; touch-action: none; user-select: none; }
   .card .picture { width: min(100%, 90px); pointer-events: none; }
   .card[aria-pressed="true"] { border-color: #245c4c; box-shadow: inset 0 0 0 3px #245c4c; }
@@ -58,6 +56,11 @@
       <header>
         <h1 id="title">같은 색 기차에 태워요</h1>
         <div class="header-actions">
+          <label class="height-control" for="activity-height">
+            활동 높이 <span aria-hidden="true">위</span>
+            <input id="activity-height" type="range" min="0" max="100" value="100" aria-valuetext="맨 아래">
+            <span aria-hidden="true">아래</span>
+          </label>
           <button type="button" id="room-hint" hidden>힌트 숨기기</button>
           <button type="button" id="reset">다시 하기</button>
         </div>
@@ -65,14 +68,8 @@
       <p id="status" role="status">사물을 같은 색 객차로 끌어 놓거나, 사물과 객차를 차례로 눌러요.</p>
       <div class="train" id="scene"><img id="scene-image" alt=""></div>
       <div class="cards" id="cards" aria-label="분류할 사물"></div>
-      <div class="quick-targets" id="quick-targets" aria-label="아래에서 정리할 자리 고르기"></div>
     </section>
   </div>
-  <label class="height-control" for="activity-height">
-    활동 높이 <span aria-hidden="true">위</span>
-    <input id="activity-height" type="range" min="0" max="100" value="100" aria-valuetext="맨 아래">
-    <span aria-hidden="true">아래</span>
-  </label>
 </main>
 <span class="picture ghost" id="ghost" aria-hidden="true" hidden></span>
 <script>
@@ -86,11 +83,11 @@ const games = {
       ['파란 경찰차', 'blue'], ['노란 바나나', 'yellow'], ['빨간 구두', 'red']
     ],
     targets: [
-      ['red', '빨간색 객차', [22.6,46,24,25], '#d43c48'],
-      ['blue', '파란색 객차', [48.4,46,24,25], '#256bc3'],
-      ['yellow', '노란색 객차', [74.2,46,24,25], '#e5ac16']
+      ['red', '빨간색 객차', [22.6,46,24,25]],
+      ['blue', '파란색 객차', [48.4,46,24,25]],
+      ['yellow', '노란색 객차', [74.2,46,24,25]]
     ],
-    instruction: '사물을 같은 색 객차 가까이 끌어 놓아요. 사물과 아래쪽 객차 버튼을 차례로 눌러도 돼요.',
+    instruction: '사물을 같은 색 객차 가까이 끌어 놓아요. 사물과 객차 그림을 차례로 눌러도 돼요.',
     complete: '같은 객차에 탄 물건은 무엇이 같나요?'
   },
   room: {
@@ -154,9 +151,7 @@ sceneImage.alt = game.alt;
 document.body.style.setProperty('--sprite', `url("${game.sprite}")`);
 document.body.style.setProperty('--sprite-size', `${game.columns * 100}% 300%`);
 document.body.style.setProperty('--card-count', objects.length);
-document.body.style.setProperty('--target-count', game.targets.length);
-const quickTargets = document.getElementById('quick-targets');
-const destinations = game.targets.map(([key, name, bounds, accent]) => {
+const destinations = game.targets.map(([key, name, bounds]) => {
   const zone = document.createElement('button');
   zone.type = 'button';
   zone.className = 'wagon';
@@ -169,15 +164,7 @@ const destinations = game.targets.map(([key, name, bounds, accent]) => {
   ['left', 'top', 'width', 'height'].forEach((prop, index) => zone.style.setProperty('--' + prop, bounds[index] + '%'));
   scene.append(zone);
 
-  const quick = document.createElement('button');
-  quick.type = 'button';
-  quick.className = 'quick-target';
-  quick.dataset.destination = key;
-  quick.setAttribute('aria-label', '아래쪽 ' + name + '에 놓기');
-  quick.textContent = name;
-  if (accent) quick.style.setProperty('--target-accent', accent);
-  quickTargets.append(quick);
-  return { key, zone, quick };
+  return { key, zone };
 });
 const cards = document.getElementById('cards');
 const status = document.getElementById('status');
@@ -186,7 +173,7 @@ const ghost = document.getElementById('ghost');
 const reset = document.getElementById('reset');
 const height = document.getElementById('activity-height');
 const activitySpace = document.getElementById('activity-space');
-const heightStorageKey = 'playground-color-train-board-height';
+const heightStorageKey = 'playground-color-train-board-low-height';
 
 function positionActivity() {
   const lower = Number(height.value);
@@ -262,7 +249,7 @@ function place(destination) {
     return;
   }
   const card = selected;
-  const restoreFocus = [card, destination.zone, destination.quick].includes(document.activeElement);
+  const restoreFocus = [card, destination.zone].includes(document.activeElement);
   const picture = card.firstElementChild.cloneNode();
   const layout = game.placement?.[destination.key];
   if (layout) {
@@ -288,7 +275,6 @@ function clearDrag() {
   drag = undefined;
   ghost.hidden = true;
   hovered?.zone.classList.remove('over');
-  hovered?.quick.classList.remove('over');
   hovered = undefined;
 }
 
@@ -333,7 +319,7 @@ for (const index of game.order ?? objects.keys()) {
   card.addEventListener('click', event => {
     if (suppressClick && event.detail !== 0) return;
     select(card);
-    status.textContent = '알맞은 자리를 누르거나 아래쪽 버튼을 골라요.';
+    status.textContent = '그림에서 알맞은 자리를 눌러요.';
   });
   card.addEventListener('pointerdown', event => {
     if (drag || !event.isPrimary || event.button !== 0) return;
@@ -351,10 +337,8 @@ for (const index of game.order ?? objects.keys()) {
     ghost.style.left = event.clientX + 'px';
     ghost.style.top = event.clientY + 'px';
     hovered?.zone.classList.remove('over');
-    hovered?.quick.classList.remove('over');
     hovered = destinationAt(event.clientX, event.clientY);
     hovered?.zone.classList.add('over');
-    hovered?.quick.classList.add('over');
   });
   card.addEventListener('pointerup', event => {
     if (drag?.id !== event.pointerId) return;
@@ -365,13 +349,12 @@ for (const index of game.order ?? objects.keys()) {
     suppressClick = true;
     setTimeout(() => { suppressClick = false; }, 0);
     if (target) place(target);
-    else status.textContent = '정리할 자리 가까이에 놓거나 아래쪽 버튼을 눌러요.';
+    else status.textContent = '그림에서 정리할 자리 가까이에 놓아 봐요.';
   });
   card.addEventListener('lostpointercapture', clearDrag);
 }
 for (const destination of destinations) {
   destination.zone.addEventListener('click', () => place(destination));
-  destination.quick.addEventListener('click', () => place(destination));
 }
 if (game.dropColumns) {
   sceneImage.addEventListener('click', event => {
