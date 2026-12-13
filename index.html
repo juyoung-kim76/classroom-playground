@@ -388,6 +388,16 @@ const BUILTINS = [
   "kind": "material"
  },
  {
+  "id": "count-back-sheet",
+  "title": "수를 거꾸로 세는 활동지",
+  "detail": "큰 수부터 1씩 줄여 세기 · 빈칸 문제와 A4 인쇄",
+  "subject": "math",
+  "icon": "order",
+  "path": "activities/number_order_sheet.html?direction=descending",
+  "unit": "순서 짓기",
+  "kind": "material"
+ },
+ {
   "id": "daynight-alt",
   "title": "낮과 밤 · 다른 그림",
   "detail": "예전 그림 버전",
@@ -422,7 +432,7 @@ const BUILTINS = [
 ];
 const $=id=>document.getElementById(id);
 const subjectName=s=>s==='math'?'수학':'즐생';
-const icons={'color-train-worksheet':'🚂',classification:'🧺',patterns:'🔶','sound-patterns':'🎵','pattern-song':'▶️','pattern-train':'🚂','pattern-worksheet':'🖨️','pattern-books':'📚','pattern-lesson':'📋',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','daynight-alt':'🌙','leaf-boat':'🍃','summer-forest':'🌳'};
+const icons={'color-train-worksheet':'🚂',classification:'🧺',patterns:'🔶','sound-patterns':'🎵','pattern-song':'▶️','pattern-train':'🚂','pattern-worksheet':'🖨️','pattern-books':'📚','pattern-lesson':'📋',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','count-back-sheet':'🔢','daynight-alt':'🌙','leaf-boat':'🍃','summer-forest':'🌳'};
 const allowedExt=new Set(['html','htm','pdf','png','jpg','jpeg','webp','gif','svg','mp4','webm','mp3','wav','ogg','txt','ppt','pptx','doc','docx','xls','xlsx']);
 const extOf=name=>name.split('.').pop().toLowerCase();
 const emojiFor = name => ({pdf:'📄',html:'🎮',htm:'🎮',png:'🖼️',jpg:'🖼️',jpeg:'🖼️',webp:'🖼️',gif:'🖼️',svg:'🖼️',mp4:'🎬',webm:'🎬',mp3:'🎵',wav:'🎵',ogg:'🎵',ppt:'📊',pptx:'📊',doc:'📝',docx:'📝',xls:'📊',xlsx:'📊',txt:'📃'})[extOf(name)]||'📁';
@@ -777,7 +787,7 @@ $('fullBtn').addEventListener('click',()=>{if(document.fullscreenElement)documen
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement&&!$('viewer').classList.contains('hide'))closeViewer()});
 window.addEventListener('online',()=>syncShared(false));window.addEventListener('offline',()=>status('인터넷 없음 · 저장된 자료 사용',true));
 useSavedShared();setTab(new URLSearchParams(location.search).get('tab') === 'my' ? 'my' : 'math');loadPersonal();
-fetch('./activities.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.activities))base=data.activities.filter(x=>['math','joy'].includes(x.subject)&&(/^activities\/[A-Za-z0-9_-]+\.(?:html|pdf)$/.test(x.path)||x.path==='activities/patterns.html?theme=train'||x.path==='activities/pattern_song.html?video=animation'||x.path==='activities/sound_patterns.html?demo=clap'||x.path==='activities/pattern_song.html?video=classification'||/^activities\/color_train_board\.html\?game=(room|wardrobe)$/.test(x.path)));render()}).catch(()=>{});
+fetch('./activities.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.activities))base=data.activities.filter(x=>['math','joy'].includes(x.subject)&&(/^activities\/[A-Za-z0-9_-]+\.(?:html|pdf)$/.test(x.path)||x.path==='activities/patterns.html?theme=train'||x.path==='activities/number_order_sheet.html?direction=descending'||x.path==='activities/pattern_song.html?video=animation'||x.path==='activities/sound_patterns.html?demo=clap'||x.path==='activities/pattern_song.html?video=classification'||/^activities\/color_train_board\.html\?game=(room|wardrobe)$/.test(x.path)));render()}).catch(()=>{});
 syncShared();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>

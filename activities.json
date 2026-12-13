@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-09.10",
+  "version": "2026-12-13.1",
   "activities": [
     {
       "id": "classification",
@@ -289,6 +289,16 @@
       "subject": "math",
       "icon": "order",
       "path": "activities/number_order_sheet.html",
+      "unit": "순서 짓기",
+      "kind": "material"
+    },
+    {
+      "id": "count-back-sheet",
+      "title": "수를 거꾸로 세는 활동지",
+      "detail": "큰 수부터 1씩 줄여 세기 · 빈칸 문제와 A4 인쇄",
+      "subject": "math",
+      "icon": "order",
+      "path": "activities/number_order_sheet.html?direction=descending",
       "unit": "순서 짓기",
       "kind": "material"
     },
