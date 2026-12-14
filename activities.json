@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-13.1",
+  "version": "2026-12-14.1",
   "activities": [
     {
       "id": "classification",
@@ -210,6 +210,16 @@
       "path": "activities/pattern_worksheet.html",
       "unit": "규칙 따라 하기",
       "kind": "material"
+    },
+    {
+      "id": "stamp-pattern-practice",
+      "title": "색도장 규칙 연습",
+      "detail": "무작위 색 카드로 반복 규칙을 연습하는 전자칠판 활동",
+      "subject": "math",
+      "icon": "patterns",
+      "path": "activities/patterns.html?theme=stamps",
+      "unit": "규칙 따라 하기",
+      "kind": "game"
     },
     {
       "id": "compare",

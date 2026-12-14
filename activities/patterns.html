@@ -343,6 +343,7 @@ body.train { background: #eaf3ee; }
 .train .brand-mark { display: block; font-size: 1.4rem; line-height: 1; }
 .train .brand-mark i { display: none; }
 .train .label { word-break: keep-all; }
+.stamp-practice .symbol.swatch { border-radius: 50%; }
 </style>
 </head>
 <body>
@@ -407,9 +408,12 @@ body.train { background: #eaf3ee; }
   <label><input id="marks" type="checkbox"> 색 카드에 구분 무늬 추가</label>
   <button class="primary" type="button" id="close-guide">닫기</button>
 </dialog>
+<script src="stamp_palette.js"></script>
 <script>
 const byId = id => document.getElementById(id);
-const trainMode = new URLSearchParams(location.search).get('theme') === 'train';
+const activityTheme = new URLSearchParams(location.search).get('theme');
+const trainMode = activityTheme === 'train';
+const stampMode = activityTheme === 'stamps';
 const trainCatalogs = {
   colors: ['빨강', '파랑', '노랑', '초록'],
   animals: ['토끼', '곰', '고양이', '개구리']
@@ -446,7 +450,20 @@ const themes = {
     { label: '초록', color: '#388453', mark: 'repeating-linear-gradient(90deg, transparent 0 6px, #fff9 6px 9px)' }
   ]
 };
-const rules = [[[0, 1]], [[0, 0, 1], [0, 1, 1]], [[0, 1, 2]]];
+const rules = stampMode ? [[[0, 1]], [[0, 0, 1]], [[0, 1, 1]], [[0, 1, 2]]]
+  : [[[0, 1]], [[0, 0, 1], [0, 1, 1]], [[0, 1, 2]]];
+const stampMarks = [
+  'repeating-linear-gradient(45deg, transparent 0 6px, #46350099 6px 8px)',
+  'radial-gradient(circle, #fffc 1.5px, transparent 2px) 0 0 / 8px 8px',
+  'repeating-linear-gradient(0deg, transparent 0 6px, #fff9 6px 9px)',
+  'repeating-linear-gradient(90deg, transparent 0 6px, #fff9 6px 9px)',
+  'repeating-linear-gradient(-45deg, transparent 0 6px, #65344b99 6px 8px)',
+  'radial-gradient(circle, transparent 2px, #fff9 2.5px 3.5px, transparent 4px) 0 0 / 10px 10px'
+];
+const stampTiles = new Map(stampMode ? stampPalette.map((color, index) => [
+  color, { label: color.name, color: color.fill, mark: stampMarks[index] }
+]) : []);
+let stampColors = stampMode ? randomStampColors() : [];
 const modes = {
   model: '왼쪽부터 차례대로 읽어요',
   next: '다음에 올 카드를 빈칸에 끌어 놓아요',
@@ -455,7 +472,7 @@ const modes = {
   make: '첫 반복 묶음을 만들어요'
 };
 const totalUnits = 3;
-const state = { nextSeat: 0, mode: 'model', example: 0, hint: false, solved: false, picks: [], placedUnits: 1, message: '' };
+const state = { nextSeat: 0, mode: stampMode ? 'gap' : 'model', example: 0, hint: false, solved: false, picks: [], placedUnits: 1, message: '' };
 const theme = byId('theme');
 const trainPattern = byId('train-pattern');
 const level = byId('level');
@@ -472,7 +489,7 @@ const modeButtons = document.querySelectorAll('[data-mode]');
 const guide = byId('guide');
 const activitySpace = byId('activity-space');
 const heightHandle = byId('height-handle');
-const heightStorageKey = trainMode ? 'playground-pattern-train-large-height' : 'playground-patterns-large-height';
+const heightStorageKey = stampMode ? 'playground-stamp-pattern-height' : trainMode ? 'playground-pattern-train-large-height' : 'playground-patterns-large-height';
 if (trainMode) {
   document.body.classList.add('train');
   document.title = '동물 규칙 기차 · 우리 반 학습 놀이터';
@@ -494,12 +511,26 @@ if (trainMode) {
   guideItems[2].textContent = 'AB 규칙이 익숙해지면 AAB·ABB 또는 ABC에 도전해요. 한 학생이 앞의 묶음을 읽고, 다른 학생이 다음 동물을 태운 뒤 역할을 바꿔요.';
 }
 
+if (stampMode) {
+  document.body.classList.add('stamp-practice');
+  document.title = '색도장 규칙 연습 · 우리 반 학습 놀이터';
+  document.querySelector('h1').textContent = '색도장 규칙 연습';
+  theme.closest('label').hidden = true;
+  level.replaceChildren(...['AB', 'AAB', 'ABB', 'ABC'].map((name, index) => new Option(name, index)));
+  const guideItems = guide.querySelectorAll('li');
+  guideItems[0].textContent = '색도장 활동지와 같은 색을 화면에서 연습해요. 같은 순서의 묶음을 왼쪽부터 짚어 보세요.';
+  guideItems[2].textContent = '정답을 확인하고 다음 문제를 누르면 색 조합이 바뀌어요. AB가 익숙해지면 AAB, ABB, ABC를 골라 반복해 보세요.';
+}
+
 function lesson() {
-  const catalog = trainMode ? trainCatalogs[trainPattern.value] : themes[theme.value];
+  const stampCatalog = stampMode
+    ? [...stampColors, ...stampPalette.filter(color => !stampColors.includes(color))].map(color => stampTiles.get(color))
+    : null;
+  const catalog = stampCatalog ?? (trainMode ? trainCatalogs[trainPattern.value] : themes[theme.value]);
   const templates = rules[Number(level.value)];
   const template = templates[state.example % templates.length];
   const kinds = [...new Set(template)].length;
-  const offset = Math.floor(state.example / templates.length);
+  const offset = stampMode ? 0 : Math.floor(state.example / templates.length);
   const pool = Array.from({ length: kinds }, (_, index) => catalog[(offset + index) % catalog.length]);
   return { catalog, pool, unit: template.map(index => pool[index]), template };
 }
@@ -727,7 +758,7 @@ function render() {
   advance.hidden = (creating && !hasCreatedUnit) || (completingCarriage && !state.solved);
   advance.textContent = canRepeat ? '반복해서 놓기'
     : creating ? '다른 규칙 만들기' : modeling ? '다른 예 보기'
-    : state.solved ? '다음 문제' : '다른 문제 보기';
+    : state.solved ? '다음 문제' : stampMode ? '다른 색으로 연습' : '다른 문제 보기';
 
   if (creating && trainMode) {
     const position = state.picks.length;
@@ -822,6 +853,10 @@ function render() {
 }
 
 function restart(example = 0) {
+  if (stampMode && example !== state.example) {
+    const kinds = new Set(rules[Number(level.value)][0]).size;
+    stampColors = randomStampColors(stampColors.slice(0, kinds));
+  }
   Object.assign(state, { example, nextSeat: 0, hint: false, solved: false, picks: [], placedUnits: 1, message: '' });
   render();
 }
