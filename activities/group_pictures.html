@@ -30,7 +30,8 @@
   .actions button:disabled { opacity: .5; cursor: default; }
   :focus-visible { outline: 3px solid #a04719; outline-offset: 3px; }
   #feedback { min-height: 1.5em; margin: 9px 0; font-weight: 750; }
-  #hint-text { margin: 4px 0 8px; color: #784417; }
+  .card.hinted { background: #deefff; }
+  .card.hinted[aria-pressed="false"] { border: 3px dashed #2d68a0; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -40,7 +41,6 @@
   <h2 id="prompt" tabindex="-1">같은 종류의 그림 3개를 골라요</h2>
   <div id="cards" class="cards" role="group" aria-label="그림 보기"></div>
   <p id="feedback" role="status"></p>
-  <p id="hint-text" role="status" hidden></p>
   <div class="actions">
     <button type="button" id="hint" aria-pressed="false">힌트 보기</button>
     <button type="button" id="check" class="primary" disabled>정답 확인</button>
@@ -51,7 +51,7 @@
 const groups = [
   { name: '과일', items: ['사과', '바나나', '포도', '오렌지'] },
   { name: '옷', items: ['티셔츠', '바지', '양말', '외투'] },
-  { name: '문구', items: ['연필', '지우개', '자', '가위'] },
+  { name: '학용품', items: ['연필', '딱풀', '색연필', '가위'] },
   { name: '악기', items: ['핸드벨', '소고', '우드블록', '탬버린'] }
 ].map((group, row) => ({
   name: group.name,
@@ -62,7 +62,6 @@ const check = document.getElementById('check');
 const hint = document.getElementById('hint');
 const next = document.getElementById('next');
 const feedback = document.getElementById('feedback');
-const hintText = document.getElementById('hint-text');
 const selected = new Set();
 let rounds = [];
 let current;
@@ -90,8 +89,12 @@ function renderSelection() {
 function updateHint(show) {
   hint.setAttribute('aria-pressed', String(show));
   hint.textContent = show ? '힌트 숨기기' : '힌트 보기';
-  hintText.hidden = !show;
-  hintText.textContent = show ? `‘${current.name}’에 속하는 그림을 찾아요.` : '';
+  for (const button of cards.children) {
+    const highlighted = show && current.items.includes(button.item);
+    button.classList.toggle('hinted', highlighted);
+    if (highlighted) button.setAttribute('aria-description', '힌트로 표시된 그림');
+    else button.removeAttribute('aria-description');
+  }
 }
 
 function startRound() {
