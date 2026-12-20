@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-14.1",
+  "version": "2026-12-14.2",
   "activities": [
     {
       "id": "classification",
@@ -20,6 +20,16 @@
       "path": "activities/color_train_worksheet.html",
       "unit": "분류 경험하기",
       "kind": "material"
+    },
+    {
+      "id": "group-pictures",
+      "title": "같은 종류를 찾아요",
+      "detail": "네 그림 중 같은 종류 세 개를 고르는 전자칠판 놀이",
+      "subject": "math",
+      "icon": "classification",
+      "path": "activities/group_pictures.html",
+      "unit": "분류 경험하기",
+      "kind": "game"
     },
     {
       "id": "classification-video",

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 종류를 찾아요 · 우리 반 학습 놀이터</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { font-family: system-ui, sans-serif; color: #183c35; background: #eaf2ec; }
+  body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; }
+  header { background: #fffef9; border-bottom: 1px solid #b8cec0; padding: 10px max(12px, calc((100% - 920px) / 2)); }
+  h1 { font-size: clamp(1.35rem, 3.5vw, 2rem); margin: 0; }
+  main { width: min(900px, calc(100% - 24px)); margin: auto auto 12px; background: #fffef9;
+    border: 1px solid #b8cec0; border-radius: 20px; padding: clamp(10px, 2vw, 22px); text-align: center; }
+  h2 { font-size: clamp(1.1rem, 2.6vw, 1.55rem); margin: 0 0 12px; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 650px; gap: 10px; margin: auto; }
+  button { font: inherit; color: inherit; cursor: pointer; font-weight: 750; touch-action: manipulation; }
+  .card { position: relative; display: grid; place-items: center; width: 100%; padding: 5px; background: white;
+    border: 3px solid #b2c9bc; border-radius: 14px; }
+  .picture { display: block; width: min(100%, clamp(72px, 18vh, 158px)); aspect-ratio: 1;
+    background: url("group-pictures.webp") var(--position) / 400% 400% no-repeat; }
+  .card[aria-pressed="true"] { border-color: #9c4e13; box-shadow: inset 0 0 0 2px #d59552; background: #fff3dd; }
+  .card[aria-pressed="true"]::after { content: "✓"; position: absolute; top: 3px; right: 8px; color: #854211; font-size: 1.3rem; }
+  .card.correct { border-color: #246848; background: #e9f5eb; box-shadow: inset 0 0 0 2px #79ac88; }
+  .card.correct::after { color: #246848; }
+  .picture { mix-blend-mode: multiply; }
+  .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+  .actions button { min-height: 44px; padding: 6px 14px; border: 1px solid #9cb8ab; border-radius: 10px; background: white; }
+  .actions .primary { background: #225846; border-color: #225846; color: white; }
+  .actions button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 3px solid #a04719; outline-offset: 3px; }
+  #feedback { min-height: 1.5em; margin: 9px 0; font-weight: 750; }
+  #hint-text { margin: 4px 0 8px; color: #784417; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header><h1>같은 종류를 찾아요</h1></header>
+<main aria-labelledby="prompt">
+  <h2 id="prompt" tabindex="-1">같은 종류의 그림 3개를 골라요</h2>
+  <div id="cards" class="cards" role="group" aria-label="그림 보기"></div>
+  <p id="feedback" role="status"></p>
+  <p id="hint-text" role="status" hidden></p>
+  <div class="actions">
+    <button type="button" id="hint" aria-pressed="false">힌트 보기</button>
+    <button type="button" id="check" class="primary" disabled>정답 확인</button>
+    <button type="button" id="next">다음 문제</button>
+  </div>
+</main>
+<script>
+const groups = [
+  { name: '과일', items: ['사과', '바나나', '포도', '오렌지'] },
+  { name: '옷', items: ['티셔츠', '바지', '양말', '외투'] },
+  { name: '문구', items: ['연필', '지우개', '자', '가위'] },
+  { name: '악기', items: ['핸드벨', '소고', '우드블록', '탬버린'] }
+].map((group, row) => ({
+  name: group.name,
+  items: group.items.map((name, column) => ({ name, row, column }))
+}));
+const cards = document.getElementById('cards');
+const check = document.getElementById('check');
+const hint = document.getElementById('hint');
+const next = document.getElementById('next');
+const feedback = document.getElementById('feedback');
+const hintText = document.getElementById('hint-text');
+const selected = new Set();
+let rounds = [];
+let current;
+let finished = false;
+
+function shuffled(items) {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index--) {
+    const swap = Math.floor(Math.random() * (index + 1));
+    [result[index], result[swap]] = [result[swap], result[index]];
+  }
+  return result;
+}
+
+function renderSelection() {
+  for (const button of cards.children) {
+    const chosen = selected.has(button.item);
+    button.setAttribute('aria-pressed', String(chosen));
+    button.classList.toggle('correct', finished && chosen);
+    button.disabled = finished;
+  }
+  check.disabled = finished || selected.size !== 3;
+}
+
+function updateHint(show) {
+  hint.setAttribute('aria-pressed', String(show));
+  hint.textContent = show ? '힌트 숨기기' : '힌트 보기';
+  hintText.hidden = !show;
+  hintText.textContent = show ? `‘${current.name}’에 속하는 그림을 찾아요.` : '';
+}
+
+function startRound() {
+  if (!rounds.length) rounds = shuffled(groups.filter(group => group !== current)).concat(current ? [current] : []);
+  current = rounds.shift();
+  selected.clear();
+  finished = false;
+  const otherItems = groups.filter(group => group !== current).flatMap(group => group.items);
+  const choices = shuffled([...shuffled(current.items).slice(0, 3), shuffled(otherItems)[0]]);
+  cards.replaceChildren(...choices.map(item => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'card';
+    button.item = item;
+    button.setAttribute('aria-label', item.name);
+    const picture = document.createElement('span');
+    picture.className = 'picture';
+    picture.setAttribute('aria-hidden', 'true');
+    picture.style.setProperty('--position', `${item.column * 100 / 3}% ${item.row * 100 / 3}%`);
+    button.append(picture);
+    button.addEventListener('click', () => {
+      if (selected.has(item)) selected.delete(item);
+      else if (selected.size < 3) selected.add(item);
+      else {
+        feedback.textContent = '고른 그림을 한 번 더 누르면 선택을 바꿀 수 있어요.';
+        return;
+      }
+      feedback.textContent = `${selected.size} / 3개 골랐어요.`;
+      renderSelection();
+    });
+    return button;
+  }));
+  hint.disabled = false;
+  updateHint(false);
+  feedback.textContent = '0 / 3개 골랐어요.';
+  renderSelection();
+}
+
+hint.addEventListener('click', () => updateHint(hint.getAttribute('aria-pressed') !== 'true'));
+check.addEventListener('click', () => {
+  finished = [...selected].every(item => current.items.includes(item));
+  if (finished) {
+    feedback.textContent = `맞았어요! 세 그림의 종류는 ‘${current.name}’입니다.`;
+    hint.disabled = true;
+    updateHint(false);
+    renderSelection();
+    next.focus();
+  } else {
+    feedback.textContent = '다른 종류의 그림이 섞여 있어요. 선택을 바꿔 다시 확인해요.';
+  }
+});
+next.addEventListener('click', () => {
+  startRound();
+  document.getElementById('prompt').focus();
+});
+startRound();
+</script>
+</body>
+</html>
