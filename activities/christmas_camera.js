@@ -1,6 +1,7 @@
 const get = id => document.getElementById(id);
 const video = get('video');
 const canvas = get('view');
+const stage = canvas.closest('.stage');
 const context = canvas.getContext('2d');
 const start = get('start');
 const stop = get('stop');
@@ -91,7 +92,6 @@ function facePose(points) {
     head: forehead,
     jaw: chin,
     nose: point(4),
-    radius: Math.max(width, height)
   };
 }
 
@@ -136,8 +136,10 @@ function stopCamera(message) {
   camera?.getTracks().forEach(track => track.stop());
   camera = null;
   video.srcObject = null;
+  video.hidden = true;
   pose = null;
   canvas.hidden = true;
+  stage.classList.remove('tracking', 'drop-ready');
   get('placeholder').hidden = false;
   start.disabled = false;
   stop.disabled = true;
@@ -153,6 +155,10 @@ function trackFace(detector, runningVersion) {
     if (video.readyState >= 2 && lastFrame !== video.currentTime) {
       lastFrame = video.currentTime;
       try {
+        if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+        }
         const [face] = detector.detectForVideo(video, now).faceLandmarks;
         pose = face ? facePose(face) : null;
         drawFrame();
@@ -163,7 +169,8 @@ function trackFace(detector, runningVersion) {
       if (Boolean(pose) !== faceWasVisible) {
         faceWasVisible = Boolean(pose);
         capture.disabled = !pose;
-        status.textContent = pose ? '소품을 고르고 사진을 찍어요.' : '얼굴이 화면에 보이도록 맞춰요.';
+        status.textContent = pose ? '얼굴을 찾았어요. 소품을 고르거나 사진을 찍어요.'
+          : '얼굴이 화면에 보이도록 맞춰요. 고른 소품은 얼굴을 찾으면 붙어요.';
       }
     }
     animation = requestAnimationFrame(frame);
@@ -171,7 +178,28 @@ function trackFace(detector, runningVersion) {
   animation = requestAnimationFrame(frame);
 }
 
-start.addEventListener('click', async () => {
+function isTouchClick(event) {
+  return event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents;
+}
+
+function bindCameraButton(button, activate) {
+  let touchStart;
+  button.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch' && event.isPrimary) touchStart = event;
+  });
+  button.addEventListener('pointercancel', () => { touchStart = null; });
+  button.addEventListener('pointerup', event => {
+    if (touchStart?.pointerId !== event.pointerId) return;
+    const distance = Math.hypot(event.clientX - touchStart.clientX, event.clientY - touchStart.clientY);
+    touchStart = null;
+    if (distance < 12 && !button.disabled) activate();
+  });
+  button.addEventListener('click', event => {
+    if (!isTouchClick(event)) activate();
+  });
+}
+
+bindCameraButton(start, async () => {
   if (!navigator.mediaDevices?.getUserMedia) {
     status.textContent = '카메라를 사용하려면 HTTPS 주소에서 활동을 열어요.';
     return;
@@ -196,6 +224,8 @@ start.addEventListener('click', async () => {
       }, { once: true });
     }
     video.srcObject = stream;
+    video.hidden = false;
+    get('placeholder').hidden = true;
     await video.play();
     if (version !== runningVersion) return;
     status.textContent = '얼굴 추적을 준비하고 있어요.';
@@ -204,7 +234,7 @@ start.addEventListener('click', async () => {
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     canvas.hidden = false;
-    get('placeholder').hidden = true;
+    stage.classList.add('tracking');
     trackFace(detector, runningVersion);
   } catch (error) {
     if (version !== runningVersion) return;
@@ -214,13 +244,25 @@ start.addEventListener('click', async () => {
     stopCamera(message);
   }
 });
-stop.addEventListener('click', () => stopCamera('카메라를 껐어요.'));
+bindCameraButton(stop, () => stopCamera('카메라를 껐어요.'));
 
-function toggleProp(button) {
+function selectProp(button, selected) {
   const id = button.dataset.prop;
-  if (props.has(id)) props.delete(id);
-  else props.add(id);
-  button.setAttribute('aria-pressed', String(props.has(id)));
+  if (selected) props.add(id);
+  else props.delete(id);
+  button.setAttribute('aria-pressed', String(selected));
+  if (pose) drawFrame();
+  if (selected) {
+    status.textContent = pose ? '소품을 붙였어요. 얼굴을 움직여 봐요.'
+      : camera ? '소품을 골랐어요. 얼굴을 찾으면 붙어요.'
+      : '소품을 골랐어요. 카메라를 켜면 얼굴에 붙일 수 있어요.';
+  }
+}
+
+function isOverStage(event) {
+  const bounds = stage.getBoundingClientRect();
+  return event.clientX >= bounds.left && event.clientX <= bounds.right
+    && event.clientY >= bounds.top && event.clientY <= bounds.bottom;
 }
 
 for (const button of propButtons) {
@@ -231,9 +273,10 @@ for (const button of propButtons) {
     origin = null;
     ghost?.remove();
     ghost = null;
+    stage.classList.remove('drop-ready');
   }
   button.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
     dragged = false;
     origin = { x: event.clientX, y: event.clientY, id: event.pointerId };
     button.setPointerCapture(event.pointerId);
@@ -251,30 +294,32 @@ for (const button of propButtons) {
     if (!ghost) return;
     ghost.style.left = event.clientX + 'px';
     ghost.style.top = event.clientY + 'px';
+    stage.classList.toggle('drop-ready', isOverStage(event));
   });
   button.addEventListener('pointerup', event => {
     if (origin?.id !== event.pointerId) return;
     clearDrag();
-    if (!dragged) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = (event.clientX - rect.left) * canvas.width / rect.width;
-    const y = (event.clientY - rect.top) * canvas.height / rect.height;
-    if (pose && document.elementFromPoint(event.clientX, event.clientY) === canvas
-      && Math.hypot(x - pose.nose.x, y - pose.nose.y) < pose.radius) {
-      props.add(button.dataset.prop);
-      button.setAttribute('aria-pressed', 'true');
+    if (!dragged) {
+      if (event.pointerType === 'touch' && button.contains(document.elementFromPoint(event.clientX, event.clientY))) {
+        selectProp(button, !props.has(button.dataset.prop));
+      }
+      return;
+    }
+    if (isOverStage(event)) {
+      selectProp(button, true);
     } else {
-      status.textContent = '카메라에 얼굴을 맞추고 얼굴 위에 소품을 놓아요.';
+      status.textContent = '소품을 카메라 화면 안에 놓아요.';
     }
   });
   button.addEventListener('lostpointercapture', clearDrag);
+  button.addEventListener('keydown', () => { dragged = false; });
   button.addEventListener('click', event => {
-    if (!dragged || event.detail === 0) toggleProp(button);
+    if (!dragged && !isTouchClick(event)) selectProp(button, !props.has(button.dataset.prop));
     dragged = false;
   });
 }
 
-capture.addEventListener('click', () => {
+bindCameraButton(capture, () => {
   if (!pose) return;
   drawFrame();
   canvas.toBlob(blob => {
