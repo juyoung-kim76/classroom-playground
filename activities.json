@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-14.2",
+  "version": "2026-12-14.3",
   "activities": [
     {
       "id": "classification",
@@ -330,6 +330,16 @@
       "icon": "moon",
       "path": "activities/daynight_illustrated.html",
       "unit": "시간 경험하기",
+      "kind": "game"
+    },
+    {
+      "id": "christmas-camera",
+      "title": "크리스마스 셀프카메라",
+      "detail": "산타와 루돌프 소품을 얼굴에 붙이고 사진 찍기",
+      "subject": "joy",
+      "icon": "christmas-camera",
+      "path": "activities/christmas_camera.html",
+      "unit": "겨울과 생활",
       "kind": "game"
     },
     {
