@@ -3,6 +3,8 @@ const video = get('video');
 const canvas = get('view');
 const stage = canvas.closest('.stage');
 const context = canvas.getContext('2d');
+const cameraFrame = document.createElement('canvas');
+const frameContext = cameraFrame.getContext('2d', { alpha: false });
 const start = get('start');
 const stop = get('stop');
 const capture = get('capture');
@@ -75,13 +77,13 @@ const accessories = [
 ];
 
 function facePose(points) {
-  const point = index => ({ x: (1 - points[index].x) * canvas.width, y: points[index].y * canvas.height });
-  const leftEye = point(263);
-  const rightEye = point(33);
+  const point = index => ({ x: points[index].x * canvas.width, y: points[index].y * canvas.height });
+  const leftEye = point(33);
+  const rightEye = point(263);
   const forehead = point(10);
   const chin = point(152);
-  const leftSide = point(454);
-  const rightSide = point(234);
+  const leftSide = point(234);
+  const rightSide = point(454);
   const angle = Math.atan2(rightEye.y - leftEye.y, rightEye.x - leftEye.x);
   const width = Math.hypot(rightSide.x - leftSide.x, rightSide.y - leftSide.y);
   const height = Math.hypot(chin.x - forehead.x, chin.y - forehead.y);
@@ -96,9 +98,7 @@ function facePose(points) {
 }
 
 function drawFrame() {
-  context.setTransform(-1, 0, 0, 1, canvas.width, 0);
-  context.drawImage(video, 0, 0, canvas.width, canvas.height);
-  context.resetTransform();
+  context.drawImage(cameraFrame, 0, 0);
   if (!pose) return;
   for (const { id, anchor, draw } of accessories) {
     if (!props.has(id)) continue;
@@ -155,11 +155,14 @@ function trackFace(detector, runningVersion) {
     if (video.readyState >= 2 && lastFrame !== video.currentTime) {
       lastFrame = video.currentTime;
       try {
-        if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
+        if (cameraFrame.width !== video.videoWidth || cameraFrame.height !== video.videoHeight) {
+          cameraFrame.width = canvas.width = video.videoWidth;
+          cameraFrame.height = canvas.height = video.videoHeight;
         }
-        const [face] = detector.detectForVideo(video, now).faceLandmarks;
+        // Use the same mirrored pixels for inference, preview and photography.
+        frameContext.setTransform(-1, 0, 0, 1, cameraFrame.width, 0);
+        frameContext.drawImage(video, 0, 0);
+        const [face] = detector.detectForVideo(cameraFrame, now).faceLandmarks;
         pose = face ? facePose(face) : null;
         drawFrame();
       } catch {
