@@ -85,26 +85,48 @@ function drawAntlers() {
   }
 }
 
+// The left rim is drawn in local coordinates and mirrored for the right eye.
+const sunglassRim = new Path2D('M-25-13 Q-16-17-4-15 Q9-14 23-10 L22-3 Q18 1 16 9 Q12 17 0 17 Q-13 18-19 10 Q-23 4-24-5 L-26-8 Z');
+const sunglassLens = new Path2D('M-20-10 Q-13-14-3-12 Q9-11 16-8 Q20-6 17 1 Q14 11 8 13 Q0 16-10 12 Q-16 10-18 3 Q-21-4-20-10 Z');
+const sunglassBridge = new Path2D('M0-11 C.42-11 .46-7 .5-7 C.54-7 .58-11 1-11 L1-3 C.6-3 .57 0 .5 0 C.43 0 .4-3 0-3 Z');
+const sunglassHighlight = new Path2D('M-22-11 Q-10-16 10-12 L20-10');
+
 function drawSunglasses({ eyes, angle, scaleY }) {
+  const [left, right] = eyes;
+  const span = Math.hypot(right.x - left.x, right.y - left.y);
   context.save();
-  context.strokeStyle = '#171a26';
-  context.lineWidth = 5 * scaleY;
-  context.lineCap = 'round';
-  context.beginPath();
-  context.moveTo(eyes[0].x, eyes[0].y);
-  context.lineTo(eyes[1].x, eyes[1].y);
-  context.stroke();
-  for (const eye of eyes) {
+  context.translate(left.x, left.y);
+  context.rotate(angle);
+  context.scale(span, scaleY);
+  context.fillStyle = '#17191b';
+  context.fill(sunglassBridge);
+  context.restore();
+
+  for (const [index, eye] of eyes.entries()) {
     context.save();
     context.translate(eye.x, eye.y);
     context.rotate(angle);
-    context.scale(eye.width / 30, scaleY);
-    ellipse(0, 0, 22, 17, '#171a26');
-    ellipse(0, 0, 18, 13, '#34445d');
-    ellipse(-6, -5, 5, 2.5, '#8199b7');
+    context.scale((index === 0 ? 1 : -1) * eye.width / 30, scaleY);
+
+    const frame = context.createLinearGradient(0, -16, 0, 18);
+    frame.addColorStop(0, '#494b4d');
+    frame.addColorStop(0.3, '#17191b');
+    frame.addColorStop(1, '#090a0c');
+    context.fillStyle = frame;
+    context.fill(sunglassRim);
+
+    const tint = context.createLinearGradient(-15, -12, 13, 15);
+    tint.addColorStop(0, '#626973');
+    tint.addColorStop(0.38, '#454b53');
+    tint.addColorStop(1, '#292e35');
+    context.fillStyle = tint;
+    context.fill(sunglassLens);
+    context.strokeStyle = '#737679';
+    context.lineWidth = 0.9;
+    context.stroke(sunglassHighlight);
+    ellipse(-22, -7.5, 1.7, 0.9, '#d4d5d3');
     context.restore();
   }
-  context.restore();
 }
 
 const accessories = [
