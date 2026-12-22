@@ -11,3 +11,6 @@ The winter background was generated for this activity.
 
 - https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter
 - https://github.com/thepragmaticway/photo-express/blob/a67fcb96ce12d6631b1a2c5095ff8e4c96cdf208/public/models/selfie_segmenter.tflite
+
+MediaPipe Hand Landmarker float16 v1 for the aquarium, retrieved from Google.
+https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-22.2",
+  "version": "2026-12-22.3",
   "activities": [
     {
       "id": "classification",
@@ -330,6 +330,16 @@
       "icon": "moon",
       "path": "activities/daynight_illustrated.html",
       "unit": "시간 경험하기",
+      "kind": "game"
+    },
+    {
+      "id": "aquarium",
+      "title": "신비한 아쿠아리움",
+      "detail": "손끝을 따라오는 물고기를 톡 건드려 봐요",
+      "subject": "joy",
+      "icon": "aquarium",
+      "path": "activities/aquarium.html",
+      "unit": "신체 놀이",
       "kind": "game"
     },
     {

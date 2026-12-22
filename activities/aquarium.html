@@ -1,0 +1,142 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>신비한 아쿠아리움</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#073b66;color:white;font:600 16px "Malgun Gothic",sans-serif;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+header,footer{position:fixed;display:flex;align-items:center;gap:10px;left:3%;right:3%;pointer-events:none}header{top:3%;justify-content:space-between}h1{font-size:clamp(21px,3vw,40px);letter-spacing:-.065em;margin:0;text-shadow:0 3px 1px #15699c,0 5px 18px #064a75}small{display:block;font:700 10px Arial;letter-spacing:.36em;margin:0 0 3px 3px}
+nav{display:flex;gap:7px}button,select,a{pointer-events:auto;border:1px solid #ffffff77;color:inherit;background:#08365ec9;padding:12px 18px;border-radius:28px;font:inherit;cursor:pointer;text-decoration:none}button:hover{background:#145c83}#cam{background:#fff6ce;color:#124961}#cam:hover{background:white}footer{bottom:4%;justify-content:center}p{margin:0;background:#032847d9;border:1px solid #8aedff66;box-shadow:0 5px 18px #00335655;border-radius:24px;padding:12px 22px;line-height:1.5;text-align:center;word-break:keep-all;max-width:800px}aside{position:fixed;top:15%;right:3%;width:min(21vw,186px);min-width:125px}video,select{width:100%;display:block}video{transform:scaleX(-1);border-radius:18px;border:2px solid white;background:#042748}select{font-size:13px;margin-top:5px;padding:6px}a{font-size:14px} [hidden]{display:none!important}
+@media(max-width:650px){header{align-items:flex-start;gap:4px}nav{flex-direction:column}button{font-size:13px;padding:8px 11px}p{font-size:14px;padding:9px 12px}aside{top:113px}footer{flex-direction:column}}
+</style>
+<canvas aria-label="손끝이나 마우스를 움직여 물고기를 모으고 톡 건드려 보세요"></canvas>
+<header><h1><small>OCEAN FRIENDS</small>신비한 아쿠아리움</h1><nav><button id="cam">✋ 카메라 켜기</button><button id="sound">소리 켜기</button></nav></header>
+<aside hidden><video playsinline muted></video><select aria-label="카메라 선택"></select></aside>
+<footer><p role="status">손가락이나 마우스를 움직여 보세요. 물고기를 톡 누르면 달아나요!</p><a hidden href="./aquarium.html" target="_blank" rel="noopener">새 탭에서 열기</a></footer>
+<script>
+const $=s=>document.querySelector(s),canvas=$('canvas'),g=canvas.getContext('2d'),bg=document.createElement('canvas'),B=bg.getContext('2d'),msg=$('p'),video=$('video'),sel=$('select'),cam=$('#cam'),sound=$('#sound')
+const {sin,cos,PI,hypot,random}=Math,tau=2*PI,clamp=(a,b,c)=>Math.max(b,Math.min(c,a))
+let W,H,S,D,school=[],rings=[],drops=[],target=null,ctx,enabled=false,stamp=0
+function oval(q,x,y,w,h,c,r=0){q.fillStyle=c;q.beginPath();q.ellipse(x,y,w,h,r,0,tau);q.fill()}
+function fill(q,d,c){q.fillStyle=c;q.fill(new Path2D(d))}
+function stroke(q,d,c,w){q.strokeStyle=c;q.lineWidth=w;q.lineCap='round';q.stroke(new Path2D(d))}
+function gradient(q,x,y,a,b,...colors){let l=q.createLinearGradient(x,y,a,b);colors.forEach((c,i)=>l.addColorStop(i/(colors.length-1),c));return l}
+function scenery(){
+let q=B,seed=12,rand=()=>((seed=seed*16807%2147483647)/2147483647)
+q.fillStyle=gradient(q,0,0,0,H,'#64e6e8','#119ec7','#0767a3','#093c78','#072957');q.fillRect(0,0,W,H)
+for(let i=0;i<34;i++){q.save();q.translate(rand()*W*1.4,0);q.transform(1,0,-.38,1,0,0);q.fillStyle=gradient(q,0,0,0,H*.85,'#edffff20','#abffff00');q.fillRect(0,0,rand()*W*.09,H);q.restore()}
+for(let i=0;i<135;i++)oval(q,W*rand(),H*.08*rand()**3,W*rand()*.057,rand()*2,'#eaffff44',rand()*.12-.06)
+for(let i=0;i<65;i++){let x=rand()*W,y=H*(.24+rand()*.4),s=S*(.035+rand()*.04);q.fillStyle='#06568a44';oval(q,x,y,s,s*.36,q.fillStyle);fill(q,'M'+(x+s*.7)+' '+y+'l'+s*.8+' '+s*.42+'v-'+s*.84+'Z',q.fillStyle)}
+for(let i=0;i<42;i++){let x=W*rand(),s=S*(.38+rand());oval(q,x,H,s*1.45,s*(.7+rand()*1.9),gradient(q,0,H-s*2,0,H,'#136b92','#092e63'))}
+for(let i=0;i<3;i++){q.beginPath();q.moveTo(0,H);for(let x=0;x<=W+5;x+=4)q.lineTo(x,H*(.846+i*.052+.026*sin(x/W*8+i*2)));q.lineTo(W,H);q.fillStyle=['#247a9d','#42a8b7','#88d6c6'][i];q.fill()}
+for(let i=0;i<175;i++)oval(q,W*rand(),H*(.95+.05*rand()),rand()*4+1,1.4,'#116d893f')
+function coral(x,y,l,a,n,col){let u=x+sin(a)*l,v=y-cos(a)*l;stroke(q,'M'+x+' '+y+' Q'+x+' '+(y-l*.6)+' '+u+' '+v,col,l*.35);if(n>0){coral(u,v,l*.73,a*.66-.38-rand()*.6,n-1,col);coral(u,v,l*.75,a*.72+.29+rand()*.7,n-1,col)}}
+for(let side of [0,1]){q.save();if(side){q.translate(W,0);q.scale(-1,1)}
+q.translate(0,H);q.scale(S/100,S/100)
+for(let j=0;j<30;j++){q.save();q.translate(rand()*215,0);q.rotate(rand()*.9-.45);q.scale(.5+rand(),.45+rand()*1.4);fill(q,'M0 0 C-52 -67 23 -102 1 -181 C62 -123 -14 -57 15 0Z',gradient(q,0,0,0,-167,'#064469',side?'#17d2ae':'#32d9c1'));q.restore()}
+coral(170,-28,54,.16,4,side?'#ff716c':'#fb827d');coral(42,-30,72,.1,4,side?'#bc91fa':'#ffc560')
+for(let j=0;j<18;j++){let x=rand()*285,y=-rand()*54;oval(q,x,y,32+rand()*45,24+rand()*29,gradient(q,x,y-30,x,y+20,'#357491','#102854'),rand()-.5)}
+for(let i=0;i<9;i++)oval(q,78,-16,16,74,gradient(q,0,-96,0,0,'#61efba','#037e85'),(i-4)*.35)
+q.translate(224,-41);q.rotate(.32);for(let i=0;i<5;i++){q.rotate(tau/5);oval(q,0,-16,10,24,'#ff9067');oval(q,0,-27,3,3,'#ffd593')}q.restore()}
+}
+function resize(){W=innerWidth;H=innerHeight;S=Math.min(W*.095,H*.128,112);D=Math.min(devicePixelRatio,1.65)
+for(let c of [canvas,bg]){c.width=W*D;c.height=H*D;c.getContext('2d').setTransform(D,0,0,D,0,0)}
+scenery();target=null;school=Array.from({length:W<650?9:15},(_,i)=>({i,x:W*(.12+.76*((i*.618+.37)%1)),y:H*(.21+.56*((i*.373+.24)%1)),vx:(i%2?1:-1)*S,vy:0,r:S*(.39+.18*(i%4)/3),away:0,face:i%2?1:-1,phase:random()*6}))}
+const paints=[['#ffca54','#ff702a','#c43439'],['#abf8ff','#3e9cff','#3531a0'],['#fff9a4','#ffc924','#f57520'],['#ffc5df','#ff659a','#b03077'],['#99ffe2','#18ccb5','#067e99']]
+function fish(f){
+let k=f.i%5,p=paints[k],wag=sin(f.phase),a=k===2?1.23:k===1?.8:1
+g.save();g.translate(f.x,f.y);g.rotate(clamp(f.vy/(Math.abs(f.vx)+S)*f.face,-.48,.48));g.scale(f.face*f.r/50,f.r/50*a)
+g.save();g.translate(-36,0);g.rotate(.19*wag);g.scale(.9+.12*cos(f.phase),1)
+fill(g,'M3 0 Q-46 -44 -37 -19 Q-31 0 -37 19 Q-46 44 3 0',gradient(g,-40,0,0,0,k===1?'#ffe655':p[0],p[2]));g.restore()
+fill(g,'M-26 -18 Q-21 -55 18 -24 L15 -13Z',p[2]);fill(g,'M-23 13 Q-17 52 11 18Z',p[2])
+let form=new Path2D('M-48 0 C-23 -48 41 -37 49 0 C42 37 -23 48 -48 0')
+g.fillStyle=gradient(g,0,-30,0,30,...p);g.fill(form);g.save();g.clip(form)
+if(k===0||k===2){for(let x of [-29,-4,17]){let d='M'+x+' -37 q-16 38 0 74';stroke(g,d,'#592f37',14);stroke(g,d,k===0?'#fff4dc':'#293858',10)}}
+if(k===1)fill(g,'M-43 1 Q-6 -41 38 -8 Q3 -18 -16 8 Q-32 14 -43 1','#222b75')
+if(k>=3)for(let i=0;i<9;i++)oval(g,-29+9*(i%5),-15+12*(i%2),3,3,'#ffffbb99')
+oval(g,0,25,39,10,'#fff9c96b');oval(g,5,-20,21,4,'#ffffff44',.03);g.restore()
+oval(g,-5,9,15,7,p[2],-.33+.19*wag);oval(g,-4,7,13,5,p[0],-.33+.19*wag)
+oval(g,29,-5,10,11,'#fffbed');oval(g,31,-5,7,8,'#112a4b');oval(g,33,-8,2.7,2.7,'white');oval(g,26,9,6,3,'#ff9884')
+stroke(g,'M36 7 Q40 11 46 6','#562d49',2);g.restore()}
+function tone(freq){if(!enabled||!ctx)return;let o=ctx.createOscillator(),a=ctx.createGain(),t=ctx.currentTime;o.connect(a).connect(ctx.destination);o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(freq*1.8,t+.15);a.gain.value=.07;a.gain.exponentialRampToValueAtTime(.001,t+.26);o.start();o.stop(t+.27)}
+sound.onclick=()=>{ctx??=new AudioContext();ctx.resume();enabled=!enabled;sound.textContent=enabled?'소리 끄기':'소리 켜기';tone(480)}
+function ripple(x,y){rings.push({x,y,life:1});tone(360+random()*250);for(let i=0;i<8;i++)drops.push({x,y,vx:random()*160-80,vy:-45-random()*155,life:1})}
+function flee(f,x,y){let a=Math.atan2(f.y-y,f.x-x);if(hypot(f.x-x,f.y-y)<4)a=random()*tau
+f.vx=cos(a)*S*6;f.vy=sin(a)*S*4;f.away=1.55}
+function tap(x,y){ripple(x,y);for(let f of school)if(hypot(f.x-x,(f.y-y)*1.28)<f.r*1.8+14)flee(f,x,y)}
+function aim(x,y,hand=false){target={x,y,hand,until:performance.now()+(hand?350:2800)}}
+canvas.onpointermove=e=>aim(e.clientX,e.clientY)
+canvas.onpointerdown=e=>{aim(e.clientX,e.clientY);tap(e.clientX,e.clientY)}
+function update(f,t,dt){
+let x=f.x,y=f.y,i=f.i,R=f.r
+f.away=Math.max(0,f.away-dt)
+let u=f.face*S*(.58+.21*sin(t+i)),v=S*.29*sin(t*.84+i*7)
+if(target&&!f.away){let a=i*2.4+t*.32,r=S*(.94+.56*(i%4));u=(target.x+cos(a)*r-x)*1.85;v=(target.y+sin(a)*r*.8-y)*1.85
+let m=Math.max(1,hypot(u,v)/(S*2.75));u/=m;v/=m}
+for(let b of school){let dx=x-b.x,dy=y-b.y,d=hypot(dx,dy),gap=R+b.r;if(d&&d<gap){u+=dx/d*(gap-d)*3;v+=dy/d*(gap-d)*3}}
+let friction=1-Math.exp(-dt*(f.away?2.3:4.4))
+if(f.away){u=0;v=0}
+f.vx+=(u-f.vx)*friction;f.vy+=(v-f.vy)*friction
+let top=R+H*.09,btm=H*.89-R
+if(x<R*1.5&&f.vx<0||x>W-R*1.5&&f.vx>0)f.vx=Math.sign(W/2-x)*Math.max(S,Math.abs(f.vx))
+if(y<top&&f.vy<0||y>btm&&f.vy>0)f.vy=Math.sign(H/2-y)*Math.max(.5*S,Math.abs(f.vy))
+if(Math.abs(f.vx)>S*.16)f.face=Math.sign(f.vx)
+f.x=clamp(x+dt*f.vx,R,W-R);f.y=clamp(y+dt*f.vy,R,H-R);f.phase+=dt*(5+hypot(f.vx,f.vy)/S*3)
+fish(f)}
+function bubble(x,y,r){g.beginPath();g.arc(x,y,r,0,tau);g.strokeStyle='#affcff88';g.lineWidth=1.3;g.stroke();oval(g,x-r*.37,y-r*.54,r*.24,r*.12,'#ffffffbb',-.6)}
+function frame(now){
+let dt=Math.min(.055,(now-stamp)/1000),t=now/1000;stamp=now
+if(target&&target.until<now)target=null
+g.drawImage(bg,0,0,W,H)
+for(let i=0;i<86;i++){let y=H-((i*77+t*(10+i%7*6))%(H+20)),x=W*((i*.618)%1)+sin(i+t)*11;if(i%4)oval(g,x,y,i%3+1,i%3+1,'#d5ffff66');else bubble(x,y,4+i%11)}
+for(let f of school)update(f,t,dt)
+if(target){let {x,y}=target;oval(g,x,y,24+3*sin(t*5),24+3*sin(t*5),'#fffcc033');oval(g,x,y,10,10,'#ffdc68');oval(g,x-2,y-3,4,4,'white')}
+rings=rings.filter(p=>p.life>0);for(let p of rings){g.globalAlpha=p.life;bubble(p.x,p.y,8+(1-p.life)*S*1.56);p.life=Math.max(0,p.life-dt*1.7)}
+drops=drops.filter(p=>p.life>0);for(let p of drops){g.globalAlpha=p.life;p.x+=p.vx*dt;p.y+=p.vy*dt;bubble(p.x,p.y,5);p.life=Math.max(0,p.life-dt)}
+g.globalAlpha=1;requestAnimationFrame(frame)}
+resize();onresize=resize;requestAnimationFrame(frame)
+let stream,tracker,job,seq=0,timer,prev=-1,active=false,lastHand=0,lastTap=0
+function off(note='손가락이나 마우스를 움직여 보세요. 물고기를 톡 누르면 달아나요!'){
+seq++;clearTimeout(timer);active=false;prev=-1;target=null;stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;$('aside').hidden=true;cam.textContent='✋ 카메라 켜기';msg.textContent=note;$('a').hidden=true}
+function fail(e){off((({NotAllowedError:'카메라 사용을 허용한 뒤 다시 시도해 주세요.',NotReadableError:'카메라를 쓰는 다른 앱을 닫고 다시 켜 주세요.',NotFoundError:'카메라 연결을 확인해 주세요.',Timeout:'카메라 권한과 인터넷 연결을 확인해 주세요.',Model:'손 인식을 준비하지 못했어요. 인터넷 연결을 확인해 주세요.'})[e.name]||'Chrome이나 Edge에서 카메라를 다시 켜 주세요.')+' 터치로도 놀 수 있어요.');$('a').hidden=top===self}
+async function init(){
+const {HandLandmarker,FilesetResolver}=await import('./camera-assets/vision_bundle.mjs')
+return HandLandmarker.createFromOptions(await FilesetResolver.forVisionTasks('./camera-assets/wasm'),{baseOptions:{modelAssetPath:'./camera-assets/hand_landmarker.task'},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.42,minHandPresenceConfidence:.42,minTrackingConfidence:.45})}
+function follow(p,now){
+let x=W*clamp((.95-p.x)/.9,0,1),y=H*clamp((p.y-.05)/.9,0,1)
+if(target?.hand){x=target.x*.33+x*.67;y=target.y*.33+y*.67}
+aim(x,y,true)
+if(now-lastTap>300)for(let f of school)if(!f.away&&hypot(f.x-x,(f.y-y)*1.35)<f.r+6){flee(f,x,y);ripple(x,y);lastTap=now;break}
+lastHand=now;msg.textContent='검지 끝의 노란 점으로 물고기를 톡 건드려 보세요!'
+}
+function sense(id){
+if(id!==seq)return
+let now=performance.now()
+if(video.readyState>=2&&prev!==video.currentTime){prev=video.currentTime
+try{let pts=tracker.detectForVideo(video,now).landmarks[0];if(pts)follow(pts[8],now)
+else if(now-lastHand>800)msg.textContent='카메라에 손바닥을 보여 주세요. X가 보이면 카메라 선택과 보안 모드를 확인하세요.'}
+catch{tracker=job=null;return fail({name:'Model'})}}
+setTimeout(()=>sense(id),50)}
+async function start(device){
+off('카메라 사용을 허용해 주세요. 영상은 기기 안에서만 처리해요.');let id=seq;active=true;cam.textContent='카메라 끄기'
+timer=setTimeout(()=>{if(id===seq)fail({name:'Timeout'})},45000)
+try{
+let md=navigator.mediaDevices
+if(!md?.getUserMedia||document.featurePolicy?.allowsFeature('camera')===false)throw {name:'NotAllowedError'}
+let devices=async()=> (await md.enumerateDevices().catch(()=>[])).filter(d=>d.kind==='videoinput'&&d.deviceId)
+let preferred=list=>list.find(d=>/^LGE FHD Camera/i.test(d.label))?.deviceId
+let want=device||preferred(await devices());if(id!==seq)return
+let s=await md.getUserMedia({video:{width:{ideal:640},height:{ideal:480},...(want?{deviceId:{exact:want}}:{facingMode:'user'})},audio:false})
+if(id!==seq){s.getTracks().forEach(t=>t.stop());return}
+stream=s;let track=s.getVideoTracks()[0],list=await devices();if(id!==seq)return
+let current=track.getSettings().deviceId
+if(!want&&preferred(list)&&preferred(list)!==current)return start(preferred(list))
+track.onended=()=>{if(id===seq)off('카메라 연결이 끊겼어요. 터치로 계속 놀 수 있어요.')}
+sel.replaceChildren(...list.map((d,i)=>new Option(d.label||'카메라 '+(i+1),d.deviceId,false,d.deviceId===current)));sel.hidden=!list.length
+$('aside').hidden=false;video.srcObject=s;video.muted=true;await video.play();if(id!==seq)return
+msg.textContent='손 인식을 준비하고 있어요…'
+try{job??=init();tracker=await job}catch{job=null;throw {name:'Model'}}
+if(id!==seq)return
+clearTimeout(timer);msg.textContent='카메라에 손바닥을 보여 주세요.';sense(id)
+}catch(e){if(id===seq)fail(e)}}
+cam.onclick=()=>active?off():start();sel.onchange=()=>start(sel.value)
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)off()})
+window.addEventListener('pagehide',()=>off())
+</script></html>
