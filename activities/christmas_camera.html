@@ -34,6 +34,13 @@
   .photo { margin-top: 16px; display: grid; gap: 8px; justify-items: center; }
   .photo img { max-width: 100%; max-height: 50dvh; border-radius: 12px; }
   [hidden] { display: none !important; }
+  #album { width: min(92vw, 38rem); max-height: 85vh; overflow: auto; border: 1px solid #b6ceda; border-radius: 16px; padding: 20px; }
+  #album::backdrop { background: #142d4588; }
+  #album form, #album label { display: grid; gap: 8px; }
+  #album input { font: inherit; padding: 8px; }
+  #album-list button { margin: 4px; }
+  #album-preview { display: block; max-width: 100%; max-height: 40vh; margin: 12px auto; }
+  #album [hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -57,14 +64,41 @@
     <button type="button" id="start" class="primary">카메라 켜기</button>
     <button type="button" id="stop" disabled>카메라 끄기</button>
     <button type="button" id="background" aria-pressed="true">눈사람 배경</button>
+    <button type="button" id="album-open">교사용 사진함</button>
     <button type="button" id="capture" class="primary" disabled>사진 찍기</button>
   </div>
-  <p class="privacy">카메라 영상과 사진은 브라우저 안에서 처리돼요.</p>
+  <p class="privacy">카메라 영상은 기기 안에서 처리돼요. 사진함에 저장을 선택하면 해당 사진이 교사용 저장소에 올라가요.</p>
   <div class="photo" id="photo" hidden>
     <img id="snapshot" alt="촬영한 크리스마스 셀프카메라 사진">
+    <button type="button" id="album-save">사진함에 저장</button>
     <a id="save" class="save" download="크리스마스-셀프카메라.png">사진 저장</a>
   </div>
+  <dialog id="album" aria-labelledby="album-title">
+    <h2 id="album-title">교사용 사진함</h2>
+    <form id="album-login">
+      <label>교사 이메일 <input name="email" type="email" autocomplete="username" required></label>
+      <label>비밀번호 <input name="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">로그인</button>
+    </form>
+    <section id="album-gallery" hidden>
+      <div class="actions">
+        <button type="button" id="album-upload" hidden>촬영한 사진을 사진함에 저장</button>
+        <button type="button" id="album-reload">새로고침</button>
+        <button type="button" id="album-logout">로그아웃</button>
+      </div>
+      <ul id="album-list"></ul>
+      <button type="button" id="album-more" hidden>더 보기</button>
+      <img id="album-preview" alt="선택한 사진" hidden>
+      <div id="album-preview-actions" class="actions" hidden>
+        <a id="album-download" class="save">내려받기</a>
+        <button type="button" id="album-delete">삭제</button>
+      </div>
+    </section>
+    <p id="album-status" role="status"></p>
+    <form method="dialog"><button>닫기</button></form>
+  </dialog>
 </main>
 <script type="module" src="christmas_camera.js"></script>
+<script type="module" src="teacher_photo_album.js"></script>
 </body>
 </html>
