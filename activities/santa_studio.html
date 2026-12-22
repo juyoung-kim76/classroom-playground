@@ -1,0 +1,160 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>산타의 사진관</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf2df radial-gradient(#eddfc4 1px,transparent 1px) 0 0/16px 16px;font:600 16px "Malgun Gothic",sans-serif;color:#124639}header{text-align:center;padding:2.8vh 0 2vh}h1{font-size:clamp(27px,4vw,48px);letter-spacing:-.075em;margin:3px}b{color:#c33332}small{letter-spacing:.26em;font:bold 12px Georgia;color:#aa3930}main{display:grid;grid-template-columns:minmax(0,1fr) 284px;gap:26px;width:min(95vw,1240px,100vh + 310px);margin:auto;align-items:center}
+article{background:repeating-linear-gradient(45deg,#cc3734 0 13px,#fff9eb 13px 26px,#1b6352 26px 39px,#fff9eb 39px 52px);padding:10px;border-radius:24px;box-shadow:0 12px 24px #48311320;position:relative}canvas{display:block;width:100%;border:6px solid ivory;border-radius:16px}aside{display:grid;gap:12px;background:#fffdf6;padding:20px;border-radius:24px;box-shadow:0 9px 32px #613a1817}button,select{font:inherit;border:none;border-radius:13px;background:#f4ecdc;color:inherit;padding:13px 5px;width:100%;cursor:pointer}button:hover{filter:brightness(.95)}button:disabled{opacity:.48;cursor:default}select{font-size:14px;padding:9px}nav{display:flex;gap:8px}nav button{font-size:14px;border:2px solid transparent}button[aria-pressed=true]{border-color:#167357;background:#def3df}button[aria-pressed=true]:after{content:' ✓'}i{font-style:normal;font-size:26px;display:block;margin-bottom:6px}#open,#save{color:white;background:#145d4c}#snap{background:#c62f36;color:white;font-size:19px}p{font-size:14px;line-height:1.6;margin:0;word-break:keep-all}footer{text-align:center;font-size:13px;margin:18px 10px;color:#496257}output{position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:100px;text-shadow:0 3px 15px #0008}label{display:flex;align-items:center;gap:8px;font-size:14px}input{accent-color:#16604a;min-width:0;flex:1}#status{background:#fcf3dd;padding:11px;border-radius:12px}#review{display:grid;gap:12px}[hidden]{display:none!important}@media(max-width:800px){main{display:block;max-width:580px}aside{margin-top:10px;gap:8px;padding:12px}i{display:inline;font-size:17px}header{padding:10px}button{padding:10px 2px}}
+</style>
+<header><small>✦　SANTA'S PHOTO STUDIO　✦</small><h1><b>산타의</b> 사진관</h1></header>
+<main><article><canvas width="1440" height="1080"></canvas><output></output></article>
+<aside><p id="status" role="status">카메라를 켜거나 얼굴이 나온 사진을 골라 주세요.</p>
+<div id="review" hidden><button id="save">사진 저장하기 ↓</button><button id="again">다시 찍기</button></div>
+<nav><button id="open">카메라 켜기</button><button id="load">사진 열기</button></nav>
+<input type="file" hidden accept="image/*"><select hidden aria-label="카메라 선택"></select>
+<nav id="items"><button aria-pressed="true"><i>🎅</i>산타 모자</button><button aria-pressed="true"><i>🔴</i>루돌프 코</button></nav>
+<label>모자 크기<input type="range" min="70" max="145" value="100"></label>
+<label>코 크기<input type="range" min="55" max="155" value="100"></label>
+<label><input style="flex:none" type="checkbox" checked>크리스마스 액자</label>
+<button id="snap" disabled>3초 후 촬영</button><a id="direct" hidden style="color:#115141;text-align:center" target="_blank" rel="noopener" href="./santa_studio.html">새 탭에서 사진관 열기</a></aside></main>
+<footer>얼굴 한 명을 따라가요. 영상은 이 기기에서만 처리하고 사진은 저장을 눌렀을 때만 파일로 남아요.</footer>
+<video muted playsinline hidden></video>
+<script type="module">
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),v=$('video'),status=$('#status'),open=$('#open'),snap=$('#snap'),sel=$('select'),file=$('[type=file]'),[hat,nose]=document.querySelectorAll('#items button'),[hs,ns]=document.querySelectorAll('[type=range]'),border=$('[type=checkbox]'),review=$('#review'),count=$('output')
+if(self!==top&&location.protocol!=='file:')$('#direct').hidden=false;const W=1440,H=1080,green='#115141',red='#c92438',cream='#fff8e2',gold='#ffd477'
+function oval(x,y,w,h,col,r=0){g.fillStyle=col;g.beginPath();g.ellipse(x,y,w,h,r,0,7);g.fill()}
+function path(d,col){g.fillStyle=col;g.fill(new Path2D(d))}
+function text(t,x,y,size,col,font='Georgia'){g.font='bold '+size+'px '+font;g.textAlign='center';g.fillStyle=col;g.fillText(t,x,y)}
+function star(x,y,s,col=gold){g.save();g.translate(x,y);g.scale(s,s);path('M0 -1 Q.1 -.1 1 0 Q.1 .1 0 1 Q-.1 .1 -1 0 Q-.1 -.1 0 -1',col);g.restore()}
+function santa(x,y,w,r){
+g.save();g.translate(x,y);g.rotate(r);g.scale(w/400,w/400);g.shadowColor='#45001c44';g.shadowBlur=12;g.shadowOffsetY=6
+let grad=g.createLinearGradient(-180,-200,200,-50);grad.addColorStop(0,'#a8122c');grad.addColorStop(.46,'#ff4540');grad.addColorStop(1,'#ba0529')
+path('M-190 0 Q-154 -253 35 -260 Q172 -271 239 -118 L159 -95 L184 -6Z',grad)
+g.shadowColor='transparent';path('M160 -92 Q151 -164 86 -195 Q144 -132 123 -60Z','#930e2b')
+path('M89 -194 Q174 -237 242 -108 L172 -81 Q160 -159 89 -194','#e82c36')
+path('M-128 -105 Q-102 -196 5 -230 Q-78 -184 -128 -105','#ff7160')
+g.shadowColor='#47071a44'
+path('M-209 5 Q-217 -45 -186 -55 Q0 -100 185 -55 Q219 -49 209 8 Q205 35 176 28 Q0 -6 -178 28 Q-208 35 -209 5',cream)
+oval(218,-100,49,49,cream);g.shadowColor='transparent'
+for(let j=0;j<16;j++){let a=j*.393;oval(218+41*Math.cos(a),-100+41*Math.sin(a),11,11,cream)}
+for(let i=-9;i<=9;i++)oval(i*20,-67+i*i*.28,20,13,cream)
+oval(205,-114,23,17,'white');star(-130,-28,19,'#e0ad50');star(-102,-40,9,'#e0ad50');g.restore()}
+function rudolf(x,y,r){let grad=g.createRadialGradient(x-r*.32,y-r*.4,0,x,y,r);grad.addColorStop(0,'#ff8270');grad.addColorStop(.45,'#fa2334');grad.addColorStop(1,'#a80027');g.save();g.shadowColor='#73001777';g.shadowBlur=12;g.shadowOffsetY=6;oval(x,y,r,r*.91,grad);g.restore();oval(x-r*.34,y-r*.4,r*.23,r*.13,'#fff8ed',-.55)}
+function frame(){
+for(let side of [0,1]){g.save();if(side){g.translate(W,0);g.scale(-1,1)}
+for(let i=0;i<12;i++){let x=i*23,y=24+i*3;oval(x,y,13,53,'#0c493d',-.85);oval(x,y+9,10,45,'#24765b',-.26);oval(y-26,x,13,43,green,1)}
+for(let x of [54,126,199]){oval(x,58,17,17,red);oval(x+17,77,14,14,'#ed4541');oval(x-5,52,5,5,cream)}
+for(let j=0;j<14;j++)star(32+(j*71)%109,200+j*61,8+j%3*5,j%2?cream:gold)
+g.restore()}
+path('M0 932 Q210 897 420 969 L1010 975 Q1300 887 1440 947 V1080 H0Z',cream)
+for(let x of [58,148,1280,1380]){let y=x%3*36+802;for(let i=0;i<3;i++){let a=y+i*47,k=52+i*14;path('M'+x+' '+a+'l'+k+' 110h-'+2*k+'Z',i===1?'#26755e':green)}star(x,y,22)}
+text('Merry Christmas',720,1041,91,red);star(289,1009,31);star(1151,1009,31)}
+function demo(){
+g.fillStyle='#12483e';g.fillRect(0,0,W,H)
+for(let i=0;i<118;i++)oval(i*137%W,i*313%H,3+i%5,3+i%5,'#fff9db99')
+for(let x of [306,1134,418,1022]){let y=x%100*2+100;g.fillStyle=gold;g.fillRect(x,0,3,y);star(x,y,46)}
+oval(720,1060,326,283,'#b52332')
+for(let s of [-1,1]){oval(720+s*222,569,104,67,'#c88650',s*-.64);oval(720+s*244,563,61,40,'#ffbd91',s*-.64)}
+oval(720,633,257,266,'#db9357');oval(720,765,161,110,'#ffe1ae')
+for(let s of [-1,1]){oval(720+s*111,624,21,29,'#3a2621');oval(715+s*111,615,7,8,'white');oval(720+s*169,697,42,23,'#f57861')}
+path('M675 793 Q720 835 765 793 Q720 870 675 793','#5b3326')
+oval(720,712,47,34,'#482c23')
+if(on(hat))santa(720,478,510*hs.value/100,-.08)
+if(on(nose))rudolf(720,711,71*ns.value/100)
+if(border.checked)frame()}
+const on=b=>b.getAttribute('aria-pressed')==='true'
+let engine,stream,mode='demo',token=0,points=null,photo,deadline=0,last=-1,watch,stamp=0
+async function init(){
+const {FaceLandmarker,FilesetResolver}=await import('./camera-assets/vision_bundle.mjs')
+const files=await FilesetResolver.forVisionTasks('./camera-assets/wasm')
+return FaceLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'./camera-assets/face_landmarker.task'},runningMode:'IMAGE',numFaces:1,minFaceDetectionConfidence:.45})}
+const base=document.createElement('canvas');base.width=W;base.height=H
+const bg=base.getContext('2d'),tiny=document.createElement('canvas');tiny.width=640;tiny.height=480
+function analyze(src,w,h,mirror){
+let z=mirror?Math.max(W/w,H/h):Math.min(W/w,H/h),x=(W-w*z)/2,y=(H-h*z)/2
+bg.fillStyle=green;bg.fillRect(0,0,W,H);bg.save()
+if(mirror)bg.setTransform(-1,0,0,1,W,0)
+bg.drawImage(src,x,y,w*z,h*z);bg.restore()
+tiny.getContext('2d').drawImage(base,0,0,640,480)
+let f=engine.detect(tiny).faceLandmarks[0]
+points=f?f.map(p=>[p.x*W,p.y*H]):null
+draw()
+}
+function draw(){
+if(mode==='demo')return demo()
+if(mode!=='live'&&mode!=='photo')return
+g.drawImage(base,0,0)
+let msg='얼굴을 찾고 있어요. 정면을 보고 조금 더 밝은 곳에서 시도해 주세요.'
+if(points){
+let [a,b]=points[33],[d,e]=points[263],r=Math.atan2(e-b,d-a),w=Math.max(Math.hypot(d-a,e-b)*1.57,Math.hypot(points[234][0]-points[454][0],points[234][1]-points[454][1])),[x,y]=points[10]
+g.save()
+if(mode==='photo'&&on(hat)){
+let pad=Math.max(0,Math.ceil(w*.81*hs.value/100-y+24))
+if(pad){let scale=H/(H+pad);g.fillStyle=green;g.fillRect(0,0,W,H);g.translate(W*(1-scale)/2,H*(1-scale));g.scale(scale,scale);g.drawImage(base,0,0)}
+}
+if(on(hat))santa(x-Math.sin(r)*w*.066,y+Math.cos(r)*w*.066,w*1.22*hs.value/100,r)
+if(on(nose))rudolf(...points[1],w*.105*ns.value/100)
+g.restore();msg=mode==="live"&&on(hat)&&y<w*.76*hs.value/100?'모자가 잘릴 수 있어요. 조금 뒤로 가거나 얼굴을 아래로 내려 보세요.':'잘 어울려요! 원하는 장식을 골라 보세요.'
+}else if(mode==='live')msg=(stream?.getVideoTracks()[0]?.label||'카메라')+' · '+msg+' X 그림이 보이면 LG 그램의 Fn + F4 보안 모드를 확인하세요.'
+else msg='얼굴이 잘 보이는 정면 사진을 다시 골라 주세요.'
+if(border.checked)frame()
+if(status.textContent!==msg)status.textContent=msg
+snap.disabled=!points&&!deadline
+}
+function halt(){clearTimeout(watch);stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;sel.hidden=true;open.textContent='카메라 켜기'}
+function reset(msg){token++;halt();mode='demo';deadline=0;count.value='';photo=null;points=null;last=-1;$('#items').hidden=false;document.querySelectorAll('label').forEach(l=>l.hidden=false);review.hidden=true;snap.hidden=false;snap.disabled=true;snap.textContent='3초 후 촬영';status.textContent=msg;demo()}
+function error(e){reset(({Policy:'현재 창에서 카메라 사용이 제한돼요. 사진관을 Chrome의 새 탭에서 직접 열어 주세요.',Engine:'카메라가 아닌 얼굴 인식 준비 중 오류가 났어요. Chrome에서 새로고침해 주세요.',NotAllowedError:'카메라 권한이 차단됐어요. Edge 또는 Chrome에서 직접 열고 카메라를 허용하세요.',NotReadableError:'다른 카메라 앱을 닫고 다시 시도하세요.',NotFoundError:'연결된 카메라를 찾지 못했어요.',Timeout:'권한 요청 창과 카메라 연결을 확인하세요.',Unsupported:'Edge 또는 Chrome에서 파일을 직접 열어 주세요.'})[e.name]||'실행 오류 · '+e.name+' / Edge나 Chrome에서 다시 열어 주세요.');status.textContent+=' ('+e.name+')';console.warn(e)}
+async function prepare(){engine??=init();try{engine=await engine}catch(e){engine=null;throw e}}
+async function camera(id){
+reset('카메라 사용을 허용해 주세요.');let k=token;mode='wait';open.textContent='취소'
+watch=setTimeout(()=>{if(token===k)error({name:'Timeout'})},30000)
+try{
+if((document.permissionsPolicy||document.featurePolicy)?.allowsFeature('camera')===false)throw {name:'Policy'}
+const md=navigator.mediaDevices;if(!md?.getUserMedia)throw {name:'Unsupported'}
+let devices=async()=> (await md.enumerateDevices().catch(()=>[])).filter(d=>d.kind==='videoinput'&&d.deviceId)
+let best=list=>list.find(d=>/^LGE FHD Camera/i.test(d.label))?.deviceId
+let wanted=id||best(await devices())
+if(k!==token)return
+const connect=device=>md.getUserMedia({video:device?{deviceId:{exact:device},width:{ideal:1280},height:{ideal:720}}:true,audio:false})
+let s
+try{s=await connect(wanted)}catch(e){
+ if(!['NotReadableError','AbortError','OverconstrainedError','NotFoundError'].includes(e.name)||id)throw e
+ let alt=best(await devices())
+ if(token!==k)return
+ s=await connect(wanted?null:alt)
+}
+if(k!==token){s.getTracks().forEach(t=>t.stop());return}
+stream=s;let track=s.getVideoTracks()[0],list=await devices();if(k!==token)return
+let current=track.getSettings().deviceId
+if(!wanted&&best(list)&&best(list)!==current)return camera(best(list))
+sel.replaceChildren(...list.map((d,i)=>new Option(d.label||'카메라 '+(i+1),d.deviceId,false,d.deviceId===current)))
+track.onended=()=>{if(k===token)reset('카메라 연결이 끊겼어요.')}
+v.srcObject=s;v.muted=true;status.textContent='영상 연결 중…';await v.play();if(k!==token)return
+mode='preview';sel.hidden=!list.length;status.textContent='영상 연결 완료 · 얼굴 인식 준비 중…'
+try{await prepare()}catch(e){if(k===token)error({name:'Engine'});return}
+if(k!==token)return
+clearTimeout(watch);sel.hidden=!list.length;mode='live';open.textContent='카메라 끄기';stamp=performance.now()
+}catch(e){if(k===token)error(e)}}
+open.onclick=()=>stream||mode==='wait'?reset('카메라를 껐어요.'):camera()
+sel.onchange=()=>camera(sel.value)
+$('#load').onclick=()=>file.click()
+file.onchange=async()=>{let f=file.files[0];if(!f)return;file.value='';reset('사진을 읽고 있어요…');let k=token
+try{let img=await createImageBitmap(f);await prepare();if(k!==token){img.close();return}mode='photo';snap.textContent='사진 완성하기';analyze(img,img.width,img.height,false);img.close()}catch(e){if(k===token)error(e)}}
+for(let b of [hat,nose])b.onclick=()=>{b.setAttribute('aria-pressed',!on(b));draw()}
+for(let input of [border,hs,ns])input.oninput=draw
+function capture(){
+if(!points)return
+photo=c.toDataURL('image/png');halt();mode='review';$('#items').hidden=true;document.querySelectorAll('label').forEach(l=>l.hidden=true);deadline=0;count.value='';review.hidden=false;snap.hidden=true;status.textContent='사진을 확인하고 저장해 주세요.'
+}
+snap.onclick=()=>{if(mode==='photo')return capture();deadline=deadline?0:performance.now()+3000;count.value='';snap.textContent=deadline?'촬영 취소':'3초 후 촬영'}
+$('#save').onclick=()=>{let a=document.createElement('a');a.href=photo;a.download='Santa-'+Date.now()+'.png';a.click()}
+$('#again').onclick=()=>{if(snap.textContent==='사진 완성하기'){mode='photo';$('#items').hidden=false;document.querySelectorAll('label').forEach(l=>l.hidden=false);review.hidden=true;snap.hidden=false;photo=null;draw()}else camera()}
+function loop(now){
+if(mode==='preview'&&v.readyState>=2){g.save();g.translate(W,0);g.scale(-1,1);g.drawImage(v,0,0,W,H);g.restore()}
+if(mode==='live')try{
+if(v.readyState>=2&&v.currentTime!==last){last=v.currentTime;stamp=now;analyze(v,v.videoWidth,v.videoHeight,true)}
+if(now-stamp>4000)throw {name:'NotReadableError'}
+if(deadline){count.value=Math.max(1,Math.ceil((deadline-now)/1000));if(now>=deadline){if(points&&now-stamp<350)capture();else snap.click()}}
+}catch(e){error(e)}
+requestAnimationFrame(loop)}
+window.addEventListener('pagehide',()=>reset('다시 시작해 주세요.'))
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)reset('카메라를 껐어요.')})
+demo();requestAnimationFrame(loop)
+</script></html>

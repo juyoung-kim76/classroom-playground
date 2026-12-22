@@ -428,6 +428,16 @@ const BUILTINS = [
   "kind": "game"
  },
  {
+  "id": "santa-studio",
+  "title": "산타의 사진관",
+  "detail": "산타 모자와 루돌프 코로 꾸미고 사진 저장하기",
+  "subject": "joy",
+  "icon": "santa-studio",
+  "path": "activities/santa_studio.html",
+  "unit": "겨울과 생활",
+  "kind": "game"
+ },
+ {
   "id": "christmas-camera",
   "title": "크리스마스 셀프카메라",
   "detail": "산타와 루돌프 소품을 얼굴에 붙이고 사진 찍기",
@@ -462,7 +472,7 @@ const BUILTINS = [
 ];
 const $=id=>document.getElementById(id);
 const subjectName=s=>s==='math'?'수학':'즐생';
-const icons={'color-train-worksheet':'🚂',classification:'🧺','group-pictures':'🧺',patterns:'🔶','sound-patterns':'🎵','pattern-song':'▶️','pattern-train':'🚂','stamp-pattern-practice':'🎨','pattern-worksheet':'🖨️','pattern-books':'📚','pattern-lesson':'📋',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','count-back-sheet':'🔢','daynight-alt':'🌙','christmas-camera':'🎄','leaf-boat':'🍃','summer-forest':'🌳'};
+const icons={'color-train-worksheet':'🚂',classification:'🧺','group-pictures':'🧺',patterns:'🔶','sound-patterns':'🎵','pattern-song':'▶️','pattern-train':'🚂','stamp-pattern-practice':'🎨','pattern-worksheet':'🖨️','pattern-books':'📚','pattern-lesson':'📋',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','count-back-sheet':'🔢','daynight-alt':'🌙','santa-studio':'🎅','christmas-camera':'🎄','leaf-boat':'🍃','summer-forest':'🌳'};
 const allowedExt=new Set(['html','htm','pdf','png','jpg','jpeg','webp','gif','svg','mp4','webm','mp3','wav','ogg','txt','ppt','pptx','doc','docx','xls','xlsx']);
 const extOf=name=>name.split('.').pop().toLowerCase();
 const emojiFor = name => ({pdf:'📄',html:'🎮',htm:'🎮',png:'🖼️',jpg:'🖼️',jpeg:'🖼️',webp:'🖼️',gif:'🖼️',svg:'🖼️',mp4:'🎬',webm:'🎬',mp3:'🎵',wav:'🎵',ogg:'🎵',ppt:'📊',pptx:'📊',doc:'📝',docx:'📝',xls:'📊',xlsx:'📊',txt:'📃'})[extOf(name)]||'📁';
@@ -731,7 +741,7 @@ async function asFileURL(url,name,type,title){
  if(type==='shared'&&['html','htm'].includes(ext)&&await showYouTubeWrapper(url,name,title))return;
  if(['html','htm','pdf','txt'].includes(ext)){
   const frame=document.createElement('iframe');frame.title=title;frame.src=url;
-  if(type==='builtin'&&name==='activities/christmas_camera.html')frame.allow="camera 'self'";
+  if(type==='builtin'&&['activities/christmas_camera.html','activities/santa_studio.html'].includes(name))frame.allow="camera 'self'";
   if(['html','htm'].includes(ext)&&type!=='builtin')frame.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-popups allow-popups-to-escape-sandbox');
   area.append(frame);
  }else if(['png','jpg','jpeg','webp','gif','svg'].includes(ext)){
