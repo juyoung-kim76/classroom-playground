@@ -8,6 +8,22 @@ const frameContext = cameraFrame.getContext('2d', { alpha: false });
 const start = get('start');
 const stop = get('stop');
 const capture = get('capture');
+const background = get('background');
+const matte = document.createElement('canvas');
+const matteContext = matte.getContext('2d');
+const person = document.createElement('canvas');
+const personContext = person.getContext('2d');
+const snow = Array.from({ length: 48 }, (_, i) => ({
+  x: (i * 0.618034) % 1,
+  y: (i * 0.414214) % 1,
+  speed: 0.04 + (i % 7) * 0.012,
+  size: 0.0015 + (i % 4) * 0.001,
+}));
+let winterPromise;
+let winterImage;
+let maskPixels;
+let winterFrameTime;
+let winterReady = false;
 const status = get('status');
 const propButtons = document.querySelectorAll('[data-prop]');
 const props = new Set();
@@ -98,7 +114,12 @@ function facePose(points) {
 }
 
 function drawFrame() {
-  context.drawImage(cameraFrame, 0, 0);
+  if (winterReady && background.getAttribute('aria-pressed') === 'true') {
+    drawWinterScene();
+    context.drawImage(person, 0, 0);
+  } else {
+    context.drawImage(cameraFrame, 0, 0);
+  }
   if (!pose) return;
   for (const { id, anchor, draw } of accessories) {
     if (!props.has(id)) continue;
@@ -111,6 +132,82 @@ function drawFrame() {
     draw();
     context.restore();
   }
+}
+
+function drawWinterScene() {
+  const { width, height } = canvas;
+  const scale = Math.max(width / winterImage.width, height / winterImage.height);
+  const imageWidth = winterImage.width * scale;
+  const imageHeight = winterImage.height * scale;
+  // Keep the snowman in view on narrow camera frames.
+  context.drawImage(winterImage, (width - imageWidth) * 0.1, (height - imageHeight) / 2,
+    imageWidth, imageHeight);
+  context.fillStyle = 'rgba(255, 255, 255, 0.78)';
+  context.beginPath();
+  for (const flake of snow) {
+    const x = (flake.x * width + Math.sin(winterFrameTime * 0.7 + flake.y * 12) * width * 0.025);
+    const y = ((flake.y + winterFrameTime * flake.speed) % 1) * height;
+    const radius = flake.size * Math.min(width, height);
+    context.moveTo(x + radius, y);
+    context.arc(x, y, radius, 0, Math.PI * 2);
+  }
+  context.fill();
+}
+
+function updateWinterFrame(segmenter, now) {
+  winterReady = false;
+  segmenter.segmentForVideo(cameraFrame, now, ({ confidenceMasks }) => {
+    const mask = confidenceMasks.at(-1);
+    if (!mask) return;
+    if (!maskPixels || matte.width !== mask.width || matte.height !== mask.height) {
+      matte.width = mask.width;
+      matte.height = mask.height;
+      maskPixels = matteContext.createImageData(mask.width, mask.height);
+    }
+    const confidence = mask.getAsFloat32Array();
+    for (let i = 0; i < confidence.length; i++) {
+      maskPixels.data[i * 4 + 3] = (confidence[i] - 0.25) * 637.5;
+    }
+    matteContext.putImageData(maskPixels, 0, 0);
+    if (person.width !== canvas.width || person.height !== canvas.height) {
+      person.width = canvas.width;
+      person.height = canvas.height;
+    }
+    personContext.globalCompositeOperation = 'copy';
+    personContext.drawImage(cameraFrame, 0, 0);
+    personContext.globalCompositeOperation = 'destination-in';
+    personContext.drawImage(matte, 0, 0, person.width, person.height);
+    winterFrameTime = now / 1000;
+    winterReady = true;
+  });
+}
+
+function loadWinterScene() {
+  if (!winterPromise) {
+    const image = new Image();
+    image.src = './camera-assets/winter-background.webp';
+    winterPromise = image.decode().then(async () => {
+      const { ImageSegmenter, FilesetResolver } = await import('./camera-assets/vision_bundle.mjs');
+      const assets = await FilesetResolver.forVisionTasks('./camera-assets/wasm');
+      const segmenter = await ImageSegmenter.createFromOptions(assets, {
+        baseOptions: { modelAssetPath: './camera-assets/selfie_segmenter.tflite' },
+        runningMode: 'VIDEO',
+        outputConfidenceMasks: true,
+      });
+      winterImage = image;
+      return segmenter;
+    }).catch(error => {
+      winterPromise = null;
+      throw error;
+    });
+  }
+  return winterPromise;
+}
+
+function winterUnavailable() {
+  winterReady = false;
+  background.disabled = true;
+  background.textContent = '눈사람 배경을 불러오지 못했어요';
 }
 
 function loadDetector() {
@@ -138,6 +235,7 @@ function stopCamera(message) {
   video.srcObject = null;
   video.hidden = true;
   pose = null;
+  winterReady = false;
   canvas.hidden = true;
   stage.classList.remove('tracking', 'drop-ready');
   get('placeholder').hidden = false;
@@ -147,7 +245,7 @@ function stopCamera(message) {
   if (message) status.textContent = message;
 }
 
-function trackFace(detector, runningVersion) {
+function trackFace(detector, segmenter, runningVersion) {
   let lastFrame = -1;
   let faceWasVisible;
   function frame(now) {
@@ -164,6 +262,14 @@ function trackFace(detector, runningVersion) {
         frameContext.drawImage(video, 0, 0);
         const [face] = detector.detectForVideo(cameraFrame, now).faceLandmarks;
         pose = face ? facePose(face) : null;
+        if (segmenter && background.getAttribute('aria-pressed') === 'true') {
+          try {
+            updateWinterFrame(segmenter, now);
+          } catch {
+            segmenter = null;
+            winterUnavailable();
+          }
+        }
         drawFrame();
       } catch {
         stopCamera('얼굴 추적 중 문제가 생겼어요. 카메라를 다시 켜 주세요.');
@@ -234,11 +340,17 @@ bindCameraButton(start, async () => {
     status.textContent = '얼굴 추적을 준비하고 있어요.';
     const detector = await loadDetector();
     if (version !== runningVersion) return;
+    status.textContent = '눈사람 배경을 준비하고 있어요.';
+    const segmenter = await loadWinterScene().catch(() => null);
+    if (version !== runningVersion) return;
+    background.disabled = false;
+    background.textContent = '눈사람 배경';
+    if (!segmenter) winterUnavailable();
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     canvas.hidden = false;
     stage.classList.add('tracking');
-    trackFace(detector, runningVersion);
+    trackFace(detector, segmenter, runningVersion);
   } catch (error) {
     if (version !== runningVersion) return;
     const message = error.name === 'NotAllowedError' ? '브라우저에서 카메라 사용을 허용하고 다시 켜 주세요.'
@@ -248,6 +360,12 @@ bindCameraButton(start, async () => {
   }
 });
 bindCameraButton(stop, () => stopCamera('카메라를 껐어요.'));
+bindCameraButton(background, () => {
+  const enabled = background.getAttribute('aria-pressed') === 'true';
+  background.setAttribute('aria-pressed', String(!enabled));
+  winterReady = false;
+  if (camera && !canvas.hidden) drawFrame();
+});
 
 function selectProp(button, selected) {
   const id = button.dataset.prop;

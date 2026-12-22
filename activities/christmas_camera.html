@@ -18,6 +18,7 @@
   video { transform: scaleX(-1); }
   .stage.tracking video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   .stage.drop-ready { border-color: #f5c354; box-shadow: 0 0 0 3px #f5c354; }
+  #background[aria-pressed="true"] { background: #dceffd; border-color: #527c9b; }
   .tools, .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   button, .save { min-height: 47px; padding: 7px 13px; border: 1px solid #809989; border-radius: 10px;
     background: #fffdf8; color: inherit; font: inherit; font-weight: 750; cursor: pointer; }
@@ -53,6 +54,7 @@
   <div class="actions">
     <button type="button" id="start" class="primary">카메라 켜기</button>
     <button type="button" id="stop" disabled>카메라 끄기</button>
+    <button type="button" id="background" aria-pressed="true">눈사람 배경</button>
     <button type="button" id="capture" class="primary" disabled>사진 찍기</button>
   </div>
   <p class="privacy">카메라 영상과 사진은 브라우저 안에서 처리돼요.</p>
