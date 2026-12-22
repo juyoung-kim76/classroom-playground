@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-22.3",
+  "version": "2026-12-22.4",
   "activities": [
     {
       "id": "classification",
@@ -330,6 +330,16 @@
       "icon": "moon",
       "path": "activities/daynight_illustrated.html",
       "unit": "시간 경험하기",
+      "kind": "game"
+    },
+    {
+      "id": "butterfly",
+      "title": "나비 정원",
+      "detail": "손바닥을 펴서 나비를 맞이하고 손을 흔들어 날려 보내요",
+      "subject": "joy",
+      "icon": "butterfly",
+      "path": "activities/butterfly.html",
+      "unit": "신체 놀이",
       "kind": "game"
     },
     {

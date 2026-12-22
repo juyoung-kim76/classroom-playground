@@ -1,0 +1,171 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>나비 정원</title>
+<style>
+*{box-sizing:border-box}body{background:#b7ebdc;color:#174839;margin:0;overflow:hidden;user-select:none;font:700 16px "Malgun Gothic",sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}header,footer{position:fixed;display:flex;align-items:center;gap:10px;left:3%;right:3%;pointer-events:none}header{top:3%;align-items:flex-start}h1{font-size:clamp(25px,3.6vw,54px);letter-spacing:-.08em;margin:0 auto 0 0;color:#123f39;line-height:1.2;-webkit-text-stroke:.12em ivory;paint-order:stroke fill;text-shadow:0 4px 1px #12463430}button,select,a{font:inherit;color:inherit;border-radius:30px;padding:13px 20px;border:0;background:#fffef0;box-shadow:0 4px 0 #19433330;pointer-events:auto;cursor:pointer}#cam{background:#135e4b;color:white}#easy[aria-pressed=true]{background:#ffde78;color:#533513}button:hover{filter:brightness(1.09)}button:active{transform:translateY(3px)}
+aside{position:fixed;right:3%;top:calc(3% + 58px);width:min(195px,45vw)}select{width:100%;font-size:13px;padding:7px}
+footer{bottom:4%;justify-content:center;flex-direction:column}p{box-shadow:0 6px 20px #1b492d40;padding:13px 26px;border-radius:32px;background:#fffef2f7;margin:0;word-break:keep-all;text-align:center;font-size:clamp(16px,2vw,27px);line-height:1.42}p[data-state=rest]{background:#fff1a6;color:#58351d}p[data-state=away]{background:#205745;color:#fff} [hidden]{display:none!important}
+@media(max-width:590px){button{padding:10px;font-size:13px}header{gap:6px}p{padding:11px 16px}footer{bottom:3%}aside{top:62px}}
+@media(max-width:455px){header{flex-wrap:wrap}h1{flex:0 0 100%}aside{top:98px}button{font-size:12px;padding:9px}}
+</style>
+<canvas aria-label="화면을 길게 누르면 나비가 앉고 좌우로 흔들면 날아가요"></canvas>
+<header><h1>나비 정원</h1><button id="easy" aria-pressed="false">작은 동작</button><button id="sound">소리 켜짐</button><button id="cam">✋ 카메라 켜기</button></header>
+<aside hidden><video hidden muted playsinline></video><select aria-label="카메라 선택"></select></aside>
+<footer><a hidden href="./butterfly.html" target="_blank" rel="noopener">새 탭에서 열기</a><p role="status"></p></footer>
+<script>
+const $=s=>document.querySelector(s),canvas=$('canvas'),g=canvas.getContext('2d'),video=$('video'),sel=$('select'),cam=$('#cam'),sound=$('#sound'),msg=$('p')
+const {sin,cos,PI,hypot,random}=Math,T=2*PI,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t
+let W,H,S,D,scene=document.createElement('canvas'),flowers=document.createElement('canvas')
+function oval(c,x,y,w,h,col,a=0){c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,a,0,T);c.fill()}
+function path(c,d,col,w=0){let p=new Path2D(d);if(w){c.lineWidth=w;c.strokeStyle=col;c.lineCap='round';c.stroke(p)}else{c.fillStyle=col;c.fill(p)}}
+function grad(c,x,y,a,b,...cols){let l=c.createLinearGradient(x,y,a,b);cols.forEach((v,i)=>l.addColorStop(i/(cols.length-1),v));return l}
+function sparkle(x,y,r,col){g.save();g.translate(x,y);g.scale(r,r);path(g,'M0 -1 Q.13 -.14 1 0 Q.15 .12 0 1 Q-.1 .15 -1 0 Q-.12 -.15 0 -1',col);g.restore()}
+function garden(){
+let seed=412,rand=()=>((seed=seed*16807%2147483647)/2147483647),c=scene.getContext('2d')
+c.fillStyle=grad(c,0,0,0,H,'#76d8df','#c9efdb','#fff5c7','#a3ce70');c.fillRect(0,0,W,H)
+let sun=c.createRadialGradient(.66*W,.27*H,1,.66*W,.27*H,H*.56);sun.addColorStop(0,'#fffce1');sun.addColorStop(1,'#fff6ca00');c.fillStyle=sun;c.fillRect(0,0,W,H)
+for(let i=0;i<60;i++)oval(c,W*rand(),H*rand(),5+rand()*40,5+rand()*24,'#ffffff24')
+for(let j=0;j<3;j++)for(let i=0;i<7;i++){oval(c,W*(i/6),H*(1.04+.13*j),W*.31,H*(.31+.16*rand()+j*.10),['#a2d49b','#76c19b','#48a486'][j])}
+for(let i=0;i<180;i++)oval(c,W*rand(),H*(.75+rand()*.25),2+rand()*5,2+rand()*4,['#fff5af','#f9e5d9','#ffbad5'][i%3])
+c=flowers.getContext('2d')
+function leaf(x,y,r,a,col){c.save();c.translate(x,y);c.rotate(a);c.scale(r,r);path(c,'M0 0 Q-.58 -.66 0 -1.28 Q.61 -.53 0 0',col);path(c,'M0 0 Q.05 -.46 0 -1','#ffffff45',.025);c.restore()}
+for(let i=0;i<165;i++){let x=rand()*W,h=(.2+rand()*.84)*(1.4+2*Math.pow(Math.abs(x/W-.5)*2,4))*S;leaf(x,H+18,h*.64,rand()*1.5-.75,['#1e8065','#459753','#76bc59','#12664e','#9bcf61'][i%5])}
+for(let i=0;i<42;i++){let x=rand()*W,y=H-S*(.04+rand()*(x<W*.23||x>W*.77?2.35:.68)),r=S*(.09+rand()*.23)
+path(c,'M'+x+' '+y+'q-14 30 0 '+(H-y),'#347449',4)
+let col=['#fffdf1','#ff8ba4','#ffc84b','#f26887','#cfafff'][i%5]
+for(let j=0;j<8;j++){let a=j*T/8;oval(c,x+r*.65*cos(a),y+r*.65*sin(a),r*.66,r*.34,col,a)}
+oval(c,x,y,r*.4,r*.4,'#e98a28');oval(c,x,y-r*.07,r*.32,r*.31,'#ffdb57')}
+for(let edge of [0,1]){c.save();if(edge){c.translate(W,0);c.scale(-1,1)}
+for(let j=0;j<34;j++){let x=rand()**2*W*.29;leaf(x,-12,(1-x/(W*.34))*S*(.44+rand()*.87),PI+rand()*1.8-.9,['#519765','#358669','#88b854','#b2d461'][j%4])}c.restore()}}
+const colors=[['#152751','#236de2','#65f5ff'],['#582554','#e83889','#ffada6'],['#452c35','#fa7622','#ffe35d'],['#3b235e','#9854f8','#fac2ff'],['#0e414b','#10b998','#bdff82']]
+function butterfly(x,y,r,k,phase,tilt,rest=false){
+let [ink,mid,light]=colors[k%5],wing=rest?.85+.14*sin(phase):.27+.73*Math.abs(cos(phase))
+g.save();g.translate(x,y);g.rotate(tilt);g.scale(r/100,r/100)
+for(let sign of [-1,1]){g.save();g.scale(sign*wing,1)
+let l=grad(g,3,1,86,-56,mid,light,mid)
+path(g,'M4 -7 C23 -33 107 -12 69 36 C47 64 43 34 26 65 Q22 53 11 45 Q3 37 4 -7',ink)
+path(g,'M8 3 Q70 -31 66 18 Q51 47 32 40 Q13 37 8 3',grad(g,7,0,54,37,mid,light))
+path(g,'M2 8 C6 -39 61 -82 94 -79 C105 -75 99 -46 87 -26 Q97 -10 74 -2 Q43 15 2 8',ink)
+path(g,'M7 3 Q21 -42 77 -65 Q86 -60 72 -33 Q67 -12 7 3',l)
+path(g,'M7 6 Q41 -11 70 -15 Q49 11 7 6',light)
+for(let d of ['M7 3 Q45 -36 80 -40','M7 3 Q46 -17 70 -22','M7 6 Q27 12 60 36','M7 6 L35 44'])path(g,d,ink,2)
+for(let j=0;j<5;j++){oval(g,89-j*j*.88,-66+j*12,3.1,4.6,'#fffadf',.35);oval(g,68-j*8,26+Math.sqrt(j)*10,2.3,2.3,'#fffaeb')}
+oval(g,49,25,9,9,ink);oval(g,50,24,5,5,light);oval(g,50,23,2.6,2.6,'white');g.restore()
+path(g,'M0 -21 Q'+sign*6+' -44 '+sign*16+' -41',ink,2.4);oval(g,sign*16,-41,2.7,2.7,ink)}
+oval(g,0,4,5.4,32,ink);oval(g,0,-18,7,10,ink);oval(g,-1,-21,2,4,'#ffffff66');g.restore()}
+let easy=false
+$('#easy').onclick=()=>{easy=!easy;$('#easy').setAttribute('aria-pressed',easy);$('#easy').textContent=easy?'✓ 작은 동작':'작은 동작';historyPts=[];audio();chime(660)}
+let ac,enabled=true
+function audio(){try{ac??=new AudioContext();ac.resume()}catch{}}
+function chime(...notes){if(!ac||!enabled)return;notes.forEach((f,i)=>{let a=ac.createGain(),o=ac.createOscillator(),t=ac.currentTime+i*.092;o.frequency.value=f;o.connect(a).connect(ac.destination);a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(.09,t+.018);a.gain.exponentialRampToValueAtTime(.0001,t+.75);o.start(t);o.stop(t+.8)})}
+sound.onclick=()=>{audio();enabled=!enabled;sound.textContent=enabled?'소리 켜짐':'소리 꺼짐';chime(660,880)}
+const welcome='화면을 꾹 누르거나 카메라를 켜고 손바닥을 펴 보세요.'
+let state='idle',since=0,target=null,historyPts=[],held=null,fly={x:0,y:0},from={},dest={},kind=0,stars=[],openAt=0,closedAt=0,live=false
+function say(s){if(s!==msg.textContent)msg.textContent=s;msg.dataset.state=state}
+function change(s,now,text){state=s;since=now;historyPts=[];from={...fly};say(text)}
+function reset(){held=null;live=false;target=null;stars=[];openAt=closedAt=0;change('idle',performance.now(),welcome)}
+function burst(n){for(let i=0;i<n;i++){let a=i*T/n,v=S*(.7+random()*2.6);stars.push({x:fly.x,y:fly.y,vx:v*cos(a),vy:v*sin(a),l:1})}}
+function depart(now){if(!['rest','come'].includes(state))return
+dest={x:fly.x<W/2?W*.83:W*.17,y:fly.y>H*.45?H*.19:H*.56}
+change('away',now,'훨훨! 나비가 날아갔어요!');burst(40);chime(659,880,1109,1319);target=null;openAt=0}
+function point(x,y,now,touch=false){
+if(state==='away')return
+target={x,y,touch}
+if(state==='idle'){change('wait',now,'손을 잠깐 멈춰 보세요.');chime(440)}
+if(state==='rest'){
+historyPts.push({x,y,t:now});historyPts=historyPts.filter(p=>now-p.t<(easy?480:350))
+if(historyPts.some(p=>hypot(x-p.x,y-p.y)>S*(easy?.46:touch?.82:1.04)))depart(now)
+}}
+function hand(p,now){
+lastHand=now;if(held!==null||state==='away')return
+const d=(i,j)=>hypot((p[i].x-p[j].x)*video.videoWidth,(p[i].y-p[j].y)*video.videoHeight)
+let fingers=[8,12,16,20].filter(i=>d(i,0)>d(i-2,0)*1.14&&d(i,i-3)>d(i-2,i-3)*1.38).length
+if(fingers<(easy?2:3)){openAt=0;closedAt||=now;if(state==='idle')say('손가락을 활짝 펴 보세요!');if(now-closedAt>550)lost(now);return}
+closedAt=0;openAt||=now
+let box=view(),x=0,y=0
+for(let i of [0,0,5,9,13,17]){x+=1-p[i].x;y+=p[i].y}
+x=box.x+x*box.w/6;y=box.y+y*box.h/6
+if(target&&!target.touch){x=mix(target.x,x,.68);y=mix(target.y,y,.68)}
+point(x,y,now)}
+function lost(now){if(state==='wait'){target=null;change('idle',now,live?'손바닥을 활짝 펴 보세요!':welcome)}else depart(now)}
+canvas.onpointerdown=e=>{if(held!==null||state==='away')return;audio();if(e.isTrusted)canvas.setPointerCapture(e.pointerId);held=e.pointerId;point(e.clientX,e.clientY,performance.now(),true)}
+canvas.onpointermove=e=>{if(e.pointerId===held)point(e.clientX,e.clientY,performance.now(),true)}
+canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{if(e.pointerId===held){held=null;lost(performance.now())}}
+function view(){let z=Math.min(W/video.videoWidth,H/video.videoHeight),w=video.videoWidth*z,h=video.videoHeight*z;return{x:(W-w)/2,y:(H-h)/2,w,h}}
+function resize(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio,1.6);S=Math.min(W*.16,H*.156,166)
+for(let c of [canvas,scene,flowers]){c.width=W*D;c.height=H*D;c.getContext('2d').scale(D,D)}
+garden();fly={x:W*.5,y:H*.42}}
+function frame(now){
+let t=now/1000,a=(now-since)/1000
+g.drawImage(scene,0,0,W,H)
+if(live&&video.readyState>=2){let b=view();g.save();g.translate(W,0);g.scale(-1,1);g.drawImage(video,b.x,b.y,b.w,b.h);g.restore()}
+g.drawImage(flowers,0,0,W,H)
+for(let i=0;i<46;i++){let x=(i*.618%1)*W+14*sin(t+i),y=H-((i*143+t*(10+i%11))%H);sparkle(x,y,3+2*sin(i+t*2),'#fffbd6bf')}
+for(let i=0;i<4;i++){let x=W*(i%2?.84:.16)+S*.78*sin(.65*t+3*i),y=H*(i<2?.29:.69)+S*.68*cos(.84*t+i);butterfly(x,y,S*(.32+.07*i),i+1,7*t+i,.44*sin(t+i))}
+if(live&&held===null&&now-lastHand>500&&state!=='away'){lost(now);say(state==='idle'?'손바닥을 활짝 펴서 카메라에 보여 주세요.':msg.textContent)}
+if(target){
+let {x,y}=target
+let halo=g.createRadialGradient(x,y,0,x,y,S*1.38);halo.addColorStop(0,'#ffef7ccc');halo.addColorStop(1,'#fff5a300');g.fillStyle=halo;g.fillRect(x-2*S,y-2*S,4*S,4*S)
+g.beginPath();g.arc(x,y,S*(state==='rest'?1.16:.48),-PI/2,-PI/2+T*(state==='wait'?clamp(a/.4):1));g.strokeStyle=state==='rest'?'#fff9bddd':'#fff';g.lineWidth=5;g.stroke()
+if(state!=='rest')oval(g,x,y,9,9,'#ffbd39')
+if(state==='wait'&&a>.4){change('come',now,'나비가 날아와요. 그대로 기다려요!');a=0;chime(523,659)}
+if(state==='come'){
+let u=clamp(a/1.05),v=u*u*(3-2*u);fly.x=mix(from.x,x,v)+sin(u*T)*S*.46;fly.y=mix(from.y,y,v)-sin(u*PI)*S*1.05
+if(u===1){change('rest',now,target.touch?'앉았어요! 좌우로 흔들거나 손을 떼 보세요.':'손에 앉았어요! 손을 좌우로 흔들어 보세요.');burst(24);chime(523,659,784,1047);a=0}}
+if(state==='rest'){fly.x=x;fly.y=y;
+for(let dir of [-1,1]){g.save();g.translate(x+dir*S*(1.42+.12*sin(t*6)),y);g.scale(dir*S/100,S/100);path(g,'M-10 -13 L5 0 L-10 13','#634521',10);path(g,'M-10 -13 L5 0 L-10 13','#ffef89',6);g.restore()}for(let j=0;j<7;j++)sparkle(x+cos(j*T/7+t)*S*1.18,y+sin(j*T/7+t)*S*1.18,9+5*sin(4*t+j),'#fffaaf')}
+}
+if(state==='idle'||state==='wait'){fly.x=W*(.5+.15*sin(t*.63));fly.y=H*(.43+.1*cos(t*.97))}
+if(state==='away'){
+let u=clamp(a/1.12),v=1-(1-u)**3;fly.x=mix(from.x,dest.x,v);fly.y=mix(from.y,dest.y,v)-S*.86*sin(u*PI)
+for(let j=1;j<=12;j++){
+let tail=u-j*.025;if(tail<0||u===1)continue
+let progress=1-(1-tail)**3
+sparkle(mix(from.x,dest.x,progress),mix(from.y,dest.y,progress)-S*.86*sin(tail*PI)+sin(j*3.7)*S*.16,19-j,'#fff9a5')}
+if(u===1){let k=clamp((a-1.12)/.82);fly.x=mix(dest.x,W*(.5+.15*sin(t*.63)),k);fly.y=mix(dest.y,H*(.43+.1*cos(t*.97)),k)}
+if(a>1.95){kind=(kind+1)%5;change('idle',now,live?'다시 손바닥을 펼쳐 보세요!':'다시 화면을 꾹 눌러 보세요!')}}
+let rest=state==='rest'
+butterfly(fly.x,fly.y,S*(rest?1.09:.94),kind,rest?t*3:t*(state==='away'?14:6.4),rest?.08*sin(t):.31*sin(2*t),rest)
+for(let p of stars){let u=(now-since)/1000;if(u<1){g.globalAlpha=1-u;sparkle(p.x+p.vx*u,p.y+p.vy*u+65*u*u,13,'#fff8ac');g.globalAlpha=1}}
+if(a>=1)stars=[]
+requestAnimationFrame(frame)}
+let stream,tracker,job,seq=0,timer,prev=-1,active=false,lastHand=0,lastTap=0
+function off(note=welcome){
+seq++;clearTimeout(timer);active=false;prev=-1;reset();stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;$('aside').hidden=true;cam.textContent='✋ 카메라 켜기';msg.textContent=note;$('a').hidden=true}
+function fail(e){off((({NotAllowedError:'카메라 사용을 허용한 뒤 다시 시도해 주세요.',NotReadableError:'카메라를 쓰는 다른 앱을 닫고 다시 켜 주세요.',NotFoundError:'카메라 연결을 확인해 주세요.',Timeout:'카메라 권한과 인터넷 연결을 확인해 주세요.',Model:'손 인식을 준비하지 못했어요. 인터넷 연결을 확인해 주세요.'})[e.name]||'Chrome이나 Edge에서 카메라를 다시 켜 주세요.')+' 터치로도 놀 수 있어요.');$('a').hidden=top===self}
+async function init(){
+const {HandLandmarker,FilesetResolver}=await import('./camera-assets/vision_bundle.mjs')
+return HandLandmarker.createFromOptions(await FilesetResolver.forVisionTasks('./camera-assets/wasm'),{baseOptions:{modelAssetPath:'./camera-assets/hand_landmarker.task'},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.42,minHandPresenceConfidence:.42,minTrackingConfidence:.45})}
+function sense(id){
+if(id!==seq)return
+let now=performance.now()
+if(video.readyState>=2&&prev!==video.currentTime){prev=video.currentTime
+try{let pts=tracker.detectForVideo(video,now).landmarks[0];if(pts)hand(pts,now)}
+catch{tracker=job=null;return fail({name:'Model'})}}
+setTimeout(()=>sense(id),50)}
+async function start(device){audio();
+off('카메라 사용을 허용해 주세요. 영상은 기기 안에서만 처리해요.');let id=seq;active=true;cam.textContent='카메라 끄기'
+timer=setTimeout(()=>{if(id===seq)fail({name:'Timeout'})},45000)
+try{
+let md=navigator.mediaDevices
+if(!md?.getUserMedia||document.featurePolicy?.allowsFeature('camera')===false)throw {name:'NotAllowedError'}
+let devices=async()=> (await md.enumerateDevices().catch(()=>[])).filter(d=>d.kind==='videoinput'&&d.deviceId)
+let preferred=list=>list.find(d=>/^LGE FHD Camera/i.test(d.label))?.deviceId
+let want=device||preferred(await devices());if(id!==seq)return
+let s=await md.getUserMedia({video:{width:{ideal:640},height:{ideal:480},...(want?{deviceId:{exact:want}}:{facingMode:'user'})},audio:false})
+if(id!==seq){s.getTracks().forEach(t=>t.stop());return}
+stream=s;let track=s.getVideoTracks()[0],list=await devices();if(id!==seq)return
+let current=track.getSettings().deviceId
+if(!want&&preferred(list)&&preferred(list)!==current)return start(preferred(list))
+track.onended=()=>{if(id===seq)off('카메라 연결이 끊겼어요. 터치로 계속 놀 수 있어요.')}
+sel.replaceChildren(...list.map((d,i)=>new Option(d.label||'카메라 '+(i+1),d.deviceId,false,d.deviceId===current)));sel.hidden=!list.length
+$('aside').hidden=false;video.srcObject=s;video.muted=true;await video.play();if(id!==seq)return
+msg.textContent='손 인식을 준비하고 있어요…'
+try{job??=init();tracker=await job}catch{job=null;throw {name:'Model'}}
+if(id!==seq)return
+live=true;lastHand=performance.now();clearTimeout(timer);msg.textContent='카메라에 손바닥을 보여 주세요.';sense(id)
+}catch(e){if(id===seq)fail(e)}}
+cam.onclick=()=>active?off():start();sel.onchange=()=>start(sel.value)
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)off()})
+window.addEventListener('pagehide',()=>off())
+resize();onresize=resize;reset();requestAnimationFrame(frame)
+</script></html>

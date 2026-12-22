@@ -428,6 +428,16 @@ const BUILTINS = [
   "kind": "game"
  },
  {
+  "id": "butterfly",
+  "title": "나비 정원",
+  "detail": "손바닥을 펴서 나비를 맞이하고 손을 흔들어 날려 보내요",
+  "subject": "joy",
+  "icon": "butterfly",
+  "path": "activities/butterfly.html",
+  "unit": "신체 놀이",
+  "kind": "game"
+ },
+ {
   "id": "aquarium",
   "title": "신비한 아쿠아리움",
   "detail": "손끝을 따라오는 물고기를 톡 건드려 봐요",
@@ -492,7 +502,7 @@ const BUILTINS = [
 ];
 const $=id=>document.getElementById(id);
 const subjectName=s=>s==='math'?'수학':'즐생';
-const icons={'color-train-worksheet':'🚂',classification:'🧺','group-pictures':'🧺',patterns:'🔶','sound-patterns':'🎵','pattern-song':'▶️','pattern-train':'🚂','stamp-pattern-practice':'🎨','pattern-worksheet':'🖨️','pattern-books':'📚','pattern-lesson':'📋',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','count-back-sheet':'🔢','daynight-alt':'🌙','aquarium':'🐠','balloon':'🎈','santa-studio':'🎅','christmas-camera':'🎄','leaf-boat':'🍃','summer-forest':'🌳'};
+const icons={'color-train-worksheet':'🚂',classification:'🧺','group-pictures':'🧺',patterns:'🔶','sound-patterns':'🎵','pattern-song':'▶️','pattern-train':'🚂','stamp-pattern-practice':'🎨','pattern-worksheet':'🖨️','pattern-books':'📚','pattern-lesson':'📋',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','count-back-sheet':'🔢','daynight-alt':'🌙','butterfly':'🦋','aquarium':'🐠','balloon':'🎈','santa-studio':'🎅','christmas-camera':'🎄','leaf-boat':'🍃','summer-forest':'🌳'};
 const allowedExt=new Set(['html','htm','pdf','png','jpg','jpeg','webp','gif','svg','mp4','webm','mp3','wav','ogg','txt','ppt','pptx','doc','docx','xls','xlsx']);
 const extOf=name=>name.split('.').pop().toLowerCase();
 const emojiFor = name => ({pdf:'📄',html:'🎮',htm:'🎮',png:'🖼️',jpg:'🖼️',jpeg:'🖼️',webp:'🖼️',gif:'🖼️',svg:'🖼️',mp4:'🎬',webm:'🎬',mp3:'🎵',wav:'🎵',ogg:'🎵',ppt:'📊',pptx:'📊',doc:'📝',docx:'📝',xls:'📊',xlsx:'📊',txt:'📃'})[extOf(name)]||'📁';
@@ -761,7 +771,7 @@ async function asFileURL(url,name,type,title){
  if(type==='shared'&&['html','htm'].includes(ext)&&await showYouTubeWrapper(url,name,title))return;
  if(['html','htm','pdf','txt'].includes(ext)){
   const frame=document.createElement('iframe');frame.title=title;frame.src=url;
-  if(type==='builtin'&&['activities/christmas_camera.html','activities/santa_studio.html','activities/balloon.html','activities/aquarium.html'].includes(name))frame.allow="camera 'self'";
+  if(type==='builtin'&&['activities/christmas_camera.html','activities/santa_studio.html','activities/balloon.html','activities/aquarium.html','activities/butterfly.html'].includes(name))frame.allow="camera 'self'";
   if(['html','htm'].includes(ext)&&type!=='builtin')frame.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-popups allow-popups-to-escape-sandbox');
   area.append(frame);
  }else if(['png','jpg','jpeg','webp','gif','svg'].includes(ext)){
