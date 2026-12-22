@@ -129,6 +129,95 @@ function drawSunglasses({ eyes, angle, scaleY }) {
   }
 }
 
+const costumeJacket = new Path2D('M-37 57 Q-59 62-76 81 L-91 96 Q-88 108-77 110 L-47 94 L-49 154 Q0 164 49 154 L47 94 L77 110 Q88 108 91 96 L76 81 Q59 62 37 57 Z');
+const costumeCollar = new Path2D('M-31 55 Q0 72 31 55 L24 72 Q0 96-24 72 Z');
+const costumeHelmet = new Path2D('M-61 39 C-74-15-66-73-5-76 C60-79 74-33 65 16 Q64 41 51 51 L43 40 Q53 10 46-12 C32-35-37-35-49-11 Q-55 14-43 42 L-53 52 Z');
+const costumeRim = new Path2D('M-53 1 Q-65 35-42 55 Q-24 72 0 72 Q24 72 42 55 Q65 35 53 1 L45 3 Q53 29 35 48 Q21 62 0 65 Q-21 62-35 48 Q-53 29-45 3 Z');
+const costumeFaceOpening = new Path2D('M-50-15 Q0-41 50-15 Q57 24 37 49 Q20 65 0 69 Q-20 65-37 49 Q-57 24-50-15 Z');
+const costumeBrim = new Path2D('M-61-23 Q-11-52 60-22 L55-11 Q-2-34-57-12 Z');
+
+function drawPororo({ eyes, angle, scaleX, scaleY }, winterBackground) {
+  const [left, right] = eyes;
+  context.save();
+  context.translate((left.x + right.x) / 2, (left.y + right.y) / 2);
+  context.rotate(angle);
+  context.scale(scaleX, scaleY);
+
+  if (winterBackground) {
+    context.save();
+    context.clip(costumeFaceOpening);
+    context.resetTransform();
+    context.drawImage(cameraFrame, 0, 0);
+    context.restore();
+  }
+
+  const jacket = context.createLinearGradient(-45, 59, 47, 156);
+  jacket.addColorStop(0, '#16aaf0');
+  jacket.addColorStop(1, '#005395');
+  context.fillStyle = jacket;
+  context.fill(costumeJacket);
+  ellipse(-88, 101, 10, 12, '#f6a21b');
+  ellipse(88, 101, 10, 12, '#f6a21b');
+  context.fillStyle = '#ec8610';
+  context.fill(costumeCollar);
+  context.strokeStyle = '#72c5f0';
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(0, 89);
+  context.lineTo(0, 153);
+  context.stroke();
+
+  context.fillStyle = '#0d5b94';
+  context.fill(costumeRim);
+  const shell = context.createLinearGradient(-17, -74, 23, 48);
+  shell.addColorStop(0, '#fff477');
+  shell.addColorStop(0.48, '#ffd72f');
+  shell.addColorStop(1, '#d9950b');
+  context.fillStyle = shell;
+  context.fill(costumeHelmet);
+  context.fillStyle = '#ffde38';
+  context.fill(costumeBrim);
+  context.fillStyle = '#1664a3';
+  context.fillRect(-18, -73, 36, 29);
+  context.font = 'bold 25px sans-serif';
+  context.textAlign = 'center';
+  context.lineWidth = 2;
+  context.strokeStyle = '#fff5d7';
+  context.strokeText('P', 0, -51);
+  context.fillStyle = '#f88513';
+  context.fillText('P', 0, -51);
+  context.restore();
+
+  // Position each open goggle rim around its own eye as the head turns.
+  context.save();
+  context.translate(left.x, left.y);
+  context.rotate(angle);
+  const eyeSpan = Math.hypot(right.x - left.x, right.y - left.y);
+  context.fillStyle = '#b95012';
+  const leftRim = left.width * 24 / 30;
+  const rightRim = right.width * 24 / 30;
+  const strap = 9 * scaleX;
+  context.fillRect(-leftRim - strap, -4 * scaleY, strap, 8 * scaleY);
+  context.fillRect(eyeSpan + rightRim, -4 * scaleY, strap, 8 * scaleY);
+  context.fillRect(leftRim, -4 * scaleY, Math.max(0, eyeSpan - leftRim - rightRim), 8 * scaleY);
+  context.restore();
+  for (const eye of eyes) {
+    context.save();
+    context.translate(eye.x, eye.y);
+    context.rotate(angle);
+    context.scale(eye.width / 30, scaleY);
+    context.beginPath();
+    context.ellipse(0, 0, 24, 23, 0, 0, Math.PI * 2);
+    context.strokeStyle = '#ba4d08';
+    context.lineWidth = 8;
+    context.stroke();
+    context.strokeStyle = '#ff9618';
+    context.lineWidth = 5;
+    context.stroke();
+    context.restore();
+  }
+}
+
 const accessories = [
   { id: 'antlers', anchor: 'head', draw: drawAntlers },
   { id: 'hat', anchor: 'head', draw: drawHat },
@@ -164,13 +253,19 @@ function facePose(points) {
 }
 
 function drawFrame() {
-  if (winterReady && background.getAttribute('aria-pressed') === 'true') {
+  const winterBackground = winterReady && background.getAttribute('aria-pressed') === 'true';
+  const costume = pose && props.has('pororo');
+  if (winterBackground) {
     drawWinterScene();
-    context.drawImage(person, 0, 0);
+    if (!costume) context.drawImage(person, 0, 0);
   } else {
     context.drawImage(cameraFrame, 0, 0);
   }
   if (!pose) return;
+  if (costume) {
+    drawPororo(pose, winterBackground);
+    return;
+  }
   if (props.has('sunglasses')) drawSunglasses(pose);
   for (const { id, anchor, draw } of accessories) {
     if (!props.has(id)) continue;
@@ -420,6 +515,10 @@ bindCameraButton(background, () => {
 
 function selectProp(button, selected) {
   const id = button.dataset.prop;
+  if (selected && (id === 'pororo' || props.has('pororo'))) {
+    props.clear();
+    for (const other of propButtons) other.setAttribute('aria-pressed', 'false');
+  }
   if (selected) props.add(id);
   else props.delete(id);
   button.setAttribute('aria-pressed', String(selected));
