@@ -14,3 +14,6 @@ The winter background was generated for this activity.
 
 MediaPipe Hand Landmarker float16 v1 for the aquarium, retrieved from Google.
 https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+
+MediaPipe Pose Landmarker Lite float16 v1 for Forest Stage, retrieved from Google.
+https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task

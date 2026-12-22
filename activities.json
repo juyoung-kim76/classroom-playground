@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-22.6",
+  "version": "2026-12-22.7",
   "activities": [
     {
       "id": "classification",
@@ -330,6 +330,16 @@
       "icon": "moon",
       "path": "activities/daynight_illustrated.html",
       "unit": "시간 경험하기",
+      "kind": "game"
+    },
+    {
+      "id": "forest-stage",
+      "title": "숲속 따라쟁이 무대",
+      "detail": "동물 친구가 내 움직임을 따라 해요. 함께 별 다섯 개를 모아요!",
+      "subject": "joy",
+      "icon": "forest-stage",
+      "path": "activities/forest_stage.html",
+      "unit": "신체 놀이",
       "kind": "game"
     },
     {
