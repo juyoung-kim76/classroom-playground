@@ -85,6 +85,28 @@ function drawAntlers() {
   }
 }
 
+function drawSunglasses({ eyes, angle, scaleY }) {
+  context.save();
+  context.strokeStyle = '#171a26';
+  context.lineWidth = 5 * scaleY;
+  context.lineCap = 'round';
+  context.beginPath();
+  context.moveTo(eyes[0].x, eyes[0].y);
+  context.lineTo(eyes[1].x, eyes[1].y);
+  context.stroke();
+  for (const eye of eyes) {
+    context.save();
+    context.translate(eye.x, eye.y);
+    context.rotate(angle);
+    context.scale(eye.width / 30, scaleY);
+    ellipse(0, 0, 22, 17, '#171a26');
+    ellipse(0, 0, 18, 13, '#34445d');
+    ellipse(-6, -5, 5, 2.5, '#8199b7');
+    context.restore();
+  }
+  context.restore();
+}
+
 const accessories = [
   { id: 'antlers', anchor: 'head', draw: drawAntlers },
   { id: 'hat', anchor: 'head', draw: drawHat },
@@ -96,6 +118,11 @@ function facePose(points) {
   const point = index => ({ x: points[index].x * canvas.width, y: points[index].y * canvas.height });
   const leftEye = point(33);
   const rightEye = point(263);
+  const eyes = [[leftEye, point(133)], [rightEye, point(362)]].map(([outer, inner]) => ({
+    x: (outer.x + inner.x) / 2,
+    y: (outer.y + inner.y) / 2,
+    width: Math.hypot(outer.x - inner.x, outer.y - inner.y),
+  }));
   const forehead = point(10);
   const chin = point(152);
   const leftSide = point(234);
@@ -105,6 +132,7 @@ function facePose(points) {
   const height = Math.hypot(chin.x - forehead.x, chin.y - forehead.y);
   return {
     angle,
+    eyes,
     scaleX: Math.max(width, height * .42) / 100,
     scaleY: height / 112,
     head: forehead,
@@ -121,6 +149,7 @@ function drawFrame() {
     context.drawImage(cameraFrame, 0, 0);
   }
   if (!pose) return;
+  if (props.has('sunglasses')) drawSunglasses(pose);
   for (const { id, anchor, draw } of accessories) {
     if (!props.has(id)) continue;
     context.save();
