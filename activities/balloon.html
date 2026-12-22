@@ -1,0 +1,128 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>풍선 톡톡! · 하늘 놀이터</title>
+<style>
+*{box-sizing:border-box}body{height:100vh;margin:0;background:linear-gradient(#80d8ff,#d5f7ff 65%,#ffedcc);color:#15396a;font:700 16px "Malgun Gothic",sans-serif;user-select:none;overflow:hidden}
+canvas,video,main{position:fixed;inset:0;width:100%;height:100%;touch-action:none}video{object-fit:cover;transform:scaleX(-1);filter:brightness(.84)}[hidden]{display:none!important}
+main{display:grid;place-content:center;text-align:center;pointer-events:none}section{pointer-events:auto;padding:16px;max-width:94vw}button,span,aside,label{background:white;color:inherit;font:inherit;border:0;border-radius:40px;padding:12px 20px;box-shadow:0 4px 0 #12376620}button{cursor:pointer;transition:.15s}button:hover{transform:translateY(-3px)}button:active{transform:translateY(2px)}
+header,footer{position:fixed;left:3%;right:3%;display:flex;gap:9px;align-items:center;pointer-events:none}header{top:3%}footer{bottom:3%;justify-content:center}header button,footer label{pointer-events:auto}aside{margin-right:auto;letter-spacing:1px}b{color:#ed4067}h1{font-size:clamp(44px,min(10vw,16vh),142px);font-weight:1000;letter-spacing:-.09em;margin:0 0 .16em;line-height:1.25;color:#2255b6;-webkit-text-stroke:.11em white;paint-order:stroke fill;text-shadow:0 .09em 0 #96c1ed;transform:rotate(-4deg)}em{font-style:normal;color:#ff5279}p{font-size:clamp(15px,2vw,22px);line-height:1.55;margin:18px auto 26px;word-break:keep-all}section button{font-size:clamp(16px,1.8vw,21px);padding:16px 26px;margin:5px;box-shadow:0 6px 0 #b4d9ef}section button:first-of-type{background:#2459db;color:white;box-shadow:0 6px 0 #153ca3}small{display:block;margin:19px auto 0;line-height:1.6;max-width:430px;word-break:keep-all}input{vertical-align:middle;width:110px}label{font-size:14px}.live section{background:#fffffff2;border-radius:32px;padding:26px}.live h1{font-size:clamp(32px,6vw,64px)}@media(max-width:650px){header{font-size:13px;gap:5px}header>*{padding:10px}section button{display:block;margin:14px auto;width:220px}small{max-width:270px}}@media(max-height:500px){section{transform:scale(.76)}header{font-size:12px}header>*{padding:7px}footer{justify-content:end}}
+
+select{font:inherit;color:inherit;padding:8px;border-radius:12px;max-width:80vw;background:white;border:1px solid #9db2d4}
+.live main{align-content:end;padding-bottom:76px}.live section,.help section{background:#fffffff2;border-radius:24px;padding:14px 22px;max-height:55vh;overflow:auto}
+.live h1{display:none}.live p,.help p{font-size:16px;margin:4px auto 10px;max-width:490px}.live section button,.help section button{font-size:16px;padding:10px 15px;display:inline-block;width:auto}.live small{margin:12px auto 0}.help h1{font-size:36px;transform:none;margin-bottom:16px}.help section{max-height:80vh}
+@media(max-height:500px){.live main{padding:0;justify-content:start}.live section{transform-origin:bottom left;max-height:85vh;max-width:52vw}}
+</style>
+<video hidden muted playsinline></video><canvas></canvas>
+<header><aside>☁ 하늘 놀이터</aside><span id="hud" hidden></span><button id="sound">소리 켬</button><button id="home" hidden>처음으로</button></header>
+<main><section><h1></h1><p></p><div id="pick" hidden><select aria-label="카메라 선택"></select></div><button id="go"></button><button id="other"></button><small></small></section></main>
+<footer hidden><label>동작 민감도 <input type="range" min="1" max="9" value="6"></label></footer>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),v=$('video'),m=$('main'),hud=$('#hud'),home=$('#home'),go=$('#go'),other=$('#other'),sound=$('#sound'),foot=$('footer')
+let W,H,R,state='menu',stream,seq=0,prev,score,end,balls=[],bits=[],ac,enabled=true,last=0,scan=0,cam=false
+function resize(){W=innerWidth;H=innerHeight;R=Math.min(W*.083,H*.09,96);let d=Math.min(devicePixelRatio,2);c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);prev=null;balls=[]}
+resize();onresize=resize
+function audio(){try{ac??=new AudioContext();ac.resume()}catch{}}
+function tone(f){if(!ac||!enabled)return;let o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime;o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*2,t+.095);a.gain.value=.095;a.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(a).connect(ac.destination);o.start();o.stop(t+.21)}
+sound.onclick=()=>{audio();enabled=!enabled;sound.textContent=enabled?'소리 켬':'소리 끔';tone(440)}
+const pick=$('#pick'),select=$('select')
+let preferred='',timer
+function stop(){seq++;clearTimeout(timer);pick.hidden=true;stream?.getTracks().forEach(t=>t.stop());stream=null;prev=null;v.srcObject=null;v.hidden=foot.hidden=true;document.body.className=''}
+function panel(title,hint,a,fn,b,fn2,note=''){m.hidden=false;$('h1').innerHTML=title;$('p').textContent=hint;go.textContent=a;go.onclick=fn;other.textContent=b;other.onclick=fn2;$('small').textContent=note}
+function menu(msg='카메라 영상은 이 기기에서만 처리하며 저장하지 않아요.'){stop();state='menu';balls=[];bits=[];hud.hidden=home.hidden=true;panel('풍선 <em>톡톡!</em>','30초 동안 동물 풍선을 몇 개 터뜨릴 수 있을까요?','카메라로 놀기',camera,'터치로 놀기',()=>start(false),msg)}
+home.onclick=()=>menu()
+
+function fail(code){
+ stop();state='error';document.body.className='help'
+ const hints={
+ Blocked:'이 미리보기에서는 카메라를 사용할 수 없어요. 파일을 Edge 또는 Chrome에서 직접 열어 주세요.',
+ NotAllowedError:'주소창의 카메라 또는 사이트 설정에서 카메라를 허용한 뒤 다시 시도해 주세요. 미리보기라면 Edge나 Chrome에서 파일을 직접 열어 주세요.',
+ NotFoundError:'카메라를 찾지 못했어요. Windows 카메라 앱에서 영상이 나오는지 확인한 뒤 앱을 닫아 주세요.',
+ NotReadableError:'카메라를 사용하는 다른 앱을 닫고 다시 시도해 주세요.',
+ Timeout:'카메라 응답이 없어요. 권한 창을 확인하고 카메라를 사용하는 다른 앱을 닫아 주세요.',
+ Ended:'카메라 연결이 끊겼어요. 장치를 확인해 주세요.'}
+ panel('카메라 확인',hints[code]||'카메라 연결을 확인하고 다시 시도해 주세요.','다시 시도',()=>{preferred='';camera()},'터치로 놀기',()=>start(false),'오류 코드 · '+code)
+}
+async function devices(){try{return (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId)}catch{return []}}
+function choose(list){return list.find(d=>d.deviceId===preferred)||list.find(d=>/^LGE FHD Camera/i.test(d.label))}
+select.onchange=()=>{preferred=select.value;camera()}
+async function camera(){
+ audio();stop();let id=seq;state='loading';home.hidden=false;document.body.className='help'
+ panel('카메라 준비 중','브라우저에서 카메라 사용을 허용해 주세요.','취소',()=>menu(),'터치로 놀기',()=>start(false))
+ if(!isSecureContext||!navigator.mediaDevices?.getUserMedia||document.featurePolicy?.allowsFeature('camera')===false)return fail('Blocked')
+ timer=setTimeout(()=>{if(id===seq)fail('Timeout')},25000)
+ try{
+ let list=await devices(),target=choose(list)
+ for(let i=0;i<2;i++){
+ if(id!==seq)return
+ let s
+ try{s=await navigator.mediaDevices.getUserMedia({video:target?{deviceId:{exact:target.deviceId}}:true,audio:false})}
+ catch(e){if(i===0&&!target&&['NotReadableError','AbortError'].includes(e.name)){target=choose(await devices());if(target)continue}throw e}
+ if(id!==seq){s.getTracks().forEach(t=>t.stop());return}
+ stream=s
+ let track=s.getVideoTracks()[0]
+ list=await devices();if(id!==seq)return
+ let current=track.getSettings().deviceId||list.find(d=>d.label===track.label)?.deviceId
+ let best=choose(list)
+ if(!i&&best&&best.deviceId!==current){track.stop();target=best;continue}
+ track.onended=()=>{if(id===seq)fail('Ended')}
+ v.muted=true;v.hidden=false;v.srcObject=s;await v.play();if(id!==seq)return
+ clearTimeout(timer)
+ select.replaceChildren(...list.map((d,j)=>new Option(d.label||'카메라 '+(j+1),d.deviceId,false,d.deviceId===current)))
+ pick.hidden=!list.length;foot.hidden=false;document.body.className='live';state='ready';balls=[]
+ panel('카메라 확인','손을 흔들어 노란 점이 보이면 시작하세요.','시작하기',()=>start(true),'뒤로',()=>menu(),'영상에 X가 보이면 LG 그램에서 Fn + F4로 보안 모드가 꺼져 있는지 확인하세요. 카메라 목록에서는 LGE FHD Camera를 선택하세요.')
+ return
+ }
+ }catch(e){if(id===seq)fail(e.name)}
+}
+function start(use){pick.hidden=true;audio();if(!use)stop();cam=use;state='play';m.hidden=true;home.hidden=hud.hidden=false;score=0;end=performance.now()+30000;balls=[];bits=[];tone(330)}
+function finish(){stop();state='done';hud.hidden=true;balls=[];tone(660);panel(score+'<em>개 성공!</em>','30초 동안 풍선을 터뜨렸어요.', '한 번 더',cam?camera:()=>start(false),'처음으로',()=>menu())}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(state==='ready'||state==='play'))menu()})
+window.addEventListener('pagehide',()=>menu())
+const colors=['#ff6188','#ffb52c','#40d5bb','#a48aff','#ff8751']
+function oval(x,y,r,h,col,angle=0){g.beginPath();g.ellipse(x,y,r,h,angle,0,7);g.fillStyle=col;g.fill()}
+function line(x,y,u,w,a,b,col,l){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(u,w,a,b);g.strokeStyle=col;g.lineWidth=l;g.lineCap='round';g.stroke()}
+function balloon(x,y,r,k,t){
+g.save();g.translate(x,y);g.scale(r,r);g.rotate(.105*Math.sin(t+k));let color=colors[k],ink='#352349'
+line(0,1,.42,1.42,.15,1.8,'#ffffffce',.034);line(.15,1.8,-.1,2.15,.18*Math.sin(t),2.43,'#ffffffce',.034)
+oval(0,1.03,.115,.135,color)
+let type=k%3
+for(let i of [-1,1]){
+if(type===2){g.beginPath();g.moveTo(i*.23,-.7);g.lineTo(i*.82,-1.22);g.lineTo(i*.9,-.35);g.fillStyle=color;g.fill()}
+else{let h=type ? .34 : .57;oval(i*.56,-.86,.27,h,color,i*.28);oval(i*.56,-.89,.145,h*.65,'#ffdfd9',i*.28)}}
+let grad=g.createRadialGradient(-.35,-.52,.03,0,0,1.06);grad.addColorStop(0,'#ffffff');grad.addColorStop(.36,color);grad.addColorStop(1,color)
+oval(0,0,.98,1,grad);let shade=g.createLinearGradient(0,-1,0,1);shade.addColorStop(0,'#ffffff50');shade.addColorStop(.55,'#ffffff00');shade.addColorStop(.91,'#7d15432b');shade.addColorStop(1,'#ffffff66');oval(0,0,.98,1,shade)
+oval(-.48,-.62,.21,.07,'#ffffffca',-.61)
+for(let i of [-1,1]){oval(.36*i,.04,.068,.097,ink);oval(.51*i,.24,.15,.074,'#ffcad8bb')}
+if(type===1){oval(0,.29,.31,.22,'#fff1cf');oval(0,.21,.094,.064,ink)}
+line(-.135,.29,0,.46,.135,.29,ink,.045);g.restore()}
+function scenery(t){
+for(let i=0;i<7;i++){let x=((i*.377+t*.009)%1*1.4-.2)*W,y=H*[.19,.75,.12,.51,.85,.28,.66][i],r=Math.min(W,H)*.09;for(let j=-1;j<=1;j++)oval(x+j*r*.82,y+Math.abs(j)*r*.25,r*.83,j?.49*r:.78*r,'#ffffff73')}
+for(let i=0;i<4;i++)oval(W*i/3,H*1.15,W*.36,H*(i%2?.27:.32),['#9de7cf','#78dac4','#a4ebbf','#7adbc2'][i])
+for(let i=0;i<38;i++){let x=(i*.618%1)*W,y=(i*.371%1)*H+9*Math.cos(t+i);if(state!=='play'&&x>.21*W&&x<.79*W)continue;oval(x,y,3,7,['white','#ffe16c','#ff95b4'][i%3],i+t*.5)}
+if(state!=='play'){let r=Math.min(W*.076,H*.115);[[.13,.33,0],[.85,.28,1],[.2,.76,2],[.89,.74,3]].forEach(([x,y,k])=>balloon(x*W,y*H+Math.sin(t+k)*12,r*(k>1?.74:1),k,t))}}
+function pop(b){if(b.hit||state!=='play')return;b.hit=true;score++;tone(310+score%6*55);for(let i=0;i<22;i++){let a=i*2.4,s=75+Math.random()*250;bits.push({x:b.x,y:b.y,u:s*Math.cos(a),v:s*Math.sin(a),life:.62,i})}}
+function touch(e){if(state==='play'&&!cam)for(let b of balls)if(Math.hypot(b.x-e.clientX,b.y-e.clientY)<1.18*R)pop(b)}
+c.onpointerdown=touch;c.onpointermove=e=>{if(e.buttons)touch(e)}
+const sensor=document.createElement('canvas'),ctx=sensor.getContext('2d',{willReadFrequently:true})
+function motion(now){if(now-scan<50||v.readyState<2||!v.videoWidth)return;scan=now
+let w=128,h=Math.max(1,Math.round(w*H/W)),z=Math.max(w/v.videoWidth,h/v.videoHeight),a=v.videoWidth*z,b=v.videoHeight*z
+if(sensor.width!==w||sensor.height!==h){sensor.width=w;sensor.height=h}
+ctx.setTransform(-1,0,0,1,w,0);ctx.drawImage(v,(w-a)/2,(h-b)/2,a,b)
+let data=ctx.getImageData(0,0,w,h).data,points=[],limit=84-8*Number($('input').value)
+if(prev&&prev.length===data.length){for(let i=0;i<data.length;i+=4){let d=0;for(let j=i;j<i+3;j++)d+=Math.abs(data[j]-prev[j]);if(d>3*limit)points.push([(i/4%w+.5)*W/w,(Math.floor(i/4/w)+.5)*H/h])}
+if(points.length<w*h*.42){for(let p of points.filter((_,i)=>i%5===0).slice(0,180))bits.push({x:p[0],y:p[1],life:.16,u:0,v:0,i:-1})
+for(let q of balls){let hits=0;for(let [x,y] of points)if((x-q.x)**2+(y-q.y)**2<R*R&&++hits>=Math.max(5,.048*Math.PI*(R*w/W)**2)){pop(q);break}}}}
+prev=data}
+function frame(now){let dt=Math.min(.06,(now-last)/1000),t=now/1000;last=now;g.clearRect(0,0,W,H)
+if(state==='play'&&now>=end)finish()
+if(v.hidden)scenery(t)
+if(state==='play'){
+balls=balls.filter(b=>!b.hit&&b.y>R*.75)
+let n=W>H?5:3
+for(let i=0;i<n;i++)if(!balls.some(b=>b.i===i)){let y=(balls.length===i&&end-now>29700)?H*(.34+.43*Math.random()):H+R;balls.push({i,y,k:Math.floor(Math.random()*5),s:H*(.105+Math.random()*.08)})}
+for(let q of balls){q.y-=q.s*dt;q.x=(q.i+.5+.13*Math.sin(t*1.7+q.i*7))*W/n;balloon(q.x,q.y,R,q.k,t)}
+hud.textContent=score+'개  ·  '+Math.ceil((end-now)/1000)+'초'}
+if(!v.hidden&&state!=='loading')motion(now)
+bits=bits.filter(p=>p.life>0);for(let p of bits){p.life-=dt;p.x+=p.u*dt;p.y+=p.v*dt;p.v+=480*dt;g.globalAlpha=Math.max(0,Math.min(1,p.life*6));if(p.i<0)oval(p.x,p.y,5,5,'#ffed76');else oval(p.x,p.y,4,9,colors[p.i%5],p.i+t*9)}g.globalAlpha=1;requestAnimationFrame(frame)}
+menu();requestAnimationFrame(frame)
+</script></html>
+
+

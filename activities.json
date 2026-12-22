@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-22.1",
+  "version": "2026-12-22.2",
   "activities": [
     {
       "id": "classification",
@@ -330,6 +330,16 @@
       "icon": "moon",
       "path": "activities/daynight_illustrated.html",
       "unit": "시간 경험하기",
+      "kind": "game"
+    },
+    {
+      "id": "balloon",
+      "title": "풍선 톡톡",
+      "detail": "손을 흔들거나 화면을 터치해 동물 풍선을 터뜨려요",
+      "subject": "joy",
+      "icon": "balloon",
+      "path": "activities/balloon.html",
+      "unit": "신체 놀이",
       "kind": "game"
     },
     {
