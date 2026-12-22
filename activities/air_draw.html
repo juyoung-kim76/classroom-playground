@@ -2,8 +2,8 @@
 <style>
 *{box-sizing:border-box}body{margin:0;height:100dvh;background:#eef1ff;color:#243567;font:700 16px "Malgun Gothic",sans-serif;display:flex;flex-direction:column;padding:12px 2%;gap:12px;user-select:none;overflow:hidden}
 header,footer,nav,section{display:flex;align-items:center;gap:9px}h1{font-size:clamp(20px,2.4vw,34px);letter-spacing:-.065em;margin:0 auto 0 0;display:flex;align-items:center;gap:12px}svg{width:1.65em}button,select,a{font:inherit;color:inherit;background:white;border:none;box-shadow:0 3px 0 #cfd6ee;border-radius:16px;cursor:pointer;padding:12px 18px;white-space:nowrap}button:active{transform:translateY(2px)}button:hover{filter:brightness(.97)}button:focus-visible{outline:3px solid #102747}button:disabled{opacity:.47;cursor:default}#cam{background:#4847cc;color:white}#save{background:#203471;color:white}main{flex:1;position:relative;min-height:0;background:white;border-radius:24px;overflow:hidden;box-shadow:0 2px 12px #33438715}
-#surface{position:absolute;inset:0}video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}video{transform:scale(-1.11111,1.123596);opacity:.5}canvas{touch-action:none;cursor:crosshair}nav{position:absolute;top:0;width:100%;height:clamp(54px,11vh,90px);background:#fffef8ed;justify-content:space-evenly;gap:0;border-bottom:2px solid #e8eafe}
-nav button{height:100%;width:11.11%;padding:0;display:grid;place-items:center;position:relative;box-shadow:none;background:transparent}
+#surface{position:absolute;inset:0}video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}video{transform:scale(-1.388889,1.470588);opacity:.5}canvas{touch-action:none;cursor:crosshair}nav{position:absolute;top:0;width:100%;height:clamp(54px,11vh,90px);background:#fffef8ed;justify-content:space-evenly;gap:0;border-bottom:2px solid #e8eafe}
+nav button{height:100%;width:10%;padding:0;display:grid;place-items:center;position:relative;box-shadow:none;background:transparent}
 nav i{width:clamp(24px,min(6.6vw,7.3vh),62px);aspect-ratio:1;border-radius:50%;background:var(--color);box-shadow:inset 0 -5px #0001;display:grid;place-items:center;color:white;font-style:normal;font-size:clamp(16px,3.4vh,32px)}
 nav button[aria-pressed=true] i{outline:3px solid #1e2a51;outline-offset:3px}nav button[aria-pressed=true] i:after{content:'✓';text-shadow:0 1px 4px #0006}
 nav button:after{content:'';position:absolute;bottom:0;height:6px;background:#393398;border-radius:8px;width:var(--progress,0%)}#sheet{position:absolute;inset:clamp(54px,11vh,90px) 0 0;background:radial-gradient(#e8ebf7 1.2px,transparent 1.3px) 0 0/24px 24px}
@@ -13,19 +13,29 @@ footer{flex-wrap:wrap;justify-content:center}section{margin-right:auto}section b
 p{text-align:center;margin:0;line-height:1.35;color:#314884;word-break:keep-all}aside{max-width:20%}select{width:100%;font-size:14px}a{font-size:14px} [hidden]{display:none!important}
 @media(max-width:860px),(max-height:540px){body{padding:6px 2%;gap:7px;font-size:14px}button,select{padding:9px 11px;border-radius:12px}header,footer,section{gap:6px}section button{width:33px;height:33px}h1 svg{display:none}aside{max-width:26%}}
 @media(max-width:620px){header{flex-wrap:wrap}h1{font-size:18px}aside{order:4;max-width:100%;width:100%}select{padding:5px}section{margin:0}footer button{padding:8px;font-size:13px}#hint svg{width:42vw}body{font-size:13px}}
+#eraser{font-size:clamp(11px,1.55vw,18px);padding:0;color:#253361}
+#eraser span{background:#e8edff;border-radius:12px;padding:10px 6px}
+#eraser[aria-pressed=true] span{outline:3px solid #263567;background:#ffe9a3}
+#pause{background:#fce8ac}#pause[aria-pressed=true]{background:#1c6a57;color:white}
+@media(max-width:520px){#eraser span{padding:6px 0}nav i{width:6vw}}
 </style>
 <header><h1><svg viewBox="0 0 60 44"><g fill="none" stroke-width="7" stroke-linecap="round"><path stroke="#ff637f" d="M4 33a26 26 0 0 1 52 0"/><path stroke="#ffb626" d="M13 33a17 17 0 0 1 34 0"/><path stroke="#17b59f" d="M22 33a8 8 0 0 1 16 0"/></g></svg>허공에 그림 그리기</h1><aside hidden><select aria-label="카메라 선택"></select></aside><button id="cam">✋ 카메라 켜기</button><button id="save">그림 저장</button></header>
 <main><div id="surface"><video hidden muted playsinline></video><div id="sheet"><canvas aria-label="그림 그리는 공간"></canvas><div id="hint">
 <svg viewBox="0 0 320 125" fill="none" stroke-linecap="round" stroke-width="12"><path stroke="#6554e8" d="M20 86C141 7 136 128 68 102S143 -10 177 43S132 126 158 80Q181 49 243 69"/><path stroke="#e68837" stroke-linejoin="round" stroke-width="4" fill="#ffcc53" d="M236 73L253 40L293 7Q307 4 310 24L269 58Z"/><path fill="#ffe2ba" d="M237 71L253 40L269 58Z"/><path fill="#243567" d="M236 73L244 58L252 67Z"/><path stroke="#f95279" d="M289 12L303 28"/><path stroke="#10be9f" d="M40 22V44M29 33H51"/><circle fill="#ffad27" cx="211" cy="101" r="8"/></svg>
-화면에 손가락으로 그려 보세요!<small>카메라를 켜면 공중에서도 그릴 수 있어요.</small></div></div><nav aria-label="붓 색깔"></nav><div id="cursor" hidden></div></div></main>
-<footer><section>굵기</section><button id="eraser" aria-pressed="false">지우개</button><button id="back">↶ 되돌리기</button><button id="clear">모두 지우기</button><a hidden target="_blank" rel="noopener" href="./air_draw.html">새 탭에서 열기</a></footer>
+화면에 손가락으로 그려 보세요!<small>카메라를 켜고 손을 움직여도 그릴 수 있어요.</small></div></div><nav aria-label="붓 색깔"></nav><div id="cursor" hidden></div></div></main>
+<footer><section>굵기</section><button id="pause" hidden aria-pressed="false">잠깐 멈춤</button><button id="back">↶ 되돌리기</button><button id="clear">모두 지우기</button><a hidden target="_blank" rel="noopener" href="./air_draw.html">새 탭에서 열기</a></footer>
 <p role="status"></p>
 <script>
-const $=s=>document.querySelector(s),canvas=$('canvas'),g=canvas.getContext('2d'),video=$('video'),sel=$('select'),cam=$('#cam'),msg=$('p'),cursor=$('#cursor'),board=$('main'),eraser=$('#eraser'),undo=$('#back'),clearBtn=$('#clear'),save=$('#save')
-const palette=['#f33653','#ff801e','#ffbf00','#14af65','#00afce','#235fe3','#873be3','#ed419c','#202843'],names=['빨강','주황','노랑','초록','하늘','파랑','보라','분홍','검정'],welcome='위에서 색깔을 고르고 손가락이나 마우스로 그려요.'
-let ink=5,width=14,erase=false,strokes=[],line=null,pointer=null,live=false,swatches=[],sizes=[],W,H,D,hover=-1,hoverAt=0,smooth=null,paused=0,notice=0,readyAt=0,actionAt=0
+const $=s=>document.querySelector(s),canvas=$('canvas'),g=canvas.getContext('2d'),video=$('video'),sel=$('select'),cam=$('#cam'),msg=$('p'),cursor=$('#cursor'),board=$('main'),eraser=document.createElement('button'),undo=$('#back'),clearBtn=$('#clear'),save=$('#save')
+const palette=['#f33653','#ff801e','#ffbf00','#14af65','#00afce','#235fe3','#873be3','#ed419c','#202843'],names=['빨강','주황','노랑','초록','하늘','파랑','보라','분홍','검정'],welcome='위에서 색깔이나 지우개를 골라요.'
+const pauseBtn=$('#pause')
+let resting=false,anchor=null
+function toolWidth(){return erase?(width===6?48:width===14?78:116):width}
+function setRest(v){resting=v;end();pauseBtn.textContent=v?'계속 그리기':'잠깐 멈춤';pauseBtn.setAttribute('aria-pressed',v)}
+pauseBtn.onclick=()=>{setRest(!resting);note(resting?'쉬는 중이에요. 손을 옮겨도 선이 생기지 않아요.':'손을 움직여 보세요!',900)}
+let ink=5,width=14,erase=false,strokes=[],line=null,pointer=null,live=false,swatches=[],sizes=[],W,H,D,hover=-1,hoverAt=0,smooth=null,paused=0,notice=0
 function note(s,ms=0){if(ms||performance.now()>notice){if(msg.textContent!==s)msg.textContent=s;notice=performance.now()+ms}}
-function end(){line=null;readyAt=0}
+function end(){line=null;anchor=null}
 function update(){
 swatches.forEach((b,i)=>b.setAttribute('aria-pressed',!erase&&i===ink))
 sizes.forEach(b=>b.setAttribute('aria-pressed',+b.value===width))
@@ -33,6 +43,8 @@ eraser.setAttribute('aria-pressed',erase);undo.disabled=!strokes.length;clearBtn
 $('#hint').hidden=live||!save.disabled}
 function choose(i){end();ink=i;erase=false;update();note(names[i]+' 붓을 골랐어요.',800)}
 for(let [i,color] of palette.entries()){let b=document.createElement('button');b.style.setProperty('--color',color);b.innerHTML='<i></i>';b.title=names[i];b.setAttribute('aria-label',names[i]);b.onclick=()=>choose(i);$('nav').append(b);swatches.push(b)}
+eraser.id='eraser';eraser.innerHTML='<span>지우개</span>';$('nav').append(eraser)
+const tools=[...swatches,eraser]
 for(let [i,n] of [6,14,30].entries()){let b=document.createElement('button');b.value=n;b.innerHTML='<i style="width:'+n*.8+'px;height:'+n*.8+'px"></i>';b.setAttribute('aria-label',['가는 선','보통 선','굵은 선'][i]);b.onclick=()=>{end();width=n;update()};$('section').append(b);sizes.push(b)}
 function paint(s,a,b){
 g.globalCompositeOperation=s.erase?'destination-out':'source-over';g.lineWidth=s.size*Math.min(W,H);g.strokeStyle=g.fillStyle=s.color;g.lineCap='round';g.beginPath()
@@ -42,7 +54,7 @@ for(let s of strokes.slice(first))s.points.forEach((p,i)=>i?paint(s,s.points[i-1
 function resize(){end();W=canvas.clientWidth;H=canvas.clientHeight;D=Math.min(2,devicePixelRatio);canvas.width=W*D;canvas.height=H*D;g.setTransform(D,0,0,D,0,0);redraw()}
 function draw(x,y){
 let p=[x/W,y/H]
-if(!line){line={color:palette[ink],erase,size:(erase?Math.max(38,width*2):width)/Math.min(W,H),points:[p]};strokes.push(line);paint(line,p);update()}
+if(!line){line={color:palette[ink],erase,size:toolWidth()/Math.min(W,H),points:[p]};strokes.push(line);paint(line,p);update()}
 else{let a=line.points.at(-1);if(Math.hypot(x-a[0]*W,y-a[1]*H)<1)return;paint(line,a,p);line.points.push(p)}}
 eraser.onclick=()=>{end();erase=!erase;update();note(erase?'지우개를 골랐어요. 색깔을 누르면 다시 그릴 수 있어요.':'다시 그려요!',1500)}
 undo.onclick=()=>{end();strokes.pop();redraw()}
@@ -52,34 +64,45 @@ function touch(e){let r=canvas.getBoundingClientRect();draw(e.clientX-r.left,e.c
 canvas.onpointerdown=e=>{if(pointer!==null||e.button!==0)return;end();pointer=e.pointerId;if(e.isTrusted)canvas.setPointerCapture(pointer);cursor.hidden=true;touch(e)}
 canvas.onpointermove=e=>{if(pointer===e.pointerId)touch(e)}
 canvas.onpointercancel=canvas.onlostpointercapture=canvas.onpointerup=e=>{if(e.pointerId===pointer){end();pointer=null;paused=performance.now()+480}}
-function cancelHover(){if(hover>=0)swatches[hover].style.removeProperty('--progress');hover=-1}
+function cancelHover(){if(hover>=0)tools[hover].style.removeProperty('--progress');hover=-1}
 function lost(){if(pointer===null)end();cursor.hidden=true;smooth=null;cancelHover()}
-function reset(){live=false;video.hidden=true;lost();notice=0;update()}
-function track(x,y,point,now){
+function reset(){live=false;setRest(false);pauseBtn.hidden=true;paused=0;video.hidden=true;lost();notice=0;update()}
+function track(x,y,now){
 let top=$('nav').offsetHeight
-cursor.hidden=false;cursor.style.left=x+'px';cursor.style.top=y+'px';cursor.style.background=point?(erase?'white':palette[ink]):'#ffffff88'
+cursor.hidden=false;cursor.style.left=x+'px';cursor.style.top=y+'px'
+let diameter=y<top||resting?28:erase?toolWidth():Math.max(20,width)
+cursor.style.width=cursor.style.height=diameter+'px'
+cursor.style.background=y<top||resting?'#ffffff77':erase?'#ffffff30':palette[ink]
 if(y<top){
-end();let i=Math.max(0,Math.min(8,Math.floor(x/W*9)))
+end();let i=Math.min(9,Math.floor(x/W*10))
 if(hover!==i){cancelHover();hover=i;hoverAt=now}
-let progress=Math.min(1,(now-hoverAt)/620)
-swatches[i].style.setProperty('--progress',progress*100+'%')
-if(progress>=1){if(ink!==i||erase)choose(i);note(names[i]+' 선택! 손바닥을 펴고 이동하세요.')}else note('원하는 색에 손끝을 잠깐 멈춰요.')
+let progress=Math.min(1,(now-hoverAt)/650)
+tools[i].style.setProperty('--progress',progress*100+'%')
+if(progress>=1){
+if(i===9){if(!erase)eraser.click();note('지우개 선택! 손을 움직여 지워요.')}
+else{if(ink!==i||erase)choose(i);note(names[i]+' 선택! 손을 움직여 그려요.')}
+}else note('색깔이나 지우개 위에 잠시 멈춰요.')
 return}
-if(hover>=0){paused=now+300;cancelHover()}
-if(!point||now<paused){end();note('이동 중 · 검지만 펴면 그려져요.');return}
-readyAt||=now;if(now-readyAt<75)return
-let a=line?.points.at(-1);if(a&&Math.hypot(x-a[0]*W,y-top-a[1]*H)>Math.min(W,H)*.31){end();return}
-draw(x,y-top);note(erase?'지우는 중 · 손바닥을 펴면 멈춰요.':'그리는 중 · 손바닥을 펴면 멈춰요.')}
+if(hover>=0){paused=now+230;cancelHover()}
+if(resting||now<paused){end();if(resting)note('쉬는 중 · 손을 옮겨도 그림이 바뀌지 않아요.');return}
+let v=y-top
+if(!anchor){anchor={x,y:v};return}
+let dist=Math.hypot(x-anchor.x,v-anchor.y)
+if(dist>Math.min(W,H)*.4){end();return}
+if(dist<(line?1.8:3.5))return
+if(!line)draw(anchor.x,anchor.y)
+draw(x,v);anchor={x,y:v}
+note(erase?'손으로 지우는 중 · 색을 고르면 다시 그려요.':'손으로 그리는 중 · 위에서 색과 지우개를 골라요.')}
 function hand(p,now){
 if(pointer!==null)return
 if(now-lastHand>300)lost()
 lastHand=now
-let d=(i,j)=>Math.hypot((p[i].x-p[j].x)*video.videoWidth,(p[i].y-p[j].y)*video.videoHeight)
-let straight=i=>d(i,0)>d(i-2,0)*1.13&&d(i,i-3)>d(i-2,i-3)*1.32
-if(!straight(8)){lost();note('검지만 펴면 그려요. 손바닥을 펴면 이동해요.');return}
-let x=Math.max(0,Math.min(W,(.95-p[8].x)*W/.90)),y=Math.max(0,Math.min(board.clientHeight,(p[8].y-.055)*board.clientHeight/.89))
-if(smooth){x=smooth.x*.4+x*.6;y=smooth.y*.4+y*.6}
-smooth={x,y};track(x,y,![12,16,20].some(straight),now)}
+// Wrist and four knuckle bases keep the brush independent of finger extension.
+let u=0,v=0
+for(let i of [0,5,9,13,17]){u+=p[i].x/5;v+=p[i].y/5}
+let x=Math.max(0,Math.min(W,(.86-u)*W/.72)),y=Math.max(0,Math.min(board.clientHeight,(v-.16)*board.clientHeight/.68))
+if(smooth){x=smooth.x*.45+x*.55;y=smooth.y*.45+y*.55}
+smooth={x,y};track(x,y,now)}
 new ResizeObserver(resize).observe(canvas)
 let stream,tracker,job,seq=0,timer,prev=-1,active=false,lastHand=0,lastTap=0
 function off(note=welcome){
@@ -94,7 +117,7 @@ let now=performance.now()
 if(video.readyState>=2&&prev!==video.currentTime){prev=video.currentTime
 try{let pts=tracker.detectForVideo(video,now).landmarks[0];if(pts)hand(pts,now)}
 catch{tracker=job=null;return fail({name:'Model'})}}
-if(now-lastHand>300&&pointer===null){lost();if(now-lastHand>850)note("검지만 펴면 그려요 · 손바닥을 펴면 이동해요 · 색 위에 멈추면 색이 바뀌어요.")}
+if(now-lastHand>300&&pointer===null){lost();if(now-lastHand>850)note("손을 보여 주세요. 손 모양은 자유로워요.")}
 setTimeout(()=>sense(id),25)}
 async function start(device){
 off('카메라 사용을 허용해 주세요. 영상은 기기 안에서만 처리해요.');let id=seq;active=true;cam.textContent='카메라 끄기'
@@ -116,7 +139,7 @@ $('aside').hidden=false;video.srcObject=s;video.muted=true;await video.play();if
 msg.textContent='손 인식을 준비하고 있어요…'
 try{job??=init();tracker=await job}catch{job=null;throw {name:'Model'}}
 if(id!==seq)return
-live=true;video.hidden=false;update();lastHand=performance.now();clearTimeout(timer);msg.textContent='검지만 펴서 그려요. 색 위에서 잠시 멈추면 색이 바뀌어요.';sense(id)
+live=true;pauseBtn.hidden=false;video.hidden=false;update();lastHand=performance.now();clearTimeout(timer);msg.textContent='손을 움직이면 그려져요. 위에서 색깔과 지우개를 골라요.';sense(id)
 }catch(e){if(id===seq)fail(e)}}
 cam.onclick=()=>active?off():start();sel.onchange=()=>start(sel.value)
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)off()})
