@@ -393,6 +393,16 @@
       "kind": "game"
     },
     {
+      "id": "snow-playground",
+      "title": "우리 반 눈 놀이터",
+      "detail": "눈사람 만들기 · 눈덩이 던지기 · 눈밭 발자국",
+      "subject": "joy",
+      "icon": "snow-playground",
+      "path": "activities/snow_playground.html",
+      "unit": "겨울과 생활",
+      "kind": "game"
+    },
+    {
       "id": "christmas-camera",
       "title": "크리스마스 셀프카메라",
       "detail": "산타와 루돌프 소품을 얼굴에 붙이고 사진 찍기",

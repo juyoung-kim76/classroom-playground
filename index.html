@@ -488,6 +488,16 @@ const BUILTINS = [
   "kind": "game"
  },
  {
+   "id": "snow-playground",
+   "title": "우리 반 눈 놀이터",
+   "detail": "눈사람 만들기 · 눈덩이 던지기 · 눈밭 발자국",
+   "subject": "joy",
+   "icon": "snow-playground",
+   "path": "activities/snow_playground.html",
+   "unit": "겨울과 생활",
+   "kind": "game"
+ },
+ {
   "id": "christmas-camera",
   "title": "크리스마스 셀프카메라",
   "detail": "산타와 루돌프 소품을 얼굴에 붙이고 사진 찍기",
@@ -522,7 +532,7 @@ const BUILTINS = [
 ];
 const $=id=>document.getElementById(id);
 const subjectName=s=>s==='math'?'수학':'즐생';
-const icons={'color-train-worksheet':'🚂',classification:'🧺','group-pictures':'🧺',patterns:'🔶','sound-patterns':'🎵','pattern-song':'▶️','pattern-train':'🚂','stamp-pattern-practice':'🎨','pattern-worksheet':'🖨️','pattern-books':'📚','pattern-lesson':'📋',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','count-back-sheet':'🔢','daynight-alt':'🌙','forest-stage':'🎭','air-draw':'🎨','butterfly':'🦋','aquarium':'🐠','balloon':'🎈','santa-studio':'🎅','christmas-camera':'🎄','leaf-boat':'🍃','summer-forest':'🌳'};
+const icons={'snow-playground':'☃️','color-train-worksheet':'🚂',classification:'🧺','group-pictures':'🧺',patterns:'🔶','sound-patterns':'🎵','pattern-song':'▶️','pattern-train':'🚂','stamp-pattern-practice':'🎨','pattern-worksheet':'🖨️','pattern-books':'📚','pattern-lesson':'📋',compare:'🔢',daynight:'🌞','tangram-new':'🧩',tangram:'🧩',half:'🦋',hourglass:'⏳','big-sheet':'🖨️','order-sheet':'🔢','count-back-sheet':'🔢','daynight-alt':'🌙','forest-stage':'🎭','air-draw':'🎨','butterfly':'🦋','aquarium':'🐠','balloon':'🎈','santa-studio':'🎅','christmas-camera':'🎄','leaf-boat':'🍃','summer-forest':'🌳'};
 const allowedExt=new Set(['html','htm','pdf','png','jpg','jpeg','webp','gif','svg','mp4','webm','mp3','wav','ogg','txt','ppt','pptx','doc','docx','xls','xlsx']);
 const extOf=name=>name.split('.').pop().toLowerCase();
 const emojiFor = name => ({pdf:'📄',html:'🎮',htm:'🎮',png:'🖼️',jpg:'🖼️',jpeg:'🖼️',webp:'🖼️',gif:'🖼️',svg:'🖼️',mp4:'🎬',webm:'🎬',mp3:'🎵',wav:'🎵',ogg:'🎵',ppt:'📊',pptx:'📊',doc:'📝',docx:'📝',xls:'📊',xlsx:'📊',txt:'📃'})[extOf(name)]||'📁';

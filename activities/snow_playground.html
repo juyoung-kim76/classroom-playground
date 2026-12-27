@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 반 눈 놀이터</title>
+<link rel="stylesheet" href="snow_playground.css">
+<script defer src="snow_playground.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>우리 반 눈 놀이터</h1>
+    <div class="row"><button id="sound" aria-pressed="false">효과음</button><button id="fullscreen" hidden>전체 화면</button></div>
+  </header>
+  <nav aria-label="놀이 선택" class="row">
+    <button data-mode="build" aria-pressed="true">☃️ 눈사람 만들기</button>
+    <button data-mode="throw" aria-pressed="false">❄️ 눈덩이 던지기</button>
+    <button data-mode="tracks" aria-pressed="false">🐾 눈밭 발자국</button>
+  </nav>
+  <section class="game" aria-label="놀이판">
+    <h2 id="instruction"></h2>
+    <div id="board"></div>
+    <div id="choices" class="row"></div>
+    <div id="feedback" role="status"></div>
+  </section>
+  <footer class="row">
+    <button id="hint">힌트 보기</button>
+    <button id="reset">다시 하기</button>
+    <button id="save" hidden>눈사람 그림 저장</button>
+  </footer>
+</main>
+</body>
+</html>
